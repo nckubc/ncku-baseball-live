@@ -200,20 +200,38 @@ input,select{font:inherit;}
 .wfil{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px;}
 .wfil button{flex:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer;}
 .wfil button.on{border-color:var(--gold);color:var(--gold);}
-.wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
-.wcard{position:relative;overflow:hidden;background:var(--panel2);border:2px solid #44444b;border-radius:12px;padding:10px 8px 8px;text-align:center;}
-.wcard.r{border-color:#5b9be6;} .wcard.l{border-color:var(--gold);background:linear-gradient(160deg,#2a2618,#1f1f23 60%);}
-.wcard .rr{position:absolute;left:6px;top:6px;font-size:10px;padding:0 6px;border-radius:999px;background:#2a2a2f;color:var(--muted);}
-.wcard.r .rr{background:#1d3352;color:#9cc4f5;} .wcard.l .rr{background:var(--gold);color:#1a1a1a;font-weight:700;}
-.wcard .av{width:56px;height:56px;display:block;margin:4px auto 4px;}
-.wcard .wn{font-weight:800;font-size:14px;} .wcard .wd{font-size:11px;color:var(--muted);}
-.wcard .wl{font-weight:800;color:var(--gold);font-size:13.5px;margin:4px 0 2px;line-height:1.3;}
-.wcard .wm{font-size:11px;color:var(--muted);line-height:1.4;}
-.wcard .wb{display:flex;gap:4px;margin-top:6px;}
-.wcard .wb button{flex:1;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:11.5px;cursor:pointer;padding:0;}
-.wcard .wb button[disabled]{opacity:.4;cursor:default;}
-.wcard.sh::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#ffffff2e 45%,#ffe9a838 50%,transparent 65%);background-size:250% 100%;animation:wShine 3s linear infinite;}
-.wcard.sh .sht{position:absolute;right:6px;top:6px;font-size:10px;color:var(--gold);}
+.wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+/* 收藏頁小卡：跟存圖同一套設計（滿版照片＋大背號＋斜切色帶＋票根） */
+.wc{--a:#d8d8de;--b:#6b6b73;--b1:#b3262d;--b2:#7d1a1f;--ink:#fff;position:relative;padding:3px;border-radius:15px;background:linear-gradient(135deg,var(--a),var(--b) 30%,var(--a) 55%,var(--b) 80%,var(--a));}
+.wc.r{--a:#9fd0ff;--b:#2f6fd6;--b1:#2f6fd6;--b2:#173f86;}
+.wc.l{--a:#fff3c4;--b:#c9962e;--b1:#e3b448;--b2:#a8761c;--ink:#2a1c00;box-shadow:0 0 14px #e3b44855;}
+.wc-in{position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(#1a1a1f,#101013);}
+.wc-ph{position:relative;height:138px;background:#222 center 22%/cover no-repeat;}
+.wc-ph::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#10101300 40%,#101013d9 85%,#101013),linear-gradient(90deg,#00000055,#0000 30%,#0000 70%,#00000044);}
+.wc.l .wc-ph::before{content:'';position:absolute;inset:0;z-index:1;background:repeating-conic-gradient(from 0deg at 50% 40%,#ffd86a26 0 7.5deg,#0000 7.5deg 15deg);mix-blend-mode:screen;}
+.wc-num{position:absolute;right:6px;top:-6px;z-index:2;font-size:78px;font-weight:900;line-height:1;color:#ffffff0d;-webkit-text-stroke:1.5px color-mix(in srgb,var(--a) 55%,transparent);letter-spacing:-3px;}
+.wc-rr{position:absolute;left:7px;top:7px;z-index:3;font-size:9.5px;font-weight:900;padding:1px 7px;border-radius:999px;background:var(--b1);color:#fff;letter-spacing:.5px;}
+.wc.l .wc-rr{background:linear-gradient(90deg,#fff3c4,#e3b448,#fff3c4);color:#2a1c00;}
+.wc-sh{position:absolute;left:7px;top:27px;z-index:3;font-size:9.5px;font-weight:800;padding:0 7px;border-radius:999px;background:#000a;color:#ffe9a8;border:1px solid #ffe9a8;}
+.wc-band{position:relative;z-index:2;margin:-26px -6px 0;padding:6px 10px 7px;text-align:center;transform:skewY(-5deg);background:linear-gradient(90deg,var(--b2),var(--b1),var(--b2));color:var(--ink);}
+.wc-band::before{content:'';position:absolute;inset:0;opacity:.15;background:repeating-linear-gradient(115deg,#fff 0 2px,#0000 2px 9px);}
+.wc-band b{position:relative;display:block;font-size:19px;font-weight:900;line-height:1.15;text-shadow:0 2px 0 #0004;transform:skewY(5deg);}
+.wc.l .wc-band b{text-shadow:none;}
+.wc-band small{position:relative;display:block;font-size:10px;font-weight:800;opacity:.9;transform:skewY(5deg);}
+.wc-nm{padding:8px 10px 0;font-size:17px;font-weight:900;color:#f5f1e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.wc-nm i{font-style:normal;font-size:12px;color:var(--a);margin-left:4px;}
+.wc:not(.r):not(.l) .wc-nm i{color:#e0767b;}
+.wc-dp{padding:0 10px;font-size:10.5px;color:#99948c;}
+.wc-tx{position:relative;display:grid;grid-template-columns:1fr 1.25fr .8fr;margin:8px 0 0;padding:6px 4px 2px;border-top:1.5px dashed #ffffff2e;text-align:center;}
+.wc-tx::before,.wc-tx::after{content:'';position:absolute;top:-7px;width:12px;height:12px;border-radius:50%;background:var(--panel);}
+.wc-tx::before{left:-6px;} .wc-tx::after{right:-6px;}
+.wc-tx div{font-size:11px;font-weight:800;color:#f5f1e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.wc-tx small{display:block;font-size:9px;font-weight:600;color:#77727a;}
+.wc .wb{display:flex;gap:4px;padding:6px 6px 7px;}
+.wc .wb button{flex:1;height:26px;border-radius:7px;border:1px solid #ffffff22;background:#ffffff0d;color:var(--text);font-size:11.5px;cursor:pointer;padding:0;}
+.wc .wb button[disabled]{opacity:.35;cursor:default;}
+.wc.sh .wc-in::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;mix-blend-mode:soft-light;opacity:.7;background:linear-gradient(125deg,#ff5f9e,#ffd36b,#7dffb0,#62c6ff,#b07dff,#ff5f9e);}
+.wc.sh .wc-in::before{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#ffffff40 45%,#ffe9a84d 50%,transparent 65%);background-size:250% 100%;animation:wShine 3s linear infinite;}
 @keyframes wShine{from{background-position:120% 0;}to{background-position:-130% 0;}}
 .sec{font-size:12px;color:var(--muted);margin:10px 4px 6px;display:flex;align-items:center;gap:6px;}
 .sec:first-child{margin-top:2px;}
@@ -514,7 +532,7 @@ function pinNotice(t){ if(S.alert) return; S.pinNote=t; S.pinUntil=Date.now()+50
 function renderAlert(){ var el=document.getElementById('pinmsg'); if(!el){ el=document.createElement('div'); el.id='pinmsg'; el.className='pinmsg'; el.hidden=true; document.body.appendChild(el); } else if(el.parentNode!==document.body) document.body.appendChild(el);   /* 臨時狀況：放在整個畫面最上層，蓋過所有東西 */
   if(S.alert){ el.textContent='臨時狀況：'+S.alert; el.hidden=false; } else if(S.pinUntil>Date.now()){ el.textContent=S.pinNote; el.hidden=false; } else { el.hidden=true; el.textContent=''; } }
 /* 自動更新：加到主畫面的 App 不會自己重新整理；開啟或切回來時檢查網站有沒有新版，有就重新載入 */
-var BUILD='20261129230013';
+var BUILD='20261129231609';
 function checkUpdate(){ if(BUILD.indexOf('__')===0) return;
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
     var m=t.match(/var BUILD='([0-9]+)'/); if(m&&m[1]!==BUILD){ var q=new URLSearchParams(location.search); q.set('b',m[1]); location.replace(location.pathname+'?'+q.toString()+location.hash); }
@@ -1629,14 +1647,21 @@ function witnessCheck(g, i, e, r, x){
     w:S.mode==='demo'?15+Math.floor(Math.random()*40):(S.online||0), t:Date.now(), demo:S.mode==='demo'?1:0};
   L.push(c); saveJSON(witKey(), L); witToast(c);
 }
-/* 拿到卡的提示：固定在右下角（手機是名單／聊天區、電腦是右側欄），不蓋到影片 */
-function witToast(c){
+/* 拿到卡的提示：固定在右下角（手機是名單／聊天區、電腦是右側欄），不蓋到影片
+   一次拿到好幾張（例如 DEMO 快轉跳過好幾個打席）就排隊依序跳出；後面還有卡時每張停短一點 */
+var WQ={list:[], on:false, tok:0};
+function witToast(c){ WQ.list.push(c); if(!WQ.on) witNext(); }
+function witNext(){
   var old=document.querySelector('.wtoast'); if(old) old.remove();
+  var c=WQ.list.shift(); if(!c){ WQ.on=false; return; } WQ.on=true; var tok=++WQ.tok;
   var d=document.createElement('div'); d.className='wtoast '+c.rar; d.dataset.act='cards';
-  d.innerHTML=avatar(c.p)+'<div><b>🃏 獲得見證卡'+(c.sh?' ✨閃卡':'')+'</b><small>'+esc(c.p)+' '+esc(c.lb)+'</small><small>'+WIT_RAR[c.rar]+' · 點我看收藏</small></div>';
+  var more=WQ.list.length;
+  d.innerHTML=avatar(c.p)+'<div><b>🃏 獲得見證卡'+(c.sh?' ✨閃卡':'')+'</b><small>'+esc(c.p)+' '+esc(c.lb)+'</small><small>'+WIT_RAR[c.rar]+(more?' · 還有 '+more+' 張':' · 點我看收藏')+'</small></div>';
   document.body.appendChild(d);
-  setTimeout(function(){ d.classList.add('out'); setTimeout(function(){ d.remove(); }, 350); }, c.rar==='l'?5500:3800);
+  var dur=more?1800:(c.rar==='l'?5500:3800);
+  setTimeout(function(){ if(tok!==WQ.tok) return; d.classList.add('out'); setTimeout(function(){ if(tok!==WQ.tok) return; d.remove(); witNext(); }, 350); }, dur);
 }
+function witToastClear(){ WQ.list=[]; WQ.on=false; WQ.tok++; var wt=document.querySelector('.wtoast'); if(wt) wt.remove(); }
 function witDate(c){ var m=/(\d{4})-(\d{2})-(\d{2})/.exec(c.date||''); return m?(+m[2])+'/'+(+m[3]):(c.date||''); }
 function cardsSheetHTML(sh){
   var demo=S.mode==='demo', L=witCards().slice().reverse(), pf=sh.pf||'';
@@ -1648,10 +1673,14 @@ function cardsSheetHTML(sh){
   var ps=[]; L.forEach(function(c){ if(ps.indexOf(c.p)<0) ps.push(c.p); });
   if(ps.length>1) h+='<div class="wfil"><button data-act="witFil" data-p=""'+(pf?'':' class="on"')+'>全部</button>'+ps.map(function(p){ var n=L.filter(function(c){ return c.p===p; }).length; return '<button data-act="witFil" data-p="'+esc(p)+'"'+(pf===p?' class="on"':'')+'>'+esc(p)+' '+n+'</button>'; }).join('')+'</div>';
   h+='<div class="wgrid">'+L.filter(function(c){ return !pf||c.p===pf; }).map(function(c){
-    return '<div class="wcard '+c.rar+(c.sh?' sh':'')+'"><span class="rr">'+WIT_RAR[c.rar]+'</span>'+(c.sh?'<span class="sht">✨同系</span>':'')+avatar(c.p)+
-      '<div class="wn">'+(c.num?'#'+esc(c.num)+' ':'')+esc(c.p)+'</div><div class="wd">'+esc(c.d||'')+'</div>'+
-      '<div class="wl">'+esc(c.lb)+'</div><div class="wm">vs '+esc(c.opp||'')+'｜'+esc(witDate(c))+'｜'+esc(c.inn)+'</div>'+(c.w>0?'<div class="wm">👀 '+c.w+' 人一起見證</div>':'')+
-      '<div class="wb"><button data-act="witPlay" data-id="'+esc(c.id)+'"'+(c.demo?' disabled title="DEMO 卡片不能回看"':'')+'>▶ 回看</button><button data-act="witImg" data-id="'+esc(c.id)+'">存圖</button></div></div>'; }).join('')+'</div>';
+    var pi=pinfo(c.p), ph=pi&&pi.photo?pi.photo:AV_PH, m=/^(.+?)（(.+)）$/.exec(c.lb||''), main=m?m[1]:c.lb, sub=m?m[2]:'';
+    return '<div class="wc '+c.rar+(c.sh?' sh':'')+'"><div class="wc-in">'+
+      '<div class="wc-ph" style="background-image:url(\''+esc(ph)+'\')"><span class="wc-rr">'+WIT_RAR[c.rar]+' '+({n:'COMMON',r:'RARE',l:'LEGEND'})[c.rar]+'</span>'+(c.sh?'<span class="wc-sh">✨ 同系閃卡</span>':'')+(c.num?'<span class="wc-num">'+esc(c.num)+'</span>':'')+'</div>'+
+      '<div class="wc-band"><b>'+esc(main)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div>'+
+      '<div class="wc-nm">'+esc(c.p)+(c.num?'<i>#'+esc(c.num)+'</i>':'')+'</div><div class="wc-dp">'+(c.d?esc(c.d)+'系　':'')+'成大棒球</div>'+
+      '<div class="wc-tx"><div><small>對手</small>vs '+esc(c.opp||'')+'</div><div><small>時間</small>'+esc(witDate(c))+' '+esc(c.inn)+'</div><div><small>見證</small>'+(c.w>0?c.w+' 人':'—')+'</div></div>'+
+      '<div class="wb"><button data-act="witPlay" data-id="'+esc(c.id)+'"'+(c.demo?' disabled title="DEMO 卡片不能回看"':'')+'>▶ 回看</button><button data-act="witImg" data-id="'+esc(c.id)+'">存圖</button></div>'+
+      '</div></div>'; }).join('')+'</div>';
   return h+'<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-act="close">關閉</button></div>';
 }
 /* 回看：開重播並跳到那一球（用紀錄的時間戳記對影片） */
@@ -1942,7 +1971,7 @@ document.addEventListener('click',function(ev){
   else if(a==='settings'){ S.sheet={type:'settings'}; renderSheet(); }
   else if(a==='dept'){ S.sheet={type:'dept'}; renderSheet(); }
   else if(a==='online'){ S.sheet={type:'online'}; renderSheet(); }
-  else if(a==='cards'){ var wt=document.querySelector('.wtoast'); if(wt) wt.remove(); S.sheet={type:'cards'}; renderSheet(); }
+  else if(a==='cards'){ witToastClear(); S.sheet={type:'cards'}; renderSheet(); }
   else if(a==='witFil'){ S.sheet.pf=t.dataset.p; renderSheet(); }
   else if(a==='witPlay'){ witPlay(t.dataset.id); }
   else if(a==='witImg'){ witImg(t.dataset.id); }

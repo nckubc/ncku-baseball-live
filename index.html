@@ -188,6 +188,33 @@ input,select{font:inherit;}
 .dbar.me .bar i{background:var(--gold);}
 .dsub{font-size:11.5px;color:var(--muted);margin:-2px 0 8px 64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .dbar.me .nm{color:var(--gold);font-weight:700;}
 .pill.onl{cursor:pointer;}
+/* 見證卡 */
+.wtoast{position:fixed;right:12px;bottom:78px;z-index:70;display:flex;align-items:center;gap:10px;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:8px 14px 8px 8px;box-shadow:0 6px 24px #000a;max-width:min(300px,calc(100vw - 24px));animation:wtIn .35s ease-out;cursor:pointer;}
+.wtoast.r{border-color:#5b9be6;} .wtoast.l{border-color:var(--gold);box-shadow:0 0 0 2px #efe3c855,0 6px 24px #000a;}
+.wtoast .av{width:40px;height:40px;flex:none;}
+.wtoast b{display:block;font-size:13.5px;line-height:1.3;} .wtoast small{display:block;color:var(--muted);font-size:11.5px;line-height:1.35;}
+.wtoast.out{opacity:0;transform:translateX(30px);transition:.3s;}
+@keyframes wtIn{from{transform:translateX(30px);opacity:0;}to{transform:none;opacity:1;}}
+.wsum{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px;}
+.wsum span{background:var(--panel2);border-radius:999px;padding:3px 10px;font-size:12px;}
+.wfil{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px;}
+.wfil button{flex:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer;}
+.wfil button.on{border-color:var(--gold);color:var(--gold);}
+.wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.wcard{position:relative;overflow:hidden;background:var(--panel2);border:2px solid #44444b;border-radius:12px;padding:10px 8px 8px;text-align:center;}
+.wcard.r{border-color:#5b9be6;} .wcard.l{border-color:var(--gold);background:linear-gradient(160deg,#2a2618,#1f1f23 60%);}
+.wcard .rr{position:absolute;left:6px;top:6px;font-size:10px;padding:0 6px;border-radius:999px;background:#2a2a2f;color:var(--muted);}
+.wcard.r .rr{background:#1d3352;color:#9cc4f5;} .wcard.l .rr{background:var(--gold);color:#1a1a1a;font-weight:700;}
+.wcard .av{width:56px;height:56px;display:block;margin:4px auto 4px;}
+.wcard .wn{font-weight:800;font-size:14px;} .wcard .wd{font-size:11px;color:var(--muted);}
+.wcard .wl{font-weight:800;color:var(--gold);font-size:13.5px;margin:4px 0 2px;line-height:1.3;}
+.wcard .wm{font-size:11px;color:var(--muted);line-height:1.4;}
+.wcard .wb{display:flex;gap:4px;margin-top:6px;}
+.wcard .wb button{flex:1;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:11.5px;cursor:pointer;padding:0;}
+.wcard .wb button[disabled]{opacity:.4;cursor:default;}
+.wcard.sh::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#ffffff2e 45%,#ffe9a838 50%,transparent 65%);background-size:250% 100%;animation:wShine 3s linear infinite;}
+.wcard.sh .sht{position:absolute;right:6px;top:6px;font-size:10px;color:var(--gold);}
+@keyframes wShine{from{background-position:120% 0;}to{background-position:-130% 0;}}
 .sec{font-size:12px;color:var(--muted);margin:10px 4px 6px;display:flex;align-items:center;gap:6px;}
 .sec:first-child{margin-top:2px;}
 .prow{position:relative;display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--panel2);border:1px solid transparent;border-radius:10px;padding:7px 9px;margin-bottom:5px;min-height:48px;overflow:hidden;}
@@ -487,7 +514,7 @@ function pinNotice(t){ if(S.alert) return; S.pinNote=t; S.pinUntil=Date.now()+50
 function renderAlert(){ var el=document.getElementById('pinmsg'); if(!el){ el=document.createElement('div'); el.id='pinmsg'; el.className='pinmsg'; el.hidden=true; document.body.appendChild(el); } else if(el.parentNode!==document.body) document.body.appendChild(el);   /* 臨時狀況：放在整個畫面最上層，蓋過所有東西 */
   if(S.alert){ el.textContent='臨時狀況：'+S.alert; el.hidden=false; } else if(S.pinUntil>Date.now()){ el.textContent=S.pinNote; el.hidden=false; } else { el.hidden=true; el.textContent=''; } }
 /* 自動更新：加到主畫面的 App 不會自己重新整理；開啟或切回來時檢查網站有沒有新版，有就重新載入 */
-var BUILD='20261129220740';
+var BUILD='20261129225134';
 function checkUpdate(){ if(BUILD.indexOf('__')===0) return;
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
     var m=t.match(/var BUILD='([0-9]+)'/); if(m&&m[1]!==BUILD){ var q=new URLSearchParams(location.search); q.set('b',m[1]); location.replace(location.pathname+'?'+q.toString()+location.hash); }
@@ -544,6 +571,7 @@ function startReplay(gid){
     var fp=R.game.events.find(function(e){ return (e.type==='pitch'||e.type==='battedball')&&e.ts; }); R.firstTs=fp?fp.ts:(R.game.events[0]||{}).ts||0; R.seg=rpSegFor(R.firstTs-15000);
     var app2=document.getElementById('app'); app2.dataset.built=''; S.yt=null;
     replayApply(R.firstTs-1, true); S.timer=setInterval(function(){ replayTick(); }, 500);
+    var jei=QS.get('ei'); if(jei!=null&&jei!==''&&R.game.events[+jei]){ var tries=0, jt=setInterval(function(){ tries++; if(S.yt&&S.yt.seekTo&&S.yt.getPlayerState){ clearInterval(jt); rpJumpEi(+jei); } else if(tries>40) clearInterval(jt); }, 500); }   /* 見證卡「回看」：?replay=比賽&ei=第幾筆 */
   }).catch(function(){ toast('重播載入失敗'); exitReplay(); });
 }
 /* 紀錄系統存的是賽後陣容：從最後一個換人事件往回推，還原到第 n 球當下的陣容與投手 */
@@ -1038,6 +1066,7 @@ function announce(g, from){
       if(e.inPlayerName) sysMsg((ourSub?'成大':'對手')+(e.kind||'換人')+'：'+e.inPlayerName+(e.outPlayerName?'（換下 '+e.outPlayerName+'）':''), false); continue; }
     var r=S.model.today.find(function(q){return q.ei===i;}); if(!r||!r.paEnd||!r.out) continue;
     var ours=r.ourBat, big=HITS.indexOf(r.out)>=0||r.out==='HR';
+    witnessCheck(g, i, e, r, x);
     if(ours&&big&&isMine(r.bat)) deptCelebrate((r.out==='HR'?'💥 ':'🎉 ')+deptTitle(r.bat)+' '+outLabel(r)+'！');
     if(ours) sysMsg((r.out==='HR'?'全壘打｜':(big?'':'· '))+r.bat+' '+outLabel(r)+(r.out==='HR'?'！！':(big?'！':'')), big);
     else if(r.ourPit && r.out==='K') sysMsg(r.pit+' 三振 '+r.bat+'！', true);
@@ -1573,6 +1602,86 @@ function onlineSheetHTML(){
   h+=ks.length?ks.map(function(k){ return '<div class="dbar'+(k===md?' me':'')+'"><span class="nm">'+esc(k)+'</span><span class="bar"><i style="width:'+Math.round(c[k]/mx*100)+'%"></i></span><b>'+c[k]+'</b></div>'; }).join(''):'<div class="muted">還沒有人選系所</div>';
   return h+'<div class="row" style="margin-top:12px;justify-content:space-between"><button class="btn" data-act="dept">'+(md||myDept()?'改我的系所':'選我的系所')+'</button><button class="btn" data-act="close">關閉</button></div>';
 }
+/* ===== 見證卡：成大球員好表現的那一刻，頁面開在前景、即時觀看的人才拿得到（重播不發卡）=====
+   稀有度：普通＝一安／保送／觸身／投出三振；稀有＝二安、三安、有打點的安打；傳說＝全壘打、超前或逆轉的打點
+   同系球員的卡是閃卡。卡片存在這台裝置（localStorage）；DEMO 的卡另外存，不混進正式收藏 */
+var WIT_RAR={n:'普通',r:'稀有',l:'傳說'};
+function witKey(){ return S.mode==='demo'?'wit_cards_demo':'wit_cards'; }
+function witCards(){ var L=loadJSON(witKey(),[]); return Array.isArray(L)?L:[]; }
+function witnessCheck(g, i, e, r, x){
+  if(document.hidden||!(S.mode==='live'||S.mode==='demo')||!x) return;
+  var o=r.out, who, lb, rar;
+  if(r.ourBat){
+    if(['1B','2B','3B','HR','BB','HBP'].indexOf(o)<0) return;
+    who=r.bat; lb=OUT_LBL[o]; var rbi=+e.rbi||0;
+    rar=o==='HR'?'l':((o==='2B'||o==='3B'||(rbi>0&&HITS.indexOf(o)>=0))?'r':'n');
+    if(rbi>0){ var rb={home:0,away:0}; for(var k=0;k<i;k++){ var q=g.events[k]; if(q.battingTeam&&+q.runsThisPlay>0) rb[q.battingTeam]+=+q.runsThisPlay; }
+      var us=e.battingTeam, th=us==='home'?'away':'home', add=+e.runsThisPlay||rbi;
+      if(rb[us]<=rb[th]&&rb[us]+add>rb[th]){ rar='l'; lb+=rb[us]<rb[th]?'・逆轉':'・超前'; }
+      lb+='（'+rbi+' 打點）'; }
+  } else if(r.ourPit&&o==='K'){ who=r.pit; lb='投出三振'; rar='n'; }
+  else return;
+  if(!who) return;
+  var id=g.id+'|'+i, L=witCards(); if(L.some(function(c){ return c.id===id; })) return;
+  var pi=pinfo(who)||{}, opp=x.names[x.ourSide==='home'?'away':'home'];
+  var c={id:id, gid:g.id, ei:i, p:pkey(who), num:String(pi.num||''), d:deptOf(who), lb:lb, rar:rar, sh:!!(myDeptName()&&deptOf(who)===myDeptName()),
+    opp:opp, date:String(g.date||''), inn:(e.inningBefore||'')+(e.halfBefore==='top'?'上':'下'),
+    w:S.mode==='demo'?15+Math.floor(Math.random()*40):(S.online||0), t:Date.now(), demo:S.mode==='demo'?1:0};
+  L.push(c); saveJSON(witKey(), L); witToast(c);
+}
+/* 拿到卡的提示：固定在右下角（手機是名單／聊天區、電腦是右側欄），不蓋到影片 */
+function witToast(c){
+  var old=document.querySelector('.wtoast'); if(old) old.remove();
+  var d=document.createElement('div'); d.className='wtoast '+c.rar; d.dataset.act='cards';
+  d.innerHTML=avatar(c.p)+'<div><b>🃏 獲得見證卡'+(c.sh?' ✨閃卡':'')+'</b><small>'+esc(c.p)+' '+esc(c.lb)+'</small><small>'+WIT_RAR[c.rar]+' · 點我看收藏</small></div>';
+  document.body.appendChild(d);
+  setTimeout(function(){ d.classList.add('out'); setTimeout(function(){ d.remove(); }, 350); }, c.rar==='l'?5500:3800);
+}
+function witDate(c){ var m=/(\d{4})-(\d{2})-(\d{2})/.exec(c.date||''); return m?(+m[2])+'/'+(+m[3]):(c.date||''); }
+function cardsSheetHTML(sh){
+  var demo=S.mode==='demo', L=witCards().slice().reverse(), pf=sh.pf||'';
+  var cnt={n:0,r:0,l:0}, hit=0, hr=0, k=0; L.forEach(function(c){ cnt[c.rar]++; if(/^(一安|二安|三安|全壘打)/.test(c.lb)) hit++; if(/^全壘打/.test(c.lb)) hr++; if(c.lb==='投出三振') k++; });
+  var h='<h3>🃏 我的見證卡</h3><div class="sub">成大球員打出好表現的那一刻，你正開著直播在看，就會得到一張。重播不發卡。'+(demo?'<br><b style="color:var(--gold)">DEMO 的卡片另外存，不會混進正式收藏。</b>':'')+'</div>';
+  if(!L.length) return h+'<div class="muted" style="padding:16px 0">還沒有卡片。下一場比賽開著直播，成大打出安打就會拿到第一張！</div><div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">關閉</button></div>';
+  h+='<div class="wsum"><span>共 '+L.length+' 張</span><span>🟡 傳說 '+cnt.l+'</span><span>🔵 稀有 '+cnt.r+'</span><span>⚪ 普通 '+cnt.n+'</span></div>';
+  h+='<div class="muted" style="font-size:12.5px;margin:-4px 0 10px">你見證了 '+hit+' 支安打'+(hr?'（含 '+hr+' 支全壘打）':'')+(k?'、'+k+' 次三振':'')+'</div>';
+  var ps=[]; L.forEach(function(c){ if(ps.indexOf(c.p)<0) ps.push(c.p); });
+  if(ps.length>1) h+='<div class="wfil"><button data-act="witFil" data-p=""'+(pf?'':' class="on"')+'>全部</button>'+ps.map(function(p){ var n=L.filter(function(c){ return c.p===p; }).length; return '<button data-act="witFil" data-p="'+esc(p)+'"'+(pf===p?' class="on"':'')+'>'+esc(p)+' '+n+'</button>'; }).join('')+'</div>';
+  h+='<div class="wgrid">'+L.filter(function(c){ return !pf||c.p===pf; }).map(function(c){
+    return '<div class="wcard '+c.rar+(c.sh?' sh':'')+'"><span class="rr">'+WIT_RAR[c.rar]+'</span>'+(c.sh?'<span class="sht">✨同系</span>':'')+avatar(c.p)+
+      '<div class="wn">'+(c.num?'#'+esc(c.num)+' ':'')+esc(c.p)+'</div><div class="wd">'+esc(c.d||'')+'</div>'+
+      '<div class="wl">'+esc(c.lb)+'</div><div class="wm">vs '+esc(c.opp||'')+'｜'+esc(witDate(c))+'｜'+esc(c.inn)+'</div>'+(c.w>0?'<div class="wm">👀 '+c.w+' 人一起見證</div>':'')+
+      '<div class="wb"><button data-act="witPlay" data-id="'+esc(c.id)+'"'+(c.demo?' disabled title="DEMO 卡片不能回看"':'')+'>▶ 回看</button><button data-act="witImg" data-id="'+esc(c.id)+'">存圖</button></div></div>'; }).join('')+'</div>';
+  return h+'<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-act="close">關閉</button></div>';
+}
+/* 回看：開重播並跳到那一球（用紀錄的時間戳記對影片） */
+function witPlay(id){ var c=witCards().find(function(x){ return x.id===id; }); if(!c||c.demo) return; location.href=location.pathname+'?replay='+encodeURIComponent(c.gid)+'&ei='+c.ei; }
+/* 存圖：畫成 1080×1350 的直式卡片（IG 貼文／限動都能用） */
+function witImg(id){
+  var c=witCards().find(function(x){ return x.id===id; }); if(!c) return;
+  var W=1080, H=1350, cv=document.createElement('canvas'); cv.width=W; cv.height=H; var g=cv.getContext('2d');
+  var col={n:'#8a8a92',r:'#5b9be6',l:'#efe3c8'}[c.rar];
+  g.fillStyle='#0e0e10'; g.fillRect(0,0,W,H);
+  var gr=g.createLinearGradient(0,0,W,H); gr.addColorStop(0,c.rar==='l'?'#2e2814':'#1d1d22'); gr.addColorStop(1,'#141417');
+  g.fillStyle=gr; g.beginPath(); if(g.roundRect) g.roundRect(60,60,W-120,H-120,48); else g.rect(60,60,W-120,H-120); g.fill(); g.lineWidth=12; g.strokeStyle=col; g.stroke();
+  function txt(t,y,size,color,weight){ g.fillStyle=color; g.font=(weight||700)+' '+size+'px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif'; g.textAlign='center'; g.fillText(t,W/2,y); }
+  function finish(){
+    txt('見證卡 · '+WIT_RAR[c.rar]+(c.sh?' · ✨同系閃卡':''),200,44,col,700);
+    txt((c.num?'#'+c.num+' ':'')+c.p,780,92,'#f2ede4',900);
+    if(c.d) txt(c.d,850,40,'#99948c',500);
+    txt(c.lb,960,76,'#efe3c8',900);
+    txt('vs '+(c.opp||'')+'｜'+witDate(c)+'｜'+c.inn,1040,40,'#99948c',500);
+    if(c.w>0) txt('👀 '+c.w+' 人一起見證',1100,40,'#99948c',500);
+    txt('成大棒球 線上觀賽',1225,36,'#b3262d',800);
+    if(c.sh){ var s2=g.createLinearGradient(0,0,W,H); s2.addColorStop(.35,'#ffffff00'); s2.addColorStop(.5,'#ffe9a830'); s2.addColorStop(.65,'#ffffff00'); g.fillStyle=s2; g.fillRect(60,60,W-120,H-120); }
+    cv.toBlob(function(b){ if(!b){ toast('存圖失敗'); return; } var name='見證卡_'+c.p+'_'+witDate(c).replace('/','-')+'.png';
+      try{ var f=new File([b],name,{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[f]})){ navigator.share({files:[f]}).catch(function(){}); return; } }catch(e){}
+      var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1000); },'image/png');
+  }
+  var pi=pinfo(c.p), im=new Image(); im.onload=function(){ g.save(); g.beginPath(); g.arc(W/2,470,230,0,Math.PI*2); g.closePath(); g.clip(); var sc=Math.max(460/im.width,460/im.height); g.drawImage(im,W/2-im.width*sc/2,470-im.height*sc/2,im.width*sc,im.height*sc); g.restore(); g.lineWidth=10; g.strokeStyle=col; g.beginPath(); g.arc(W/2,470,230,0,Math.PI*2); g.stroke(); finish(); };
+  im.onerror=function(){ txt('⚾',540,200,col,400); finish(); };
+  if(pi&&pi.photo) im.src=pi.photo; else im.onerror();
+}
 /* 逐局比分：分數用 state.score（每個打完／進行中的半局一格），安打、失誤從逐球事件算 */
 function lineScoreHTML(x){
   var st=x.st||{}, sc=st.score||{}, ev=x.g.events||[], H={home:0,away:0}, E={home:0,away:0};
@@ -1603,7 +1712,7 @@ function renderSide(){
   var team=x.g.teams[x.ourSide]||{lineup:[],bench:[]}, LL=liveLineup(x.g, x.ourSide), lu=LL.lineup, rc=rocketCounts().to;
   var idx=LL.ptr; if(idx==null||idx<0) idx=-1;
   function rkTxt(n){ return rc[n]?'🚀×'+rc[n]:''; }
-  var h=lineScoreHTML(x)+lastPitchHTML(x)+'<div class="sec">打序'+(x.weBat?'　<span class="tag hot">進攻中</span>':'　<span class="tag">守備中</span>')+'<span class="sp" style="flex:1"></span>'+(deptList().length?'<button class="tag dsel" data-act="online">🏆 系所榜</button> ':'')+(deptList().length?'<button class="tag dsel'+(myDept()&&myDept().d?' mine':'')+'" data-act="dept">'+(myDept()&&myDept().d?(myDeptName()?esc(myDeptName())+'系應援 ✎':'支持 '+esc(myDept().fav||'')+' ✎'):'選我的系所 ›')+'</button>':'')+'</div>';
+  var h=lineScoreHTML(x)+lastPitchHTML(x)+'<div class="sec">打序'+(x.weBat?'　<span class="tag hot">進攻中</span>':'　<span class="tag">守備中</span>')+'<span class="sp" style="flex:1"></span>'+'<button class="tag dsel" data-act="cards">🃏 '+witCards().length+'</button> '+(deptList().length?'<button class="tag dsel" data-act="online">🏆 系所榜</button> ':'')+(deptList().length?'<button class="tag dsel'+(myDept()&&myDept().d?' mine':'')+'" data-act="dept">'+(myDept()&&myDept().d?(myDeptName()?esc(myDeptName())+'系應援 ✎':'支持 '+esc(myDept().fav||'')+' ✎'):'選我的系所 ›')+'</button>':'')+'</div>';
   lu.forEach(function(p,i){
     if(!p){ h+='<div class="prow dim"><span class="ord">'+(i+1)+'</span><span class="num"></span><span class="mid"><span class="nm muted">—</span></span><span></span></div>'; return; } var tb=todayBat(p.name), cur=x.weBat&&i===idx, next=(x.weBat?(idx+1)%lu.length:idx)===i;
     var mn=isMine(p.name);
@@ -1691,6 +1800,7 @@ function renderSheet(){
     h+='<div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn" data-act="close">關閉</button></div>';
   } else if(sh.type==='dept'){ h+=deptSheetHTML(sh);
   } else if(sh.type==='online'){ h+=onlineSheetHTML();
+  } else if(sh.type==='cards'){ h+=cardsSheetHTML(sh);
   } else if(sh.type==='settings'){
     var c=S.cfg;
     h+='<h3>設定</h3><div class="sub">雛形 v'+VERSION+'</div>'+
@@ -1785,6 +1895,10 @@ document.addEventListener('click',function(ev){
   else if(a==='settings'){ S.sheet={type:'settings'}; renderSheet(); }
   else if(a==='dept'){ S.sheet={type:'dept'}; renderSheet(); }
   else if(a==='online'){ S.sheet={type:'online'}; renderSheet(); }
+  else if(a==='cards'){ var wt=document.querySelector('.wtoast'); if(wt) wt.remove(); S.sheet={type:'cards'}; renderSheet(); }
+  else if(a==='witFil'){ S.sheet.pf=t.dataset.p; renderSheet(); }
+  else if(a==='witPlay'){ witPlay(t.dataset.id); }
+  else if(a==='witImg'){ witImg(t.dataset.id); }
   else if(a==='deptPick'){ setDept({d:t.dataset.d}); S.sheet=null; render(); toast(t.dataset.d+'系應援！同系學長姐已在名單上標亮'); }
   else if(a==='deptOther'){ S.sheet={type:'dept', view:'fav'}; renderSheet(); }
   else if(a==='deptFav'){ setDept({d:'其他', fav:t.dataset.name}); S.sheet=null; render(); toast('支持 '+t.dataset.name+'！他上場時會通知你'); }

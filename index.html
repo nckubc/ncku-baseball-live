@@ -532,7 +532,7 @@ function pinNotice(t){ if(S.alert) return; S.pinNote=t; S.pinUntil=Date.now()+50
 function renderAlert(){ var el=document.getElementById('pinmsg'); if(!el){ el=document.createElement('div'); el.id='pinmsg'; el.className='pinmsg'; el.hidden=true; document.body.appendChild(el); } else if(el.parentNode!==document.body) document.body.appendChild(el);   /* 臨時狀況：放在整個畫面最上層，蓋過所有東西 */
   if(S.alert){ el.textContent='臨時狀況：'+S.alert; el.hidden=false; } else if(S.pinUntil>Date.now()){ el.textContent=S.pinNote; el.hidden=false; } else { el.hidden=true; el.textContent=''; } }
 /* 自動更新：加到主畫面的 App 不會自己重新整理；開啟或切回來時檢查網站有沒有新版，有就重新載入 */
-var BUILD='20261129232834';
+var BUILD='20261129234027';
 function checkUpdate(){ if(BUILD.indexOf('__')===0) return;
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
     var m=t.match(/var BUILD='([0-9]+)'/); if(m&&m[1]!==BUILD){ var q=new URLSearchParams(location.search); q.set('b',m[1]); location.replace(location.pathname+'?'+q.toString()+location.hash); }
@@ -1625,7 +1625,7 @@ function onlineSheetHTML(){
   return h+'<div class="row" style="margin-top:12px;justify-content:space-between"><button class="btn" data-act="dept">'+(md||myDept()?'改我的系所':'選我的系所')+'</button><button class="btn" data-act="close">關閉</button></div>';
 }
 /* ===== 見證卡：成大球員好表現的那一刻，頁面開在前景、即時觀看的人才拿得到（重播不發卡）=====
-   稀有度：普通＝一安／保送／觸身／投出三振；稀有＝二安、三安、有打點的安打；傳說＝全壘打、超前或逆轉的打點
+   稀有度：（普通＝一安／保送／觸身／投出三振，不發卡）稀有＝二安、三安、有打點的安打；傳說＝全壘打、超前或逆轉的打點
    同系球員的卡是閃卡。卡片存在這台裝置（localStorage）；DEMO 的卡另外存，不混進正式收藏 */
 var WIT_RAR={n:'普通',r:'稀有',l:'傳說'};
 function witKey(){ return S.mode==='demo'?'wit_cards_demo':'wit_cards'; }
@@ -1643,7 +1643,7 @@ function witnessCheck(g, i, e, r, x){
       lb+='（'+rbi+' 打點）'; }
   } else if(r.ourPit&&o==='K'){ who=r.pit; lb='投出三振'; rar='n'; }
   else return;
-  if(!who) return;
+  if(!who||rar==='n') return;   /* 普通（一安、保送、觸身、三振）太常見，不發卡；只發稀有、傳說 */
   var id=g.id+'|'+i, L=witCards(), had=L.find(function(c){ return c.id===id; });
   if(had) return;
   var pi=pinfo(who)||{}, opp=x.names[x.ourSide==='home'?'away':'home'];
@@ -1675,9 +1675,9 @@ function witDate(c){ var m=/(\d{4})-(\d{2})-(\d{2})/.exec(c.date||''); return m?
 function cardsSheetHTML(sh){
   var demo=S.mode==='demo', L=witCards().slice().reverse(), pf=sh.pf||'';
   var cnt={n:0,r:0,l:0}, hit=0, hr=0, k=0; L.forEach(function(c){ cnt[c.rar]++; if(/^(一安|二安|三安|全壘打)/.test(c.lb)) hit++; if(/^全壘打/.test(c.lb)) hr++; if(c.lb==='投出三振') k++; });
-  var h='<h3>🃏 我的見證卡</h3><div class="sub">成大球員打出好表現的那一刻，你正開著直播在看，就會得到一張。重播不發卡。'+(demo?'<br><b style="color:var(--gold)">DEMO 的卡片另外存，不會混進正式收藏。</b>':'')+'</div>';
-  if(!L.length) return h+'<div class="muted" style="padding:16px 0">還沒有卡片。下一場比賽開著直播，成大打出安打就會拿到第一張！</div><div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">關閉</button></div>';
-  h+='<div class="wsum"><span>共 '+L.length+' 張</span><span>🟡 傳說 '+cnt.l+'</span><span>🔵 稀有 '+cnt.r+'</span><span>⚪ 普通 '+cnt.n+'</span></div>';
+  var h='<h3>🃏 我的見證卡</h3><div class="sub">成大球員打出長打、打點或全壘打的那一刻，你正開著直播在看，就會得到一張。重播不發卡。'+(demo?'<br><b style="color:var(--gold)">DEMO 的卡片另外存，不會混進正式收藏。</b>':'')+'</div>';
+  if(!L.length) return h+'<div class="muted" style="padding:16px 0">還沒有卡片。下一場比賽開著直播，成大打出長打或打點就會拿到第一張！</div><div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">關閉</button></div>';
+  h+='<div class="wsum"><span>共 '+L.length+' 張</span><span>🟡 傳說 '+cnt.l+'</span><span>🔵 稀有 '+cnt.r+'</span>'+(cnt.n?'<span>⚪ 普通 '+cnt.n+'</span>':'')+'</div>';
   h+='<div class="muted" style="font-size:12.5px;margin:-4px 0 10px">你見證了 '+hit+' 支安打'+(hr?'（含 '+hr+' 支全壘打）':'')+(k?'、'+k+' 次三振':'')+'</div>';
   var ps=[]; L.forEach(function(c){ if(ps.indexOf(c.p)<0) ps.push(c.p); });
   if(ps.length>1) h+='<div class="wfil"><button data-act="witFil" data-p=""'+(pf?'':' class="on"')+'>全部</button>'+ps.map(function(p){ var n=L.filter(function(c){ return c.p===p; }).length; return '<button data-act="witFil" data-p="'+esc(p)+'"'+(pf===p?' class="on"':'')+'>'+esc(p)+' '+n+'</button>'; }).join('')+'</div>';

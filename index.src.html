@@ -1656,31 +1656,78 @@ function cardsSheetHTML(sh){
 }
 /* 回看：開重播並跳到那一球（用紀錄的時間戳記對影片） */
 function witPlay(id){ var c=witCards().find(function(x){ return x.id===id; }); if(!c||c.demo) return; location.href=location.pathname+'?replay='+encodeURIComponent(c.gid)+'&ei='+c.ei; }
-/* 存圖：畫成 1080×1350 的直式卡片（IG 貼文／限動都能用） */
+/* 存圖：1080×1350 球員卡（IG 貼文／限動都能用）
+   版面：上半滿版球員照＋大背號浮水印 → 斜切色帶寫「表現」 → 名字 → 票根（對手／時間／見證人數）
+   稀有度：普通＝成大紅＋銀框；稀有＝藍色電光框；傳說＝金箔框＋放射光；同系閃卡再疊一層彩虹全息 */
+function witDraw(c, done){
+  var W=1080, H=1350, cv=document.createElement('canvas'); cv.width=W; cv.height=H; var g=cv.getContext('2d');
+  var FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",sans-serif';
+  var T={n:{a:'#d8d8de',b:'#6b6b73',band:'#b3262d',band2:'#7d1a1f',tag:'COMMON',ink:'#ffffff'},
+         r:{a:'#9fd0ff',b:'#2f6fd6',band:'#2f6fd6',band2:'#173f86',tag:'RARE',ink:'#ffffff'},
+         l:{a:'#fff3c4',b:'#c9962e',band:'#e3b448',band2:'#a8761c',tag:'LEGEND',ink:'#2a1c00'}}[c.rar];
+  var X=44, Y=44, CW=W-88, CH=H-88, R=54, PH=830;
+  function rr(x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+  function f(w,size){ g.font=w+' '+size+'px '+FONT; }
+  function grad(x0,y0,x1,y1,stops){ var q=g.createLinearGradient(x0,y0,x1,y1); stops.forEach(function(s,i){ q.addColorStop(i/(stops.length-1),s); }); return q; }
+  /* 底 */
+  g.fillStyle='#08080a'; g.fillRect(0,0,W,H);
+  g.save(); rr(X,Y,CW,CH,R); g.clip();
+  g.fillStyle=grad(0,Y,0,Y+CH,['#1a1a1f','#101013']); g.fillRect(X,Y,CW,CH);
+  /* 斜線底紋 */
+  g.globalAlpha=.05; g.strokeStyle='#ffffff'; g.lineWidth=2; for(var k=-H;k<W+H;k+=26){ g.beginPath(); g.moveTo(k,Y+PH); g.lineTo(k+H,Y+PH+H); g.stroke(); } g.globalAlpha=1;
+  function drawRest(im){
+    /* 傳說：放射金光 */
+    if(c.rar==='l'){ g.save(); g.beginPath(); g.rect(X,Y,CW,PH); g.clip(); g.translate(W/2,Y+380); for(var a=0;a<24;a++){ g.rotate(Math.PI/12); g.fillStyle=a%2?'#ffd86a22':'#ffffff0d'; g.beginPath(); g.moveTo(0,0); g.lineTo(-90,-900); g.lineTo(90,-900); g.closePath(); g.fill(); } g.restore(); }
+    /* 照片：滿版、下緣淡出 */
+    if(im){ var sc=Math.max(CW/im.width, PH/im.height), iw=im.width*sc, ih=im.height*sc; g.save(); g.beginPath(); g.rect(X,Y,CW,PH); g.clip(); g.drawImage(im, X+(CW-iw)/2, Y+Math.min(0,(PH-ih)*0.25), iw, ih); g.restore(); }
+    else { f(900,300); g.fillStyle='#2a2a30'; g.textAlign='center'; g.fillText('⚾',W/2,Y+480); }
+    g.fillStyle=grad(0,Y+PH*0.45,0,Y+PH,['#10101300','#101013cc','#101013']); g.fillRect(X,Y,CW,PH);
+    g.fillStyle=grad(X,0,X+CW,0,['#00000066','#00000000','#00000000','#00000055']); g.fillRect(X,Y,CW,PH);
+    /* 大背號浮水印 */
+    if(c.num){ f(900,520); g.textAlign='right'; g.lineWidth=6; g.strokeStyle=T.a+'55'; g.strokeText(c.num, X+CW-30, Y+500); g.fillStyle='#ffffff10'; g.fillText(c.num, X+CW-30, Y+500); }
+    /* 左上：稀有度 */
+    g.textAlign='left'; f(900,30); var tag=WIT_RAR[c.rar]+'  '+T.tag, tw=g.measureText(tag).width+44;
+    rr(X+36,Y+36,tw,58,29); g.fillStyle=c.rar==='l'?grad(X+36,0,X+36+tw,0,['#fff3c4','#e3b448','#fff3c4']):T.band; g.fill();
+    g.fillStyle=c.rar==='l'?'#2a1c00':'#ffffff'; g.fillText(tag, X+58, Y+76);
+    if(c.sh){ f(900,28); var st='✨ 同系閃卡', sw=g.measureText(st).width+40; rr(X+36,Y+108,sw,52,26); g.fillStyle='#000000aa'; g.fill(); g.strokeStyle='#ffe9a8'; g.lineWidth=2; g.stroke(); g.fillStyle='#ffe9a8'; g.fillText(st, X+56, Y+144); }
+    /* 右上：見證 WITNESSED 直書 */
+    g.save(); g.translate(X+CW-40, Y+40); g.rotate(Math.PI/2); f(800,24); g.fillStyle='#ffffffaa'; g.textAlign='left'; g.fillText('W I T N E S S E D', 0, 0); g.restore();
+    /* 斜切色帶：表現 */
+    var by=Y+PH-150; g.save(); g.beginPath(); g.moveTo(X,by+40); g.lineTo(X+CW,by-40); g.lineTo(X+CW,by+110); g.lineTo(X,by+190); g.closePath();
+    g.fillStyle=grad(X,0,X+CW,0,[T.band2,T.band,T.band2]); g.fill();
+    g.globalAlpha=.18; g.strokeStyle='#ffffff'; g.lineWidth=3; for(var j=0;j<CW;j+=18){ g.beginPath(); g.moveTo(X+j,by+200); g.lineTo(X+j+60,by-50); g.stroke(); } g.globalAlpha=1;
+    var lb=c.lb, m=/^(.+?)（(.+)）$/.exec(lb), main=m?m[1]:lb, sub=m?m[2]:'';
+    var fs=(main.length<=3?150:(main.length<=6?112:84))*(sub?0.8:1), bl=fs*0.36-(sub?22:0); f(900,fs); g.textAlign='center';
+    g.translate(W/2, by+75); g.rotate(-Math.atan2(80,CW)); g.fillStyle='#00000055'; g.fillText(main,6,bl+6); g.fillStyle=T.ink; g.fillText(main,0,bl);
+    if(sub){ f(800,34); g.fillStyle=c.rar==='l'?'#3d2a00':'#ffffffe6'; g.fillText(sub,0,bl+50); }
+    g.restore();
+    /* 名字 */
+    var ny=Y+PH+150; g.textAlign='left'; f(900,118); g.fillStyle='#f5f1e8'; g.fillText(c.p, X+64, ny);
+    var nw=g.measureText(c.p).width; if(c.num){ f(900,64); g.fillStyle=T.band===('#b3262d')?'#e0767b':T.a; g.fillText('#'+c.num, X+64+nw+24, ny); }
+    f(700,36); g.fillStyle='#99948c'; g.fillText((c.d?c.d+'系':'')+'　成大棒球', X+68, ny+58);
+    /* 票根 */
+    var ty=Y+CH-215; g.setLineDash([14,12]); g.strokeStyle='#ffffff33'; g.lineWidth=3; g.beginPath(); g.moveTo(X+50,ty); g.lineTo(X+CW-50,ty); g.stroke(); g.setLineDash([]);
+    var cols=[['對手','vs '+(c.opp||'')],['時間',witDate(c)+' '+c.inn],['見證',c.w>0?c.w+' 人':'—']], cw3=(CW-100)/3;
+    cols.forEach(function(q,i){ var cx=X+50+cw3*i+cw3/2; g.textAlign='center'; f(700,28); g.fillStyle='#77727a'; g.fillText(q[0],cx,ty+66); f(900,44); g.fillStyle='#f5f1e8'; var v=q[1]; while(g.measureText(v).width>cw3-20&&v.length>2) v=v.slice(0,-1); if(v!==q[1]) v=v.slice(0,-1)+'…'; g.fillText(v,cx,ty+124); });
+    f(800,24); g.textAlign='center'; g.fillStyle=T.band==='#b3262d'?'#b3262d':T.b; g.fillText('N C K U   B A S E B A L L   ·   成大棒球 線上觀賽', W/2, Y+CH-38);
+    /* 同系閃卡：彩虹全息 */
+    if(c.sh){ g.save(); g.globalCompositeOperation='soft-light'; g.globalAlpha=.6; g.fillStyle=grad(X,Y,X+CW,Y+CH,['#ff5f9e','#ffd36b','#7dffb0','#62c6ff','#b07dff','#ff5f9e']); g.fillRect(X,Y,CW,CH); g.restore();
+      g.save(); g.globalAlpha=.22; g.fillStyle=grad(X,Y,X+CW,Y+CH,['#ffffff00','#ffffff00','#ffffffaa','#ffffff00','#ffffff00']); g.fillRect(X,Y,CW,CH); g.restore(); }
+    g.fillStyle='#08080a'; g.beginPath(); g.arc(X,ty,30,0,Math.PI*2); g.fill(); g.beginPath(); g.arc(X+CW,ty,30,0,Math.PI*2); g.fill();   /* 票根缺口 */
+    g.restore();
+    /* 外框 */
+    rr(X,Y,CW,CH,R); g.lineWidth=16; g.strokeStyle=grad(X,Y,X+CW,Y+CH,[T.a,T.b,T.a,T.b,T.a]); g.stroke();
+    rr(X+14,Y+14,CW-28,CH-28,R-12); g.lineWidth=2; g.strokeStyle=T.a+'66'; g.stroke();
+    done(cv);
+  }
+  var pi=pinfo(c.p), im=new Image(); im.onload=function(){ drawRest(im); }; im.onerror=function(){ drawRest(null); };
+  if(pi&&pi.photo) im.src=pi.photo; else drawRest(null);
+}
 function witImg(id){
   var c=witCards().find(function(x){ return x.id===id; }); if(!c) return;
-  var W=1080, H=1350, cv=document.createElement('canvas'); cv.width=W; cv.height=H; var g=cv.getContext('2d');
-  var col={n:'#8a8a92',r:'#5b9be6',l:'#efe3c8'}[c.rar];
-  g.fillStyle='#0e0e10'; g.fillRect(0,0,W,H);
-  var gr=g.createLinearGradient(0,0,W,H); gr.addColorStop(0,c.rar==='l'?'#2e2814':'#1d1d22'); gr.addColorStop(1,'#141417');
-  g.fillStyle=gr; g.beginPath(); if(g.roundRect) g.roundRect(60,60,W-120,H-120,48); else g.rect(60,60,W-120,H-120); g.fill(); g.lineWidth=12; g.strokeStyle=col; g.stroke();
-  function txt(t,y,size,color,weight){ g.fillStyle=color; g.font=(weight||700)+' '+size+'px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif'; g.textAlign='center'; g.fillText(t,W/2,y); }
-  function finish(){
-    txt('見證卡 · '+WIT_RAR[c.rar]+(c.sh?' · ✨同系閃卡':''),200,44,col,700);
-    txt((c.num?'#'+c.num+' ':'')+c.p,780,92,'#f2ede4',900);
-    if(c.d) txt(c.d,850,40,'#99948c',500);
-    txt(c.lb,960,76,'#efe3c8',900);
-    txt('vs '+(c.opp||'')+'｜'+witDate(c)+'｜'+c.inn,1040,40,'#99948c',500);
-    if(c.w>0) txt('👀 '+c.w+' 人一起見證',1100,40,'#99948c',500);
-    txt('成大棒球 線上觀賽',1225,36,'#b3262d',800);
-    if(c.sh){ var s2=g.createLinearGradient(0,0,W,H); s2.addColorStop(.35,'#ffffff00'); s2.addColorStop(.5,'#ffe9a830'); s2.addColorStop(.65,'#ffffff00'); g.fillStyle=s2; g.fillRect(60,60,W-120,H-120); }
-    cv.toBlob(function(b){ if(!b){ toast('存圖失敗'); return; } var name='見證卡_'+c.p+'_'+witDate(c).replace('/','-')+'.png';
-      try{ var f=new File([b],name,{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[f]})){ navigator.share({files:[f]}).catch(function(){}); return; } }catch(e){}
-      var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1000); },'image/png');
-  }
-  var pi=pinfo(c.p), im=new Image(); im.onload=function(){ g.save(); g.beginPath(); g.arc(W/2,470,230,0,Math.PI*2); g.closePath(); g.clip(); var sc=Math.max(460/im.width,460/im.height); g.drawImage(im,W/2-im.width*sc/2,470-im.height*sc/2,im.width*sc,im.height*sc); g.restore(); g.lineWidth=10; g.strokeStyle=col; g.beginPath(); g.arc(W/2,470,230,0,Math.PI*2); g.stroke(); finish(); };
-  im.onerror=function(){ txt('⚾',540,200,col,400); finish(); };
-  if(pi&&pi.photo) im.src=pi.photo; else im.onerror();
+  witDraw(c, function(cv){ cv.toBlob(function(b){ if(!b){ toast('存圖失敗'); return; } var name='見證卡_'+c.p+'_'+witDate(c).replace('/','-')+'.png';
+    try{ var fl=new File([b],name,{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[fl]})){ navigator.share({files:[fl]}).catch(function(){}); return; } }catch(e){}
+    var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1000); },'image/png'); });
 }
 /* 逐局比分：分數用 state.score（每個打完／進行中的半局一格），安打、失誤從逐球事件算 */
 function lineScoreHTML(x){

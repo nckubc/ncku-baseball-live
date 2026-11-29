@@ -487,7 +487,7 @@ function pinNotice(t){ if(S.alert) return; S.pinNote=t; S.pinUntil=Date.now()+50
 function renderAlert(){ var el=document.getElementById('pinmsg'); if(!el){ el=document.createElement('div'); el.id='pinmsg'; el.className='pinmsg'; el.hidden=true; document.body.appendChild(el); } else if(el.parentNode!==document.body) document.body.appendChild(el);   /* 臨時狀況：放在整個畫面最上層，蓋過所有東西 */
   if(S.alert){ el.textContent='臨時狀況：'+S.alert; el.hidden=false; } else if(S.pinUntil>Date.now()){ el.textContent=S.pinNote; el.hidden=false; } else { el.hidden=true; el.textContent=''; } }
 /* 自動更新：加到主畫面的 App 不會自己重新整理；開啟或切回來時檢查網站有沒有新版，有就重新載入 */
-var BUILD='20261128025852';
+var BUILD='20261129220740';
 function checkUpdate(){ if(BUILD.indexOf('__')===0) return;
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
     var m=t.match(/var BUILD='([0-9]+)'/); if(m&&m[1]!==BUILD){ var q=new URLSearchParams(location.search); q.set('b',m[1]); location.replace(location.pathname+'?'+q.toString()+location.hash); }
@@ -1095,8 +1095,8 @@ function receive(m, mine, quiet){
   if(m.kind==='support'){ scheduleThanks(m); return; }
   birdReact(m.kind);
   if(m.kind==='rocket'){ renderSide(); var dic=validIc(m.ic, m.to); rocketFx(m.to, m.from, dic);
-    if(dic!=='🚀'){ if(bigAllow(m)) bigFx(m.from+' '+dic+' '+cheerOf(m.to).nm+' → '+m.to); }   /* 系所道具：不用付費解鎖，一律飛過影片右上角 */
-    else if(m.big&&bigAllow(m)) bigFx(m.from+' 🚀 '+m.to); }   /* 一般火箭只在聊天室和名單；支持過的人的刷屏火箭才會蓋到影片上 */   /* 先更新列表再播動畫，動畫才不會被重畫蓋掉 */
+    if(dic!=='🚀'){ if(bigAllow(m)) bigFx(m.from+' 刷一排 '+dic+cheerOf(m.to).nm+' 給 '+m.to); }   /* 系所道具：不用付費解鎖，一律飛過影片右上角 */
+    else if(m.big&&bigAllow(m)) bigFx(m.from+' 刷一排 🚀火箭 給 '+m.to); }   /* 一般火箭只在聊天室和名單；支持過的人的刷屏火箭才會蓋到影片上 */   /* 先更新列表再播動畫，動畫才不會被重畫蓋掉 */
   else if(m.kind==='chat'||m.kind==='bot'){ var tm=mentionsMe(m); fly(m.text, mine?'me':(tm?'tagme':'')); if(tm){ toast(m.from+' 提到你'); try{ if(navigator.vibrate) navigator.vibrate(60); }catch(e){} } }
 }
 /* ===== 暱稱（選填）：沒填就用「匿名＋動物」，每台裝置固定一個 ===== */

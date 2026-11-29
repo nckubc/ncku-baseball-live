@@ -1095,8 +1095,8 @@ function receive(m, mine, quiet){
   if(m.kind==='support'){ scheduleThanks(m); return; }
   birdReact(m.kind);
   if(m.kind==='rocket'){ renderSide(); var dic=validIc(m.ic, m.to); rocketFx(m.to, m.from, dic);
-    if(dic!=='🚀'){ if(bigAllow(m)) bigFx(m.from+' '+dic+' '+cheerOf(m.to).nm+' → '+m.to); }   /* 系所道具：不用付費解鎖，一律飛過影片右上角 */
-    else if(m.big&&bigAllow(m)) bigFx(m.from+' 🚀 '+m.to); }   /* 一般火箭只在聊天室和名單；支持過的人的刷屏火箭才會蓋到影片上 */   /* 先更新列表再播動畫，動畫才不會被重畫蓋掉 */
+    if(dic!=='🚀'){ if(bigAllow(m)) bigFx(m.from+' 刷一排 '+dic+cheerOf(m.to).nm+' 給 '+m.to); }   /* 系所道具：不用付費解鎖，一律飛過影片右上角 */
+    else if(m.big&&bigAllow(m)) bigFx(m.from+' 刷一排 🚀火箭 給 '+m.to); }   /* 一般火箭只在聊天室和名單；支持過的人的刷屏火箭才會蓋到影片上 */   /* 先更新列表再播動畫，動畫才不會被重畫蓋掉 */
   else if(m.kind==='chat'||m.kind==='bot'){ var tm=mentionsMe(m); fly(m.text, mine?'me':(tm?'tagme':'')); if(tm){ toast(m.from+' 提到你'); try{ if(navigator.vibrate) navigator.vibrate(60); }catch(e){} } }
 }
 /* ===== 暱稱（選填）：沒填就用「匿名＋動物」，每台裝置固定一個 ===== */

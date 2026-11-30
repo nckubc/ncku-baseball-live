@@ -170,6 +170,9 @@ input,select{font:inherit;}
 .prow.mine.cur{box-shadow:inset 3px 0 0 var(--acc),0 0 0 1px var(--gold);}
 .tag.mine{background:var(--gold);color:#1a1a1a;font-weight:700;}
 .tag.dsel{cursor:pointer;border:0;}
+a.tag.dsel{text-decoration:none;}
+.roomlink{display:block;margin:8px 0 4px;padding:8px 12px;border-radius:10px;background:rgba(200,30,40,.14);color:#ff8a8a;font-size:13px;text-decoration:none;}
+.roomlink:active{opacity:.7;}
 .dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px;}
 .dgrid button{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:left;color:var(--text);cursor:pointer;font:inherit;}
 .dgrid button.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);}
@@ -1797,7 +1800,7 @@ function renderSide(){
   var team=x.g.teams[x.ourSide]||{lineup:[],bench:[]}, LL=liveLineup(x.g, x.ourSide), lu=LL.lineup, rc=rocketCounts().to;
   var idx=LL.ptr; if(idx==null||idx<0) idx=-1;
   function rkTxt(n){ return rc[n]?'🚀×'+rc[n]:''; }
-  var h=lineScoreHTML(x)+lastPitchHTML(x)+'<div class="sec">打序'+(x.weBat?'　<span class="tag hot">進攻中</span>':'　<span class="tag">守備中</span>')+'<span class="sp" style="flex:1"></span>'+'<button class="tag dsel" data-act="cards">🃏 '+witCards().length+'</button> '+(deptList().length?'<button class="tag dsel" data-act="online">🏆 系所榜</button> ':'')+(deptList().length?'<button class="tag dsel'+(myDept()&&myDept().d?' mine':'')+'" data-act="dept">'+(myDept()&&myDept().d?(myDeptName()?esc(myDeptName())+'系應援 ✎':'支持 '+esc(myDept().fav||'')+' ✎'):'選我的系所 ›')+'</button>':'')+'</div>';
+  var h=lineScoreHTML(x)+lastPitchHTML(x)+'<div class="sec">打序'+(x.weBat?'　<span class="tag hot">進攻中</span>':'　<span class="tag">守備中</span>')+'<span class="sp" style="flex:1"></span>'+'<button class="tag dsel" data-act="cards">🃏 '+witCards().length+'</button> '+'<a class="tag dsel" href="room.html" target="_blank" rel="noopener" title="每位球員的小天地，可以留小禮物">🏠 球員角落</a> '+(deptList().length?'<button class="tag dsel" data-act="online">🏆 系所榜</button> ':'')+(deptList().length?'<button class="tag dsel'+(myDept()&&myDept().d?' mine':'')+'" data-act="dept">'+(myDept()&&myDept().d?(myDeptName()?esc(myDeptName())+'系應援 ✎':'支持 '+esc(myDept().fav||'')+' ✎'):'選我的系所 ›')+'</button>':'')+'</div>';
   lu.forEach(function(p,i){
     if(!p){ h+='<div class="prow dim"><span class="ord">'+(i+1)+'</span><span class="num"></span><span class="mid"><span class="nm muted">—</span></span><span></span></div>'; return; } var tb=todayBat(p.name), cur=x.weBat&&i===idx, next=(x.weBat?(idx+1)%lu.length:idx)===i;
     var mn=isMine(p.name);
@@ -1868,6 +1871,7 @@ function renderSheet(){
     h='<div class="phead">'+avatar(sh.name,'big')+'<div>'+h+'</div></div>';
     var pi=pinfo(sh.name); if(pi&&pi.hr) h=h.replace('</h3>','<span class="hrchip">本季 '+pi.hr+' 轟</span></h3>');
     if(pi&&(pi.dept||pi.school||pi.intro)) h+='<div class="pintro">'+((pi.dept||pi.school)?'<div class="dept">'+esc([pi.dept,pi.school].filter(Boolean).join(' · '))+'</div>':'')+(pi.intro?'<div class="intro">'+esc(pi.intro)+'</div>':'')+'</div>';
+    if(pi) h+='<a class="roomlink" href="room.html?p='+encodeURIComponent(sh.name)+'" target="_blank" rel="noopener">🏠 去 '+esc(sh.name)+' 的角落留個小禮物 ›</a>';
     if(!sh.view){
       h+='<div class="bigbtns three"><button data-act="pstats">球員數據</button><button class="rocket'+(S.rkOff?' off':'')+'" data-act="rocket" data-name="'+esc(sh.name)+'">'+(S.rkOff?'火箭暫停中':rocketBtnTxt(sh.name))+(bigLeft()?'<small class="bigleft">刷屏 剩 '+bigLeft()+'</small>':'')+'</button><button data-act="supportP" data-name="'+esc(sh.name)+'">支持乙棒</button></div>'+'<div class="freenote">'+(cheerFor(sh.name).d?'同系專屬 '+cheerFor(sh.name).ic+esc(cheerFor(sh.name).nm)+'，會飛過直播畫面右上角，一排算一個火箭。':'')+'🚀 火箭免費，不用錢，想刷幾排都可以！</div>';
     } else {

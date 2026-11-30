@@ -125,7 +125,12 @@ function fx(u,o,ms){ o=o||{}; var c=window.AbortController?new AbortController()
 function toast(t){ var d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(function(){ d.remove(); },2400); }
 function pk(n){ n=String(n||'').trim(); return ALIAS[n]||n; }
 function deptOf(n){ var p=PLAYERS[pk(n)], d=p&&p.dept?String(p.dept).trim().split(/\s+/)[0]:''; return /^(大|碩|博)/.test(d)?'':d; }
-function roster(){ return Object.keys(PLAYERS).filter(function(n){ return n.charAt(0)!=='_'&&PLAYERS[n]&&PLAYERS[n].num!=null; }).sort(function(a,b){ return (+PLAYERS[a].num||99)-(+PLAYERS[b].num||99); }); }
+/* 不在球員名單、但也有自己角落的人（沒有背號；照片之後放 img/ 再填 photo） */
+var EXTRA_ROOMS=[['柯宜甄','32','img/p27.jpg'],['蘇于倢','17','img/p25.jpg'],['王羿萱','97','img/p26.jpg'],['陶佑怡','0','img/p28.jpg']];   /* 紅白球衣背號一樣；走廊排在最下面 */
+function addExtra(){ EXTRA_ROOMS.forEach(function(e,i){ var p=PLAYERS[e[0]]||(PLAYERS[e[0]]={}); if(p.num==null||p.num==='') p.num=e[1]; if(!p.num2) p.num2=p.num; p.extra=i+1; if(!p.photo&&e[2]) p.photo=e[2]; }); }
+function noNum(n){ var p=PLAYERS[pk(n)]; return !p||p.num==null||p.num===''; }
+function tagOf(n){ return noNum(n)?n:'#'+PLAYERS[pk(n)].num+' '+n; }
+function roster(){ return Object.keys(PLAYERS).filter(function(n){ return n.charAt(0)!=='_'&&PLAYERS[n]&&PLAYERS[n].num!=null; }).sort(function(a,b){ function o(n){ var p=PLAYERS[n]; return p.extra?1000+p.extra:noNum(n)?999:(+p.num||99); } return o(a)-o(b); }); }
 var AVPH='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#2a2a2f"/><circle cx="20" cy="15" r="7" fill="#55555c"/><rect x="9" y="25" width="22" height="12" rx="6" fill="#55555c"/></svg>');
 function photo(n){ var p=PLAYERS[pk(n)]; return p&&p.photo?p.photo:AVPH; }
 
@@ -389,7 +394,7 @@ def('bucket',{c:'ball',n:'一桶球',k:'f',fw:7,fd:7,h:9,draw:drawBucket}); def(
 def('ball',{c:'ball',n:'棒球',k:'f',fw:2,fd:2,h:2,draw:drawBall}); def('glove',{c:'ball',n:'手套',k:'f',fw:6,fd:6,h:6,draw:drawGlove}); def('cap',{c:'ball',n:'球帽',k:'f',fw:6,fd:8,h:4,draw:drawCapM});
 def('bat',{c:'ball',n:'球棒',k:'f',fw:14,fd:3,h:2,draw:drawBatM}); def('troph',{c:'ball',n:'獎盃',k:'f',fw:5,fd:5,h:9,draw:drawTrophy});
 def('rbox',{c:'ball',n:'火箭箱',k:'f',fw:20,fd:16,h:8,fixed:1,draw:drawCrate,tap:'rk'}); def('board',{c:'cheer',n:'留言板',k:'w',fixed:1,tap:'notes',art:function(){ return boardArt(noteN()); }});
-def('banner',{c:'cheer',n:'名牌橫幅',k:'w',fixed:1,art:function(){ return bannerArt('#'+numR()+' '+S0.p); }}); def('cardcab',{c:'cheer',n:'名場面卡櫃',k:'f',fw:12,fd:9,h:25,fixed:1,tap:'cards',draw:drawCardCab}); def('cards',{c:'old',n:'見證卡牆',k:'w',fixed:1,tap:'cards',art:cardWallArt}); def('neon',{c:'cheer',n:'燈牌',k:'w',text:'衝！',art:function(it){ return neonArt(it&&it.tx||'衝！'); }});
+def('banner',{c:'cheer',n:'名牌橫幅',k:'w',fixed:1,art:function(){ return bannerArt(tagOf(S0.p)); }}); def('cardcab',{c:'cheer',n:'名場面卡櫃',k:'f',fw:12,fd:9,h:25,fixed:1,tap:'cards',draw:drawCardCab}); def('cards',{c:'old',n:'見證卡牆',k:'w',fixed:1,tap:'cards',art:cardWallArt}); def('neon',{c:'cheer',n:'燈牌',k:'w',text:'衝！',art:function(it){ return neonArt(it&&it.tx||'衝！'); }});
 def('towel',{c:'cheer',n:'應援毛巾',k:'w',art:function(){ return towelArt(numR()); }});
 [['📣','大聲公'],['🪭','應援扇'],['🎈','氣球'],['🎊','彩帶'],['💖','愛心'],['🌟','星星']].forEach(function(x,i){ def('c'+i,{c:'cheer',n:x[1],k:'f',fw:6,fd:6,emo:x[0],s:12}); });
 [['🍕','披薩'],['🧋','珍奶'],['🍙','飯糰'],['🍜','泡麵'],['🍟','薯條'],['🍗','雞腿'],['🍉','西瓜'],['🧃','運動飲料'],['🍱','便當'],['🍩','甜甜圈'],['🍪','餅乾'],['🥤','可樂']].forEach(function(x,i){ def('f'+i,{c:'food',n:x[1],k:'f',fw:5,fd:5,emo:x[0],s:11}); });
@@ -651,6 +656,7 @@ function defaultLayout(n){
     {t:'cardcab',x:1,y:1},
     {t:'rug2',x:20,y:22}, {t:'ctable',x:32,y:35}, {t:'tvset',x:0,y:32,r:1}, {t:'plant',x:78,y:3}, {t:'rbox',x:62,y:64}
   ];
+  if(noNum(n)) it=it.filter(function(x){ return x.t!=='jr'&&x.t!=='jw'; });   /* 沒有背號的人，預設不掛球衣 */
   if(n==='林正展') it.push({t:'sofaXL',x:20,y:1}); else it.push({t:'sofa',x:28,y:1});
   it.forEach(function(x,i){ x.id='i'+i; });
   var dd=deptOf(n), set=DEPT_SET[dd]; if(set){ var sig='dp_'+dd+'_0', sd=IT[sig]; if(sd) it.push({t:sig, x:Math.min(84-sd.fw,66), y:36}); }
@@ -675,7 +681,7 @@ function loadRockets(){ if(!CFG.api) return Promise.resolve();
 function render(){
   var P=PLAYERS[S0.p]||{}, app=document.getElementById('app');
   document.getElementById('ttl').innerHTML=esc(S0.p)+'<span class="sub">的角落</span>';
-  var h='<div class="info"><img src="'+esc(photo(S0.p))+'" alt=""><div class="t"><b>#'+esc(numR())+' '+esc(S0.p)+'</b><div>'+esc([deptOf(S0.p)?deptOf(S0.p)+'系':'',P.intro||''].filter(Boolean).join('　'))+'</div></div><a class="btn sm" href="room.html">走廊</a></div>';
+  var h='<div class="info"><img src="'+esc(photo(S0.p))+'" alt=""><div class="t"><b>'+esc(tagOf(S0.p))+'</b><div>'+esc([deptOf(S0.p)?deptOf(S0.p)+'系':'',P.intro||''].filter(Boolean).join('　'))+'</div></div><a class="btn sm" href="room.html">走廊</a></div>';
   h+='<div class="stage'+(S0.edit?' edit':'')+'" id="stage"></div>';
   if(!S0.edit){ h+='<div class="acts"><button class="btn pri" data-a="gift">🎁 送小禮物</button><button class="btn" data-a="notes">📝 留言（'+noteN()+'）</button><button class="btn" data-a="rk">🚀 本場火箭 '+ROCKETS+'</button><a class="btn" href="./">看直播</a></div>'+
     '<div class="hint">點球衣看數據、點角落的卡櫃看他的名場面卡、點留言板看留言；送的小禮物會附一張紙條放在地上</div><div class="hint">（球員本人：長按任何東西就能編輯）</div>'; }
@@ -792,7 +798,7 @@ function rkSheet(){ var g=S0.game; sheet('<h3>🚀 本場火箭</h3><p class="s"
 /* 球衣：跟直播頁一樣的賽前數據 */
 function statsSheet(){ var pi=PLAYERS[S0.p]||{}, st=pi.stats||{}, meta=PLAYERS._stats||{};
   function kv(title,o){ var ks=o?Object.keys(o):[]; if(!ks.length) return ''; return '<div class="s" style="margin:6px 0 0">'+esc(title)+'</div><div class="kv">'+ks.map(function(k){ return '<div><div class="k">'+esc(k)+'</div><div class="v">'+esc(String(o[k]))+'</div></div>'; }).join('')+'</div>'; }
-  sheet('<h3>#'+esc(numR())+' '+esc(S0.p)+'</h3><p class="s">'+esc([deptOf(S0.p)?deptOf(S0.p)+'系':'',pi.school||'',pi.hr?'本季 '+pi.hr+' 轟':''].filter(Boolean).join(' · '))+'</p>'+
+  sheet('<h3>'+esc(tagOf(S0.p))+'</h3><p class="s">'+esc([deptOf(S0.p)?deptOf(S0.p)+'系':'',pi.school||'',pi.hr?'本季 '+pi.hr+' 轟':''].filter(Boolean).join(' · '))+'</p>'+
     (kv(meta.batTitle||'賽前打擊',st.bat)+kv(meta.pitTitle||'賽前投球',st.pit)||'<div class="empty">數據整理中</div>')+
     '<p class="s" style="font-size:12px">'+esc(meta.note||'')+'</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="close">關閉</button></div>'); }
 /* 名場面卡：11/21 之後的比賽裡，打者的長打／打點／全壘打，投手的關鍵三振。
@@ -904,7 +910,7 @@ function hallScene(){ var list=roster(), md=(lj('live_dept',{})||{}).d||'', per=
       Rh.cube(x+L+R1,y+D-SW,z-h1-3,SW,SW,3,STEP);
       for(var s2=0;s2<n2-1;s2++){ var t2=z-h1-(s2+1)*(h2/n2), b2=Math.max(t2-3,floorZ); Rh.cube(x+L+R1,y+D+s2*(R2/n2),b2,SW,R2/n2,t2-b2,STEP); } }
     /* 門、門牌、小窗 */
-    for(var j=0;j<per;j++){ var idx=k*per+j; if(idx>=list.length) break; var n=list[idx], same=md&&deptOf(n)===md, xx=x+3+j*16, Aa=plateArt('#'+PLAYERS[n].num+' '+n), o;
+    for(var j=0;j<per;j++){ var idx=k*per+j; if(idx>=list.length) break; var n=list[idx], same=md&&deptOf(n)===md, xx=x+3+j*16, Aa=plateArt(tagOf(n)), o;
       var PT=.34, px0=xx+4.5-Aa.w*PT/2; Rh.cur=1000+idx; Rh.blitY(y+.02,xx,z,doorArt2(same),.5); Rh.blitY(y+.03,px0,z+17.5,Aa,PT);
       o=Rh.P(px0,y+.03,z+17.5+Aa.h*PT); HTXT.push({x:o[0],y:o[1],k:.5,s:PT,w:Aa.w,h:Aa.h,T:Aa.text,id:1000+idx}); HDOORS[idx]=n;
       Rh.cur=-1;
@@ -929,7 +935,7 @@ function hall(){ document.getElementById('ttl').textContent='球員角落';
 Promise.all([
   fetch('players.json?x='+Math.floor(Date.now()/600000)).then(function(r){ return r.json(); }).catch(function(){ return {}; }),
   fetch('config.json?x='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).catch(function(){ return {}; })
-]).then(function(a){ PLAYERS=a[0]||{}; CFG=a[1]||{}; if(CFG.fb) FB=String(CFG.fb).replace(/\/+$/,'');
+]).then(function(a){ PLAYERS=a[0]||{}; CFG=a[1]||{}; addExtra(); if(CFG.fb) FB=String(CFG.fb).replace(/\/+$/,'');
   var p=QS.get('p'); if(p) p=pk(p); if(!p||!PLAYERS[p]){ hall(); return; }
   S0.p=p; document.title=p+' 的角落｜球員角落';
   if(QS.get('rk')) ROCKETS=Math.max(0,+QS.get('rk')||0);   /* 預覽用：?rk=數字 看火箭箱裝滿的樣子 */

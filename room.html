@@ -861,7 +861,8 @@ function shortSch(n){ n=String(n||'').trim(); if(SCHOOL[n]) return SCHOOL[n]; if
 function gameCards(g,gid){ var out={}, us=ourSide(g), them=us==='home'?'away':'home', opp=shortSch(((g.teams||{})[them]||{}).name||''), ev=g.events||[], rb={home:0,away:0}, cur={};
   ['home','away'].forEach(function(sd){ var first=ev.find(function(e){ return e.type==='sub'&&e.kind==='投手更換'&&subSideOf(e)===sd&&e.outPlayerName; }), lu=((g.teams||{})[sd]||{}).lineup||[], tp=lu.find(function(p){ return p&&p.pos==='P'; }); cur[sd]=first?first.outPlayerName:(tp?tp.name:''); });
   function add(n,c){ c.opp=opp; c.date=String(g.date||''); c.gid=gid; (out[pk(n)]=out[pk(n)]||[]).push(c); }
-  var kst=0, entry={}, blown={}, firstP=cur[us];   /* 連續三振數；每位投手上場時的領先分數；沒守住的投手 */
+  var kst=0, kinfo={}, entry={}, blown={}, firstP=cur[us];
+  function flushK(){ if(kst>=2) add(kinfo.p,{rar:'r',lb:({2:'連兩K',3:'三連K',4:'四連K',5:'五連K'})[kst]||(kst+'連K'),inn:kinfo.inn,kind:'pit',ei:kinfo.ei}); kst=0; }   /* 連續三振（兩個以上）＝稀有 */   /* 連續三振數；每位投手上場時的領先分數；沒守住的投手 */
   /* 每一段登板：抓到幾個出局、失幾分（超過 2 局無失分＝稀有） */
   var nx=[]; ev.forEach(function(x,j){ if(x.type!=='sub') nx.push(j); });
   function outsOf(j){ var k=nx.indexOf(j), e0=ev[j], ob=+e0.outsBefore||0; if(k+1<nx.length){ var e1=ev[nx[k+1]]; if(e1.inningBefore===e0.inningBefore&&e1.halfBefore===e0.halfBefore) return Math.max(0,(+e1.outsBefore||0)-ob); } return Math.max(0,3-ob); }
@@ -869,7 +870,7 @@ function gameCards(g,gid){ var out={}, us=ourSide(g), them=us==='home'?'away':'h
   function closeSt(){ if(st.p&&st.outs>6&&st.runs===0){ var ip=Math.floor(st.outs/3)+(st.outs%3?'.'+(st.outs%3):''); add(st.p,{rar:'r',lb:ip+' 局無失分',inn:st.inn,kind:'pit',ei:st.ei}); } }
   function newSt(p){ closeSt(); st={p:p,outs:0,runs:0,inn:'',ei:-1}; }
   ev.forEach(function(e,i){
-    if(e.type==='sub'&&e.kind==='投手更換'){ var sd=subSideOf(e); cur[sd]=e.inPlayerName||cur[sd]; if(sd===us){ newSt(cur[us]); kst=0; entry[pk(cur[us])]={lead:rb[us]-rb[them], inn:(e.inningBefore||'')+(e.halfBefore==='top'?'上':'下')}; } return; }
+    if(e.type==='sub'&&e.kind==='投手更換'){ var sd=subSideOf(e); cur[sd]=e.inPlayerName||cur[sd]; if(sd===us){ newSt(cur[us]); flushK(); entry[pk(cur[us])]={lead:rb[us]-rb[them], inn:(e.inningBefore||'')+(e.halfBefore==='top'?'上':'下')}; } return; }
     if(e.fieldingTeam&&e.pitcherName) cur[e.fieldingTeam]=e.pitcherName;
     var inn=(e.inningBefore||'')+(e.halfBefore==='top'?'上':'下');
     if(e.fieldingTeam===us){ if(pk(cur[us]||'')!==pk(st.p||'')) newSt(cur[us]); if(!st.inn) st.inn=inn; st.outs+=outsOf(i); st.runs+=runsOfE(e); st.ei=i; }
@@ -882,10 +883,10 @@ function gameCards(g,gid){ var out={}, us=ourSide(g), them=us==='home'?'away':'h
       else if(risp) add(cur[us],{rar:'r',lb:'得點圈三振',inn:inn,kind:'pit',ei:i}); }
     /* 三連K：我方守備時，打席結束（三振／四壞／觸身／打進場內） */
     if(e.fieldingTeam===us&&cur[us]){ var fo=e.type==='pitch'?e.finalOutcome:null;
-      if(fo==='三振看'||fo==='三振揮'){ kst++; if(kst===3){ add(cur[us],{rar:'r',lb:'三連K',inn:inn,kind:'pit',ei:i}); kst=0; } }
-      else if(fo||e.type==='battedball') kst=0; }
+      if(fo==='三振看'||fo==='三振揮'){ if(kst&&pk(kinfo.p||'')!==pk(cur[us])) flushK(); if(!kst){ kinfo.p=cur[us]; kinfo.inn=inn; } kst++; kinfo.ei=i; }
+      else if(fo||e.type==='battedball') flushK(); }
     if(e.battingTeam&&e.type!=='sub'){ rb[e.battingTeam]+=runsOfE(e); if(e.battingTeam===them&&rb[us]<=rb[them]&&entry[pk(cur[us])]) blown[pk(cur[us])]=1; } });
-  closeSt();
+  closeSt(); flushK();
   /* 救援成功：比賽結束、我方贏，最後一位投手不是先發，上場時領先 1～3 分；中途被追平但最後守住＝驚險關門 */
   var last=pk(cur[us]||''), en=entry[last];
   if(g.finished&&rb[us]>rb[them]&&last&&last!==pk(firstP||'')&&en&&en.lead>=1&&en.lead<=3) add(last,{rar:'l',lb:blown[last]?'驚險關門':'救援成功',inn:en.inn,kind:'pit',ei:ev.length-1});

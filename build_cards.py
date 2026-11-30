@@ -60,6 +60,12 @@ def game_cards(g, gid):
     def add(name, c):
         c.update({'opp': opp, 'date': str(g.get('date') or ''), 'gid': gid}); out.setdefault(pk(name), []).append(c)
     kst = 0; entry = {}; blown = set()   # 我方投手連續三振數；每位投手上場時的比分差與局數
+    kinfo = {}
+    def flush_k():
+        # 連續三振（兩個以上）＝稀有：連兩K、三連K、四連K…
+        nonlocal kst
+        if kst >= 2: add(kinfo['p'], {'rar': 'r', 'lb': {2: '連兩K', 3: '三連K', 4: '四連K', 5: '五連K'}.get(kst, '%d連K' % kst), 'inn': kinfo['inn'], 'kind': 'pit', 'ei': kinfo['ei']})
+        kst = 0
     first_p = cur.get(us)
     # 每一段登板：抓到幾個出局、失幾分（超過 2 局無失分＝稀有）
     nx = [j for j, x in enumerate(ev) if x.get('type') != 'sub']
@@ -80,7 +86,7 @@ def game_cards(g, gid):
             sd = side_of_sub(e); cur[sd] = e.get('inPlayerName') or cur.get(sd)
             if sd == us:
                 close_stint(); stint.update({'p': cur[us], 'outs': 0, 'runs': 0, 'inn': '', 'ei': -1})
-                kst = 0; entry[pk(cur[us])] = (rb[us] - rb[them], str(e.get('inningBefore') or '') + ('上' if e.get('halfBefore') == 'top' else '下'), i)
+                flush_k(); entry[pk(cur[us])] = (rb[us] - rb[them], str(e.get('inningBefore') or '') + ('上' if e.get('halfBefore') == 'top' else '下'), i)
             continue
         if e.get('fieldingTeam') and e.get('pitcherName'): cur[e['fieldingTeam']] = e['pitcherName']
         inn = str(e.get('inningBefore') or '') + ('上' if e.get('halfBefore') == 'top' else '下')
@@ -106,13 +112,14 @@ def game_cards(g, gid):
         if e.get('fieldingTeam') == us and cur.get(us):
             fo = e.get('finalOutcome') if e.get('type') == 'pitch' else None
             if fo in ('三振看', '三振揮'):
-                kst += 1
-                if kst == 3: add(cur[us], {'rar': 'r', 'lb': '三連K', 'inn': inn, 'kind': 'pit', 'ei': i}); kst = 0
-            elif fo or e.get('type') == 'battedball': kst = 0
+                if kst and pk(kinfo.get('p')) != pk(cur[us]): flush_k()
+                if not kst: kinfo.update({'p': cur[us], 'inn': inn})
+                kst += 1; kinfo['ei'] = i
+            elif fo or e.get('type') == 'battedball': flush_k()
         if e.get('battingTeam') and e.get('type') != 'sub':
             rb[e['battingTeam']] += runs_of(e)
             if e['battingTeam'] == them and rb[us] <= rb[them] and pk(cur.get(us)) in entry: blown.add(pk(cur.get(us)))   # 上場後被追平或逆轉＝沒守住
-    close_stint()
+    close_stint(); flush_k()
     # 救援成功：比賽結束、我方贏，最後一位投手不是先發，上場時領先 1～3 分；中途被追平但最後守住＝驚險關門
     last = pk(cur.get(us))
     if g.get('finished') and rb[us] > rb[them] and last and last != pk(first_p) and last in entry:

@@ -887,7 +887,11 @@ function doorArt2(gold){ var D=G(18,32); RR(D,0,0,18,32,gold?'#e8d9b0':'#efe9de'
   [[6,7],[10,7],[6,11],[10,11]].forEach(function(q){ RR(D,q[0],q[1],3,3,'#5e2426'); });
   RR(D,13,15,1,5,'#d9c48a'); RR(D,12,15,1,1,'#d9c48a'); RR(D,12,19,1,1,'#d9c48a'); return D; }
 function winArt2(){ var D=G(8,12); RR(D,0,0,8,12,'#6d2a2c'); RR(D,1,1,6,10,'#8e3a3c'); for(var y=2;y<11;y+=2) RR(D,1,y,6,1,'#a5494b'); RR(D,0,11,8,1,'#cfc7b8'); return D; }
-function hallScene(){ var list=roster(), md=(lj('live_dept',{})||{}).d||'', per=3, rows=Math.ceil(list.length/per);
+function hallScene(){ var list=roster(), md=(lj('live_dept',{})||{}).d||'', per=3;
+  /* 每層三間；最下面額外那幾位（EXTRA_ROOMS）自己一層排成一排 */
+  var RW=[], pl=list.filter(function(n){ return !PLAYERS[n].extra; }), ex=list.filter(function(n){ return PLAYERS[n].extra; }); list=pl.concat(ex);
+  for(var q0=0;q0<pl.length;q0+=per) RW.push({s:q0,n:Math.min(per,pl.length-q0)}); if(ex.length) RW.push({s:pl.length,n:ex.length});
+  var rows=RW.length;
   var L=78, D=20, A=28, H=34, WH2=34, R1=14, SW=10, R2=16;
   var pts=[]; for(var k=0;k<rows;k++){ var x=k*A, y=k*A, z=-k*H; [[ -4,-4],[L+R1+SW,-4],[-4,D+R2],[L+R1+SW,D+R2]].forEach(function(q){ pts.push([x+q[0],y+q[1],z-10]); pts.push([x+q[0],y+q[1],z+WH2+12]); }); }
   var mx=Math.min.apply(0,pts.map(function(p){ return p[0]-p[1]; }))-6, Mx=Math.max.apply(0,pts.map(function(p){ return p[0]-p[1]; }))+6, my=Math.min.apply(0,pts.map(function(p){ return (p[0]+p[1])/2-p[2]; }))-8, My=Math.max.apply(0,pts.map(function(p){ return (p[0]+p[1])/2-p[2]; }))+8;
@@ -897,7 +901,7 @@ function hallScene(){ var list=roster(), md=(lj('live_dept',{})||{}).d||'', per=
   for(k=0;k<rows;k++){ var x=k*A, y=k*A, z=-k*H; Rh.cur=-1;
     /* 平台＋牆 */
     Rh.box(x,y,z-4,L,D,4,FLOOR,lt(SIDE,.1),SIDE);
-    var WL=L-A-2;   /* 牆只到下一層樓梯起點之前，不會擋在上面那段樓梯前面 */
+    var WL=k<rows-1?L-A-2:L+R1-A-2;   /* 牆只到樓梯之前，不會擋在樓梯前面；最下面一層只要讓開上一層下來的樓梯 */
     Rh.cube(x,y-2,z,WL,2,WH2,WALL,false);
     if(k===0){ Rh.cube(x-3,y-2,z,3,D+2,WH2+10,'#ffffff',false); }
     /* 左邊、前面的欄杆 */
@@ -910,7 +914,7 @@ function hallScene(){ var list=roster(), md=(lj('live_dept',{})||{}).d||'', per=
       Rh.cube(x+L+R1,y+D-SW,z-h1-3,SW,SW,3,STEP);
       for(var s2=0;s2<n2-1;s2++){ var t2=z-h1-(s2+1)*(h2/n2), b2=Math.max(t2-3,floorZ); Rh.cube(x+L+R1,y+D+s2*(R2/n2),b2,SW,R2/n2,t2-b2,STEP); } }
     /* 門、門牌、小窗 */
-    for(var j=0;j<per;j++){ var idx=k*per+j; if(idx>=list.length) break; var n=list[idx], same=md&&deptOf(n)===md, xx=x+3+j*16, Aa=plateArt(tagOf(n)), o;
+    for(var j=0;j<RW[k].n;j++){ var idx=RW[k].s+j; var n=list[idx], same=md&&deptOf(n)===md, xx=x+3+j*(RW[k].n>3?14:16), Aa=plateArt(tagOf(n)), o;
       var PT=.34, px0=xx+4.5-Aa.w*PT/2; Rh.cur=1000+idx; Rh.blitY(y+.02,xx,z,doorArt2(same),.5); Rh.blitY(y+.03,px0,z+17.5,Aa,PT);
       o=Rh.P(px0,y+.03,z+17.5+Aa.h*PT); HTXT.push({x:o[0],y:o[1],k:.5,s:PT,w:Aa.w,h:Aa.h,T:Aa.text,id:1000+idx}); HDOORS[idx]=n;
       Rh.cur=-1;

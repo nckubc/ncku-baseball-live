@@ -305,6 +305,8 @@ a.tag.dsel{text-decoration:none;}
 .lgbtn{width:100%;padding:12px 10px;border:0;border-bottom:1px solid #efe3c833;background:none;color:#f2e6c8;display:flex;flex-direction:column;gap:3px;align-items:center;cursor:pointer;}
 a.lgbtn{text-decoration:none;box-sizing:border-box;}
 .lgbtn:hover b{color:#fff;}
+.lgdata{display:block;margin-top:6px;font-size:12px;opacity:.75;text-decoration:none;}
+.lgdata small{font-size:11px;margin-left:2px;}
 .lgbtn b{font-size:18px;font-weight:800;letter-spacing:4px;}
 .lgbtn span{font-size:11.5px;color:#a39c8f;letter-spacing:1px;}
 .lgbtn .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e0767b;margin-right:6px;vertical-align:1px;animation:spGlow 1.4s infinite;}
@@ -689,7 +691,8 @@ function renderLanding(){
       '<button class="lgbtn pri" data-act="goLive"><b>觀看直播</b><span>'+(liveOn?'<i class="dot"></i>直播進行中':'比分、聊天、火箭')+(S.online>0?'・<em class="onl-n">'+S.online+'</em> 人在線上':'')+'</span></button>'+
       '<button class="lgbtn" data-act="goHistory"><b>歷次比賽</b><span>重播當時的影片、紀錄和聊天</span></button>'+
       '<a class="lgbtn" href="room.html"><b>球員角落</b><span>每位球員的小空間，留個小禮物給他</span></a>'+
-      '<button class="lglink" data-act="sponsor">支持我們</button></div>';
+      '<button class="lglink" data-act="sponsor">支持我們</button>'+
+      '<a class="lglink lgdata" href="https://ncku-sports-management.vercel.app/player-hub.html?entry=team" target="_blank" rel="noopener">進入數據系統<small>（需輸入公用帳號密碼）</small></a></div>';
   }
 }
 function loadHistoryList(){

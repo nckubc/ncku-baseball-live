@@ -739,7 +739,7 @@ function gate(){ if(lj('room_ok',{})[S0.p]){ startEdit(); return; }
   sheet('<h3>球員本人限定</h3><p class="s">要編輯 '+esc(S0.p)+' 的房間，請先輸入你的學號。</p><input class="tx" id="sid" autocomplete="off" autocapitalize="characters" placeholder="學號"><div class="err" id="serr"></div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" data-a="close">取消</button><button class="btn pri" data-a="sidgo">進入編輯</button></div>');
   setTimeout(function(){ var i=document.getElementById('sid'); if(i) i.focus(); },60); }
 function startEdit(){ closeSheet(); S0.edit=true; S0.sel=S0.pend||null; S0.pend=null; render(); if(!S0.sel) toast('長按東西就可以編輯'); }
-function selIt(){ return S0.lay.items.find(function(x){ return x.id===S0.sel; }); }
+function selIt(){ if(!S0.lay) return null; return S0.lay.items.find(function(x){ return x.id===S0.sel; }); }
 var WALLC=['#ece4d6','#f7f4ee','#efe0d2','#e4ddd2','#dcd6cc','#d9d0c2','#5a5a62','#3f3a38'];
 var WAINC=['#8e2a2e','none','#f4f1ea','#7e5432','#a8764a','#5b5f6b','#3f3a38'];
 var PATS=[['none','素面'],['stripe','直條'],['dot','點點'],['grid','格子']];
@@ -915,8 +915,7 @@ function catN(){ return Math.max(+((PLAYERS[S0.p]||{}).hr)||0, hrList().length);
 function catSheet(n){ var tot=catN();
   function show(){ var L=hrList(), off=Math.max(0,tot-L.length), c=n>=off?L[n-off]:null, m=c?/（(.+)）/.exec(c.lb):null;
     var h='<h3>🐈 第 '+(n+1)+' 轟</h3>';
-    if(c) h+='<div class="hrbox"><div class="hrbig">全壘打！</div><div class="kv"><div><div class="k">日期</div><div class="v">'+esc(wDate(c))+'</div></div><div><div class="k">對手</div><div class="v">'+esc(shortSch(c.opp))+'</div></div><div><div class="k">局數</div><div class="v">'+esc(c.inn)+'</div></div><div><div class="k">打點</div><div class="v">'+esc(m?m[1].replace(/\s*打點/,''):'—')+'</div></div></div></div>'+
-      '<p class="s">'+esc(S0.p)+' 的本季第 '+(n+1)+' 支全壘打，這隻貓就是那時候來的。</p><div class="row" style="justify-content:space-between;margin-top:10px"><a class="btn" href="./?replay='+encodeURIComponent(c.gid)+'&ei='+c.ei+'">▶ 看那一球的重播</a><button class="btn" data-a="close">關閉</button></div>';
+    if(c) h+='<p class="s">'+esc(S0.p)+' 本季第 '+(n+1)+' 支全壘打，對 '+esc(shortSch(c.opp))+'。</p><div class="row" style="justify-content:space-between;margin-top:10px"><a class="btn" href="./?replay='+encodeURIComponent(c.gid)+'&ei='+c.ei+'">▶ 看重播</a><button class="btn" data-a="close">關閉</button></div>';
     else { var eo=(EARLY_HR[S0.p]||[])[n]; h+='<p class="s">'+esc(S0.p)+' 本季第 '+(n+1)+' 支全壘打'+(eo?'，對 '+esc(shortSch(eo))+'。':'。')+'</p><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="close">關閉</button></div>'; }
     sheet(h); }
   if(S0.cardsDone) show(); else { sheet('<h3>🐈 第 '+(n+1)+' 轟</h3><div class="empty">正在找那支全壘打…</div>'); loadCards().then(function(L){ S0.cards=L; S0.cardsDone=true; show(); }); } }

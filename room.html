@@ -73,6 +73,8 @@ textarea.tx{min-height:70px;resize:vertical;}
 .ctabs{display:flex;gap:6px;margin:4px 0 10px;}
 .ctabs button{flex:1;padding:8px 0;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);font-weight:700;}
 .ctabs button.on{background:#b3262d;border-color:#b3262d;color:#fff;}
+.hrbox{background:linear-gradient(135deg,#3a1215,#1a1a1f);border:1px solid #b3262d;border-radius:12px;padding:12px;margin:6px 0;}
+.hrbig{font-size:22px;font-weight:900;color:#ffd98a;text-align:center;margin-bottom:8px;letter-spacing:4px;}
 .cabm{display:grid;gap:8px;}
 .cabm button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#ffffff08;color:var(--fg);cursor:pointer;text-align:left;}
 .cabm button b{font-size:15px;}
@@ -666,7 +668,7 @@ function render3(){
   items.forEach(function(it,idx){ var d=IT[it.t]; if(!d||d.k!=='f'||d.flat) return; R.begin(idx); R.hue=it.h||0;
     if(d.draw) d.draw(R,it); else { var spr=emoArt(d.emo,d.s||12), w=fwOf(it), dd=fdOf(it); var ps=Math.max(2,Math.round(R.K/2)); R.spriteAt(it.x+w/2,it.y+dd/2,it.z||0,spr,it.f,ps,{x:it.x,y:it.y,z:it.z||0,w:w,d:dd,h:spr.h*ps/R.K}); } R.hue=0; });
   drawGifts(R);
-  var nc=Math.min(+((PLAYERS[S0.p]||{}).hr)||0,CAT_SPOTS.length); R.begin(-2); for(var c=0;c<nc;c++){ var sp=CAT_SPOTS[c]; drawCat(R,sp[0],sp[1],sp[2],c+(S0.p||'').length); }
+  var nc=Math.min(catN(),CAT_SPOTS.length); for(var c=0;c<nc;c++){ var sp=CAT_SPOTS[c]; R.begin(-400-c); drawCat(R,sp[0],sp[1],sp[2],c+(S0.p||'').length); }   /* 每隻貓自己的編號：點了看那支全壘打 */
   R.flushQ(); R.cur=-1;
   if(S0.edit&&S0.sel!=null){ var si=items.findIndex(function(x){ return x.id===S0.sel; }); if(si>=0) outlineSel(si); }
   R.flush(); compose();
@@ -770,6 +772,7 @@ function put(t){ var d=IT[t], id='i'+Date.now().toString(36)+Math.random().toStr
 /* 滑鼠移到可以互動的東西、科系特色物品上，跳出小說明框 */
 function tipFor(idx){ if(idx==null||idx===-1) return '';
   if(idx===-2) return '🐈 全壘打貓：他每打一支全壘打，房間就多一隻貓';
+  if(idx<=-400) return '🐈 第 '+(-400-idx+1)+' 轟的貓・點一下看那支全壘打';
   if(idx<=-100&&idx>-300){ var n=S0.notes[S0.giftKeys[-100-idx]]; if(!n) return ''; var g=GIFTS.find(function(x){ return x[0]===n.g; })||['🎁','禮物']; return g[0]+' '+(n.n||'匿名')+' 送的'+g[1]+(n.x?'：「'+n.x.slice(0,24)+(n.x.length>24?'…':'')+'」':'')+'（點一下看紙條）'; }
   var it=idx>=0?S0.lay.items[idx]:null; if(!it) return ''; var d=IT[it.t];
   if(d.id==='jr') return '紅色球衣（大專盃 #'+numR()+'）・點一下看數據'; if(d.id==='jw') return '白色球衣（#'+numW()+'）・點一下看數據';
@@ -786,7 +789,7 @@ document.addEventListener('pointermove',function(ev){ if(ev.pointerType!=='mouse
 function toNative(ev){ var r=DC.getBoundingClientRect(); return [(ev.clientX-r.left)*R.W/r.width,(ev.clientY-r.top)*R.H/r.height]; }
 var DRAG=null, LP=null, TAP=null;
 function hitAt(p){ var x=Math.floor(p[0]), y=Math.floor(p[1]); if(x<0||y<0||x>=R.W||y>=R.H) return null; return R.ids[y*R.W+x]; }
-function tapAct(idx){ if(idx==null) return; if(idx<=-100){ giftNote(S0.giftKeys[-100-idx]); return; } var it=idx>=0?S0.lay.items[idx]:null; if(!it) return; var t=IT[it.t].tap;
+function tapAct(idx){ if(idx==null) return; if(idx<=-400){ catSheet(-400-idx); return; } if(idx<=-100){ giftNote(S0.giftKeys[-100-idx]); return; } var it=idx>=0?S0.lay.items[idx]:null; if(!it) return; var t=IT[it.t].tap;
   if(t==='notes') notesSheet(); else if(t==='rk') rkSheet(); else if(t==='stats') statsSheet(); else if(t==='cards') cabSheet(); }
 /* 點一下＝看（球衣數據、卡片牆、留言板、火箭箱、禮物紙條）；長按＝編輯（第一次要輸入學號） */
 document.addEventListener('pointerdown',function(ev){ var st=ev.target.closest('#stage'); if(!st) return; var p=toNative(ev);
@@ -904,6 +907,17 @@ function loadCards(){
       return Promise.all(gs.map(function(g){ return fx(CFG.api+'?action=latest&gameId='+encodeURIComponent(g.gameId),{},20000).then(function(r){ return r.json(); }).then(function(x){ return x&&x.game?{gid:g.gameId,c:gameCards(x.game,g.gameId)[S0.p]||[]}:null; }).catch(function(){ return null; }); }))
         .then(function(L){ L.filter(Boolean).forEach(function(x){ mine=mine.filter(function(c){ return c.m||c.gid!==x.gid; }).concat(x.c); }); mine.sort(cardOrd); return mine; }); })
       .catch(function(){ return mine; }); }); }
+/* 貓：一支全壘打一隻。點第 n 隻貓，看本季第 n 支全壘打（11/21 之後的比賽有逐球紀錄） */
+function hrList(){ return (S0.cards||[]).filter(function(c){ return c.kind==='bat'&&!c.m&&/^全壘打/.test(c.lb||''); }).sort(function(a,b){ return a.date<b.date?-1:(a.date>b.date?1:a.ei-b.ei); }); }
+function catN(){ return Math.max(+((PLAYERS[S0.p]||{}).hr)||0, hrList().length); }   /* 賽前統計的全壘打數、紀錄裡算到的全壘打數，取多的 */
+function catSheet(n){ var tot=catN();
+  function show(){ var L=hrList(), off=Math.max(0,tot-L.length), c=n>=off?L[n-off]:null, m=c?/（(.+)）/.exec(c.lb):null;
+    var h='<h3>🐈 第 '+(n+1)+' 轟</h3>';
+    if(c) h+='<div class="hrbox"><div class="hrbig">全壘打！</div><div class="kv"><div><div class="k">日期</div><div class="v">'+esc(wDate(c))+'</div></div><div><div class="k">對手</div><div class="v">'+esc(shortSch(c.opp))+'</div></div><div><div class="k">局數</div><div class="v">'+esc(c.inn)+'</div></div><div><div class="k">打點</div><div class="v">'+esc(m?m[1].replace(/\s*打點/,''):'—')+'</div></div></div></div>'+
+      '<p class="s">'+esc(S0.p)+' 的本季第 '+(n+1)+' 支全壘打，這隻貓就是那時候來的。</p><div class="row" style="justify-content:space-between;margin-top:10px"><a class="btn" href="./?replay='+encodeURIComponent(c.gid)+'&ei='+c.ei+'">▶ 看那一球的重播</a><button class="btn" data-a="close">關閉</button></div>';
+    else h+='<p class="s">'+esc(S0.p)+' 的本季第 '+(n+1)+' 支全壘打。這支比較早，系統裡還沒有那場的逐球紀錄。</p><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="close">關閉</button></div>';
+    sheet(h); }
+  if(S0.cardsDone) show(); else { sheet('<h3>🐈 第 '+(n+1)+' 轟</h3><div class="empty">正在找那支全壘打…</div>'); loadCards().then(function(L){ S0.cards=L; S0.cardsDone=true; show(); }); } }
 function cardOrd(a,b){ return a.date<b.date?1:(a.date>b.date?-1:b.ei-a.ei); }
 function cardsSheet(){ if(S0.cards&&S0.cardsDone){ showCards(); return; }
   if(S0.cards) showCards(true); else sheet('<h3>'+esc(S0.p)+' 的名場面</h3><div class="empty">正在讀卡片…</div>');
@@ -997,7 +1011,7 @@ function hallScene(){ var list=roster(), md=(lj('live_dept',{})||{}).d||'', per=
       var PT=.34, px0=xx+4.5-Aa.w*PT/2; Rh.cur=1000+idx; Rh.blitY(y+.02,xx,z,doorArt2(same),.5); Rh.blitY(y+.03,px0,z+17.5,Aa,PT);
       o=Rh.P(px0,y+.03,z+17.5+Aa.h*PT); HTXT.push({x:o[0],y:o[1],k:.5,s:PT,w:Aa.w,h:Aa.h,T:Aa.text,id:1000+idx}); HDOORS[idx]=n;
       Rh.cur=-1;
-      if(+PLAYERS[n].hr>0) for(var c=0;c<Math.min(+PLAYERS[n].hr,2);c++) drawCat(Rh,xx+1+c*6,y+9+c*2,z,idx+c); }
+      for(var c=0;c<Math.min(hallCatN(n),2);c++){ Rh.cur=3000+idx*10+c; drawCat(Rh,xx+1+c*6,y+9+c*2,z,idx+c); Rh.cur=-1; } }   /* 走廊門口的貓也能點 */
     /* 參考圖裡的小東西：盆栽、小桌和凳子、罐子、傘、木桶（淡色） */
     Rh.cur=-1;
     if(k%2===0){ Rh.cube(x+2,y+D-7,z,5,5,4,'#b9a58f'); leaves(Rh,x+4.5,y+D-4.5,z+4,k*5);
@@ -1033,10 +1047,15 @@ function hbTick(){ if(!HB||document.hidden||!HB.el.isConnected||!HR) return; var
   HB.el.style.width=HB.el.style.height=sz+'px'; HB.el.style.left=Math.round(HB.cv.offsetLeft+q[0]*sc-sz/2)+'px'; HB.el.style.top=Math.round(HB.cv.offsetTop+q[1]*sc-sz*.92)+'px';
   var src=BIRD[fr]; if(src&&HB.el.getAttribute('src')!==src) HB.el.src=src; }
 setInterval(hbTick,150);
+var HCARDS=null;   /* 走廊用：cards.json 裡每個人的名場面卡（算貓、點貓看全壘打） */
+function hallHR(n){ return ((HCARDS||{})[n]||[]).filter(function(c){ return c.kind==='bat'&&/^全壘打/.test(c.lb||''); }); }
+function hallCatN(n){ return Math.max(+((PLAYERS[n]||{}).hr)||0, hallHR(n).length); }
 function hall(){ document.getElementById('ttl').textContent='球員角落';
+  if(!HCARDS){ HCARDS={}; fx('cards.json?x='+Date.now(),{cache:'no-store'},10000).then(function(r){ return r.ok?r.json():null; }).then(function(o){ if(o&&o.cards){ var chg=Object.keys(o.cards).some(function(n){ return PLAYERS[n]&&Math.max(+PLAYERS[n].hr||0,(o.cards[n]||[]).filter(function(c){ return c.kind==='bat'&&/^全壘打/.test(c.lb||''); }).length)!==(+PLAYERS[n].hr||0); }); HCARDS=o.cards; if(chg) hall(); } }).catch(function(){}); }
   document.getElementById('app').innerHTML='<div class="hall-h">大家都是鄰居。往下滑，沿著樓梯一層一層走下去；點一扇門進去看看他的角落。</div><div class="stage" id="hst" style="padding:10px 0"></div><div class="hint">跟你同系的門框是淺金色的</div>';
   var cv=hallScene(); cv.style.cssText='display:block;width:100%;height:auto;cursor:pointer'; document.getElementById('hst').appendChild(cv); hbStart(cv);
   cv.addEventListener('click',function(ev){ var r=cv.getBoundingClientRect(), x=Math.floor((ev.clientX-r.left)*cv.width/r.width), y=Math.floor((ev.clientY-r.top)*cv.height/r.height); if(!HR||x<0||y<0||x>=HR.W||y>=HR.H) return; var id=HR.ids[y*HR.W+x];
+    if(id>=3000){ var nn=HDOORS[Math.floor((id-3000)/10)]; if(nn){ S0.p=nn; S0.cards=hallHR(nn).slice(); S0.cardsDone=true; catSheet((id-3000)%10); } return; }
     if(id>=1000){ var n=HDOORS[id-1000]; if(n) location.href='room.html?p='+encodeURIComponent(n); } }); }
 
 Promise.all([
@@ -1047,7 +1066,7 @@ Promise.all([
   S0.p=p; document.title=p+' 的角落｜球員角落';
   if(QS.get('rk')) ROCKETS=Math.max(0,+QS.get('rk')||0);   /* 預覽用：?rk=數字 看火箭箱裝滿的樣子 */
   var im=new Image(); im.onload=function(){ PHOTO=im; if(S0.lay) render3(); }; im.src=photo(p);
-  return Promise.all([loadRoom(),loadNotes()]).then(function(){ render(); return QS.get('rk')?null:loadRockets(); }).then(function(){ if(QS.get('rk')) ROCKETS=Math.max(0,+QS.get('rk')||0); render3(); var b=document.querySelector('[data-a="rk"]'); if(b) b.textContent='🚀 本場火箭 '+ROCKETS; }); });
+  return Promise.all([loadRoom(),loadNotes()]).then(function(){ render(); loadCards().then(function(L){ S0.cards=L; S0.cardsDone=true; render3(); });   /* 背景讀名場面卡：貓的數量、點貓看全壘打都要用 */ return QS.get('rk')?null:loadRockets(); }).then(function(){ if(QS.get('rk')) ROCKETS=Math.max(0,+QS.get('rk')||0); render3(); var b=document.querySelector('[data-a="rk"]'); if(b) b.textContent='🚀 本場火箭 '+ROCKETS; }); });
 })();
 </script>
 </body>

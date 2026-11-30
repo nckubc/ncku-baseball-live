@@ -70,6 +70,9 @@ textarea.tx{min-height:70px;resize:vertical;}
 .ncol button.on{border-color:#fff;}
 .err{color:#ff8a8f;font-size:13px;min-height:18px;margin-top:6px;}
 .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#000d;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;z-index:80;max-width:90vw;text-align:center;}
+.ctabs{display:flex;gap:6px;margin:4px 0 10px;}
+.ctabs button{flex:1;padding:8px 0;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);font-weight:700;}
+.ctabs button.on{background:#b3262d;border-color:#b3262d;color:#fff;}
 .cabm{display:grid;gap:8px;}
 .cabm button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#ffffff08;color:var(--fg);cursor:pointer;text-align:left;}
 .cabm button b{font-size:15px;}
@@ -906,8 +909,12 @@ function cardsSheet(){ if(S0.cards&&S0.cardsDone){ showCards(); return; }
   if(S0.cards) showCards(true); else sheet('<h3>'+esc(S0.p)+' 的名場面</h3><div class="empty">正在讀卡片…</div>');
   loadCards().then(function(L){ S0.cards=L; S0.cardsDone=true; if(document.getElementById('back')) showCards(); }); }
 function wDate(c){ var m=/(\d{4})-(\d{2})-(\d{2})/.exec(c.date||''); return m?(+m[2])+'/'+(+m[3]):c.date; }
-function showCards(loading){ var L=S0.cards||[], pi=PLAYERS[S0.p]||{}, ph=photo(S0.p), cnt={r:0,l:0,s:0}; L.forEach(function(c){ cnt[c.rar]++; });
+function showCards(loading){ var ALL=S0.cards||[], nb=ALL.filter(function(c){ return c.kind!=='pit'; }).length, np=ALL.length-nb;
+  /* 打擊、投球分開兩頁；兩種都有才顯示切換 */
+  if(!S0.ctab||(S0.ctab==='pit'&&!np)||(S0.ctab==='bat'&&!nb)) S0.ctab=nb>=np?'bat':'pit';
+  var L=ALL.filter(function(c){ return S0.ctab==='pit'?c.kind==='pit':c.kind!=='pit'; }), pi=PLAYERS[S0.p]||{}, ph=photo(S0.p), cnt={r:0,l:0,s:0}; L.forEach(function(c){ cnt[c.rar]++; });
   var h='<h3>'+esc(S0.p)+' 的名場面</h3>'+(loading?'<p class="s">正在檢查有沒有新比賽…</p>':'');
+  if(nb&&np) h+='<div class="ctabs"><button data-a="ctab" data-k="bat"'+(S0.ctab==='bat'?' class="on"':'')+'>🏏 打擊（'+nb+'）</button><button data-a="ctab" data-k="pit"'+(S0.ctab==='pit'?' class="on"':'')+'>⚾ 投球（'+np+'）</button></div>';
   if(!L.length) h+='<div class="empty">這段期間還沒有名場面，下一個就是第一張！</div>';
   else { h+='<div class="wsum"><span>共 '+L.length+' 張</span>'+(cnt.s?'<span>🌈 SSSR '+cnt.s+'</span>':'')+'<span>🟡 傳說 '+cnt.l+'</span><span>🔵 稀有 '+cnt.r+'</span></div><div class="wgrid">'+L.map(function(c){ var m=/^(.+?)（(.+)）$/.exec(c.lb), main=m?m[1]:c.lb, sub=m?m[2]:'';
     return '<div class="wc '+c.rar+'"><div class="wc-in"><div class="wc-ph" style="background-image:url(\''+esc(ph)+'\')"><span class="wc-rr">'+(c.rar==='s'?'SSSR':WIT_RAR[c.rar]+' '+(c.rar==='l'?'LEGEND':'RARE'))+'</span><span class="wc-num">'+esc(numR())+'</span></div>'+
@@ -919,6 +926,7 @@ function closeSheet(){ var b=document.getElementById('back'); if(b) b.remove(); 
 
 document.addEventListener('click',function(ev){ var t=ev.target.closest('[data-a]'); if(!t) return; var a=t.dataset.a, it=selIt();
   if(a==='close'){ closeSheet(); S0.gift=null; S0.pend=null; }
+  else if(a==='ctab'){ S0.ctab=t.dataset.k; showCards(); }
   else if(a==='cab') cabSheet(); else if(a==='cabcards') cardsSheet(); else if(a==='cabnotes') pastSheet(false); else if(a==='cabgifts') pastSheet(true); else if(a==='notes'){ S0.gift=null; notesSheet(); }
   else if(a==='gcancel') endPlace(); else if(a==='gplace') confirmPlace();
   else if(a==='gmove'){ var nk=S0.notes[t.dataset.k]; if(nk){ var i0=S0.giftKeys.indexOf(t.dataset.k), sp0=GIFT_SPOTS[Math.max(0,i0)]; startPlace({g:nk.g, key:t.dataset.k, gx:nk.gx!=null?+nk.gx:sp0[0], gy:nk.gy!=null?+nk.gy:sp0[1]}); } }

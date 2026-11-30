@@ -1012,7 +1012,7 @@ function hallScene(){ var list=roster(), md=(lj('live_dept',{})||{}).d||'', per=
       var PT=.34, px0=xx+4.5-Aa.w*PT/2; Rh.cur=1000+idx; Rh.blitY(y+.02,xx,z,doorArt2(same),.5); Rh.blitY(y+.03,px0,z+17.5,Aa,PT);
       o=Rh.P(px0,y+.03,z+17.5+Aa.h*PT); HTXT.push({x:o[0],y:o[1],k:.5,s:PT,w:Aa.w,h:Aa.h,T:Aa.text,id:1000+idx}); HDOORS[idx]=n;
       Rh.cur=-1;
-      for(var c=0;c<Math.min(hallCatN(n),2);c++){ Rh.cur=3000+idx*10+c; drawCat(Rh,xx+1+c*6,y+9+c*2,z,idx+c); Rh.cur=-1; } }   /* 走廊門口的貓也能點 */
+      for(var c=0;c<Math.min(hallCatN(n),2);c++){ Rh.cur=3000+idx*10+c; drawCat(Rh,xx+9.4-c*1.5,y+2+c*5,z,idx+c); Rh.cur=-1; } }   /* 走廊門口的貓也能點 */
     /* 參考圖裡的小東西：盆栽、小桌和凳子、罐子、傘、木桶（淡色） */
     Rh.cur=-1;
     if(k%2===0){ Rh.cube(x+2,y+D-7,z,5,5,4,'#b9a58f'); leaves(Rh,x+4.5,y+D-4.5,z+4,k*5);

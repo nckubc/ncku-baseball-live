@@ -36,6 +36,7 @@ button{font:inherit;color:inherit;cursor:pointer;}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;}
 .btn.gold{background:var(--gold);border-color:var(--gold);color:#2a1c00;}
 .btn.sm{height:30px;font-size:12px;padding:0 10px;}
+.hbird{position:absolute;image-rendering:pixelated;pointer-events:auto;cursor:pointer;z-index:2;transform:scaleX(var(--dir,1));filter:drop-shadow(0 2px 2px #0004);}
 .stage{position:relative;border-radius:16px;background:radial-gradient(120% 90% at 50% 40%,#f3efe8,#ddd6ca);padding:6px;touch-action:none;user-select:none;-webkit-user-select:none;}
 .stage canvas{display:block;width:100%;height:auto;}
 .stage.edit{outline:2px dashed #e3b448;outline-offset:-4px;}
@@ -138,13 +139,14 @@ function pk(n){ n=String(n||'').trim(); return ALIAS[n]||n; }
 function deptOf(n){ var p=PLAYERS[pk(n)], d=p&&p.dept?String(p.dept).trim().split(/\s+/)[0]:''; return /^(大|碩|博)/.test(d)?'':d; }
 /* 不在球員名單、但也有自己角落的人（沒有背號；照片之後放 img/ 再填 photo） */
 var EXTRA_ROOMS=[['柯宜甄','32','img/p27.jpg'],['蘇于倢','17','img/p25.jpg'],['王羿萱','97','img/p26.jpg'],['陶佑怡','0','img/p28.jpg']];   /* 紅白球衣背號一樣；走廊排在最下面 */
-function addExtra(){ EXTRA_ROOMS.forEach(function(e,i){ var p=PLAYERS[e[0]]||(PLAYERS[e[0]]={}); if(p.num==null||p.num==='') p.num=e[1]; if(!p.num2) p.num2=p.num; p.extra=i+1; if(!p.photo&&e[2]) p.photo=e[2]; }); MORE_ROOMS.forEach(function(n){ if(!PLAYERS[n]) PLAYERS[n]={num:''}; }); }
-var MORE_ROOMS=['鍾旻劭'];   /* 球員名單（players.json）還沒有的人，先開房間；有背號、照片再補 */
+function addExtra(){ EXTRA_ROOMS.forEach(function(e,i){ var p=PLAYERS[e[0]]||(PLAYERS[e[0]]={}); if(p.num==null||p.num==='') p.num=e[1]; if(!p.num2) p.num2=p.num; p.extra=i+1; if(!p.photo&&e[2]) p.photo=e[2]; }); MORE_ROOMS.forEach(function(n){ if(!PLAYERS[n]) PLAYERS[n]={num:''}; }); PLAYERS[BIRD_ROOM]={num:'',bird:1,intro:'走廊上跑來跑去的那隻小鳥'}; }
+var MORE_ROOMS=['鍾旻劭'], BIRD_ROOM='ROASTER';   /* 小鳥的房間（藍色貴族風） */
+function isBirdRoom(){ return S0.p===BIRD_ROOM; }   /* 球員名單（players.json）還沒有的人，先開房間；有背號、照片再補 */
 function noNum(n){ var p=PLAYERS[pk(n)]; return !p||p.num==null||p.num===''; }
 function tagOf(n){ return noNum(n)?n:'#'+PLAYERS[pk(n)].num+' '+n; }
-function roster(){ return Object.keys(PLAYERS).filter(function(n){ return n.charAt(0)!=='_'&&PLAYERS[n]&&PLAYERS[n].num!=null; }).sort(function(a,b){ function o(n){ var p=PLAYERS[n]; return p.extra?1000+p.extra:noNum(n)?999:(+p.num||99); } return o(a)-o(b); }); }
+function roster(){ return Object.keys(PLAYERS).filter(function(n){ return n.charAt(0)!=='_'&&PLAYERS[n]&&PLAYERS[n].num!=null&&!PLAYERS[n].bird; }).sort(function(a,b){ function o(n){ var p=PLAYERS[n]; return p.extra?1000+p.extra:noNum(n)?999:(+p.num||99); } return o(a)-o(b); }); }
 var AVPH='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#2a2a2f"/><circle cx="20" cy="15" r="7" fill="#55555c"/><rect x="9" y="25" width="22" height="12" rx="6" fill="#55555c"/></svg>');
-function photo(n){ var p=PLAYERS[pk(n)]; return p&&p.photo?p.photo:AVPH; }
+function photo(n){ var p=PLAYERS[pk(n)]; if(p&&p.bird&&typeof BIRD!=='undefined') return BIRD.wave_1; return p&&p.photo?p.photo:AVPH; }
 
 /* ================= 像素繪圖：自己畫每一個像素（不經過反鋸齒），等角 2:1 ================= */
 var CC={};
@@ -170,7 +172,7 @@ function mute(c){ var k=c[0]*65536+c[1]*256+c[2]; if(MC[k]) return MC[k]; var r=
   var red=(h>=345||h<=12); if(red||s<=.36) return MC[k]=c; s=.36;
   function f(p,q,t){ if(t<0)t+=1; if(t>1)t-=1; if(t<1/6)return p+(q-p)*6*t; if(t<1/2)return q; if(t<2/3)return p+(q-p)*(2/3-t)*6; return p; }
   var q=l<.5?l*(1+s):l+s-l*s, p=2*l-q, hh=h/360; return MC[k]=[f(p,q,hh+1/3),f(p,q,hh),f(p,q,hh-1/3)].map(function(v){ return Math.round(v*255); }); }
-Ren.prototype.px=function(x,y,c){ x=Math.floor(x); y=Math.floor(y); if(x<0||y<0||x>=this.W||y>=this.H||!c) return; c=col(c); if(this.hue) c=hueC(c,this.hue); c=mute(c); var i=(y*this.W+x)*4; this.d[i]=c[0]; this.d[i+1]=c[1]; this.d[i+2]=c[2]; this.d[i+3]=255; this.ids[y*this.W+x]=this.cur; };
+Ren.prototype.px=function(x,y,c){ x=Math.floor(x); y=Math.floor(y); if(x<0||y<0||x>=this.W||y>=this.H||!c) return; c=col(c); if(this.hue) c=hueC(c,this.hue); if(!this.vivid) c=mute(c); var i=(y*this.W+x)*4; this.d[i]=c[0]; this.d[i+1]=c[1]; this.d[i+2]=c[2]; this.d[i+3]=255; this.ids[y*this.W+x]=this.cur; };
 Ren.prototype.rect=function(x,y,w,h,c){ for(var j=0;j<h;j++) for(var i=0;i<w;i++) this.px(x+i,y+j,c); };
 Ren.prototype.poly=function(p,c){ var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,i,j,n=p.length; for(i=0;i<n;i++){ x0=Math.min(x0,p[i][0]); x1=Math.max(x1,p[i][0]); y0=Math.min(y0,p[i][1]); y1=Math.max(y1,p[i][1]); }
   x0=Math.max(0,Math.floor(x0)); x1=Math.min(this.W-1,Math.ceil(x1)); y0=Math.max(0,Math.floor(y0)); y1=Math.min(this.H-1,Math.ceil(y1));
@@ -245,7 +247,7 @@ function emoArt(e,s){ var k=e+'|'+s; if(EMO[k]) return EMO[k]; var c=document.cr
 
 /* ================= 成大配色 ================= */
 var RED='#8e2a2e', RED2='#6d1f23', REDL='#b8474b', WHITE='#f4f1ea', CREAM='#ece4d6', WOOD='#a8764a', WOODD='#7e5432', GOLD='#e3b448';
-var VAR=['#a3282c','#f1ece2','#2f4a6b','#3e6b4f','#8a5a36','#e3b448','#5b5f6b','#d97a8c'];   /* 可換的主色 */
+var VAR=['#a3282c','#f1ece2','#2f4a6b','#3e6b4f','#8a5a36','#e3b448','#5b5f6b','#d97a8c','#8cc4ea','#1b2f5e'];   /* 可換的主色 */
 
 /* ================= 球衣（照實際設計：紅＝大專盃背號、白＝一般背號；看背面） ================= */
 var JHI={};
@@ -342,6 +344,13 @@ function textW(t){ var c=textW.c||(textW.c=document.createElement('canvas').getC
 function bannerArt(t){ t=String(t||'加油！').slice(0,10); var w=Math.max(24,textW(t)+12), D=G(w,15);
   RR(D,0,0,w,15,RED); RR(D,0,1,w,1,WHITE); RR(D,0,13,w,1,WHITE); RR(D,0,0,w,1,RED2); RR(D,0,14,w,1,RED2); RR(D,0,0,1,15,RED2); RR(D,w-1,0,1,15,RED2);
   for(var x=2;x<w-2;x+=4) S(D,x,14,WHITE); D.text={t:t,c:'#ffffff',sh:'#4a1316',size:9}; return D; }
+function nobleArt(t){ t=String(t||'ROASTER').slice(0,12); var w=Math.max(40,textW(t)+22), D=G(w,22), NV='#1f3a78', NV2='#152a5a', GD='#e8c25a', GD2='#b8902e', GL='#fff0b8';
+  RR(D,0,0,w,17,NV); RR(D,0,0,w,1,NV2); RR(D,1,1,w-2,1,GD); RR(D,1,15,w-2,1,GD); RR(D,1,1,1,15,GD); RR(D,w-2,1,1,15,GD); RR(D,3,3,w-6,1,GD2); RR(D,3,13,w-6,1,GD2);
+  for(var x=4;x<w-4;x+=3) S(D,x,2,GL);
+  [[2,2],[w-5,2],[2,12],[w-5,12]].forEach(function(q){ RR(D,q[0],q[1],3,3,GD); S(D,q[0]+1,q[1]+1,GL); });
+  for(var i=0;i*4+2<w;i++){ var px=i*4+1, ln=3+(i%2); RR(D,px,17,2,ln,NV2); S(D,px,17+ln,GD); S(D,px+1,17+ln,GD2); }   /* 下緣的流蘇 */
+  RR(D,Math.floor(w/2)-3,17,6,4,GD); RR(D,Math.floor(w/2)-2,21,4,1,GD2); S(D,Math.floor(w/2),18,GL);   /* 中間的金色徽章 */
+  D.text={t:t,c:'#f7dc84',sh:'#0d1a3a',size:9}; return D; }
 function neonArt(t){ t=String(t||'衝！').slice(0,8); var w=Math.max(20,textW(t)+10), D=G(w,15);
   RR(D,0,0,w,15,'#1b1b22'); RR(D,0,0,w,1,'#3a3a46'); RR(D,0,14,w,1,'#0e0e12'); S(D,1,1,'#555'); S(D,w-2,1,'#555'); D.text={t:t,c:'#ffe3f1',glow:'#ff4fa3',size:9}; return D; }
 /* 見證卡牆：一格一格的小卡（實際卡片點開才看得到） */
@@ -407,7 +416,7 @@ def('ball',{c:'ball',n:'棒球',k:'f',fw:2,fd:2,h:2,draw:drawBall}); def('glove'
 def('bat',{c:'ball',n:'球棒',k:'f',fw:14,fd:3,h:2,draw:drawBatM}); def('troph',{c:'ball',n:'獎盃',k:'f',fw:5,fd:5,h:9,draw:drawTrophy});
 def('rbox',{c:'ball',n:'火箭箱',k:'f',fw:20,fd:16,h:8,fixed:1,draw:drawCrate,tap:'rk'}); def('board',{c:'cheer',n:'留言板',k:'w',fixed:1,tap:'notes',art:function(){ return boardArt(noteN()); }});
 def('banner',{c:'cheer',n:'名牌橫幅',k:'w',fixed:1,art:function(){ return bannerArt(tagOf(S0.p)); }}); def('cardcab',{c:'cheer',n:'收藏櫃',k:'f',fw:12,fd:9,h:25,fixed:1,tap:'cards',draw:drawCardCab}); def('cards',{c:'old',n:'見證卡牆',k:'w',fixed:1,tap:'cards',art:cardWallArt}); def('neon',{c:'cheer',n:'燈牌',k:'w',text:'衝！',art:function(it){ return neonArt(it&&it.tx||'衝！'); }});
-def('towel',{c:'cheer',n:'應援毛巾',k:'w',art:function(){ return towelArt(numR()); }});
+def('noble',{c:'cheer',n:'鑲金布條',k:'w',fixed:1,art:function(){ return nobleArt('ROASTER'); }}); def('towel',{c:'cheer',n:'應援毛巾',k:'w',art:function(){ return towelArt(numR()); }});
 [['📣','大聲公'],['🪭','應援扇'],['🎈','氣球'],['🎊','彩帶'],['💖','愛心'],['🌟','星星']].forEach(function(x,i){ def('c'+i,{c:'cheer',n:x[1],k:'f',fw:6,fd:6,emo:x[0],s:12}); });
 [['🍕','披薩'],['🧋','珍奶'],['🍙','飯糰'],['🍜','泡麵'],['🍟','薯條'],['🍗','雞腿'],['🍉','西瓜'],['🧃','運動飲料'],['🍱','便當'],['🍩','甜甜圈'],['🍪','餅乾'],['🥤','可樂']].forEach(function(x,i){ def('f'+i,{c:'food',n:x[1],k:'f',fw:5,fd:5,emo:x[0],s:11}); });
 Object.keys(DEPT_ITEM).forEach(function(d,i){ def('d'+i,{c:'old',n:DEPT_ITEM[d][1],k:'f',fw:6,fd:6,emo:DEPT_ITEM[d][0],s:12,dept:d}); });
@@ -593,7 +602,7 @@ var FLOORS={wood:{n:'木地板',c:'#a8764a',pl:1},lwood:{n:'淺木地板',c:'#c4
   stone:{n:'暖石板',c:'#e2dbcf',t:11,g:'#d2c9ba'},cream:{n:'米白磁磚',c:'#ebe6dc',t:5.5,g:'#ddd6c9'},grey:{n:'灰石板',c:'#d6d4cf',t:11,g:'#c6c3bc'},
   slate:{n:'深灰石板',c:'#a9a6a0',t:11,g:'#98958f'},terra:{n:'陶磚',c:'#c9b3a3',t:7,g:'#b8a292'},marble:{n:'淺色大理石',c:'#efece6',t:16,g:'#e1ddd5'},herring:{n:'人字拼木',c:'#b58f6a',pl:1},rug:{n:'地毯',c:'#cbc3b6',rug:1}};
 function floorStyle(f){ if(FLOORS[f]) return FLOORS[f]; if(typeof f==='string'&&f.charAt(0)==='#') return {c:f,pl:1}; return FLOORS.stone; }
-function drawShell(){ var L=S0.lay, wall=L.wall||CREAM, FS=floorStyle(L.floor), floor=FS.c, P=R.P.bind(R);
+function drawShell(){ R.vivid=isBirdRoom(); var L=S0.lay, wall=L.wall||CREAM, FS=floorStyle(L.floor), floor=FS.c, P=R.P.bind(R);
   R.cur=-1; R.hue=0; R.Q=null;
   R.cube(-WT,-WT,-ST,WT,WT,WH+ST,WHITE);
   R.box(-WT,0,-ST,WT,RW,WH+ST,lt(WHITE,.2),mix(WHITE,'#c9bfae',.35),wall);
@@ -603,11 +612,11 @@ function drawShell(){ var L=S0.lay, wall=L.wall||CREAM, FS=floorStyle(L.floor), 
   if(pat==='stripe'){ for(var s1=3;s1<RW;s1+=6){ R.poly([P(0,s1,23),P(0,s1+2.4,23),P(0,s1+2.4,WH),P(0,s1,WH)],pc); R.poly([P(s1,0,23),P(s1+2.4,0,23),P(s1+2.4,0,WH),P(s1,0,WH)],pcR); } }
   else if(pat==='dot'){ for(var a1=4;a1<RW;a1+=8) for(var b1=28;b1<WH;b1+=8){ var o1=(b1/8)%2?4:0; R.poly([P(0,a1+o1,b1),P(0,a1+o1+1.4,b1),P(0,a1+o1+1.4,b1+1.4),P(0,a1+o1,b1+1.4)],pc); R.poly([P(a1+o1,0,b1),P(a1+o1+1.4,0,b1),P(a1+o1+1.4,0,b1+1.4),P(a1+o1,0,b1+1.4)],pcR); } }
   else if(pat==='grid'){ for(var c1=8;c1<RW;c1+=10){ R.line(P(0,c1,23),P(0,c1,WH),pc); R.line(P(c1,0,23),P(c1,0,WH),pcR); } for(var d1=33;d1<WH;d1+=10){ R.line(P(0,0,d1),P(0,RW,d1),pc); R.line(P(0,0,d1),P(RW,0,d1),pcR); } }
-  var wc=L.wain||RED;
+  var wc=L.wain||RED, TR=isBirdRoom()?'#e3b448':WHITE;   /* 小鳥房間的腰牆收邊鑲金 */
   if(wc!=='none'){
   R.poly([P(0,0,0),P(0,RW,0),P(0,RW,22),P(0,0,22)],wc); R.poly([P(0,0,0),P(RW,0,0),P(RW,0,22),P(0,0,22)],dk(wc,.12));
-  R.line(P(0,0,22),P(0,RW,22),WHITE); R.line(P(0,0,23),P(0,RW,23),WHITE); R.line(P(0,0,22),P(RW,0,22),WHITE); R.line(P(0,0,23),P(RW,0,23),WHITE);
-  for(var k=10;k<RW;k+=14){ R.line(P(0,k,3),P(0,k,18),dk(wc,.18)); R.line(P(k,0,3),P(k,0,18),dk(wc,.28)); } }
+  R.line(P(0,0,22),P(0,RW,22),TR); R.line(P(0,0,23),P(0,RW,23),TR); R.line(P(0,0,22),P(RW,0,22),TR); R.line(P(0,0,23),P(RW,0,23),TR); if(isBirdRoom()){ R.line(P(0,0,WH-.5),P(0,RW,WH-.5),TR); R.line(P(0,0,WH-.5),P(RW,0,WH-.5),TR); R.line(P(0,0,1),P(0,RW,1),TR); R.line(P(0,0,1),P(RW,0,1),TR); }
+  for(var k=10;k<RW;k+=14){ R.line(P(0,k,3),P(0,k,18),isBirdRoom()?TR:dk(wc,.18)); R.line(P(k,0,3),P(k,0,18),isBirdRoom()?TR:dk(wc,.28)); } }
   else { R.poly([P(0,0,0),P(0,RW,0),P(0,RW,3),P(0,0,3)],dk(wall,.12)); R.poly([P(0,0,0),P(RW,0,0),P(RW,0,3),P(0,0,3)],dk(wall,.2)); }
   R.line(P(0,0,0),P(0,0,WH),dk(wall,.15));
   R.box(0,0,-ST,RW,RW,ST,floor,'#f4efe6','#d6ccbb');
@@ -674,7 +683,12 @@ function outlineSel(idx){ var W=R.W,H=R.H, mark=[]; for(var y=2;y<H-2;y++) for(v
   var c=[255,214,92]; mark.forEach(function(p){ var i=(p[1]*W+p[0])*4; R.d[i]=c[0]; R.d[i+1]=c[1]; R.d[i+2]=c[2]; R.d[i+3]=255; }); }
 
 /* 預設是乾淨的球隊休息室：牆上只有球衣、手幅、留言板；地上沙發、茶几、電視櫃、盆栽、火箭箱 */
-function defaultLayout(n){
+function birdLayout(){ var it=[
+    {t:'noble',s:'L',u:10,v:50}, {t:'win',s:'L',u:58,v:22}, {t:'board',s:'R',u:14,v:30}, {t:'clock',s:'R',u:60,v:44},
+    {t:'cardcab',x:1,y:1}, {t:'rug2',x:20,y:22,k:8}, {t:'ctable',x:32,y:35}, {t:'sofa',x:28,y:1,k:9},
+    {t:'lamp',x:62,y:2,h:160}, {t:'lamp',x:20,y:2,h:160}, {t:'bigplant',x:76,y:3}, {t:'shelf',x:0,y:34,r:1}, {t:'troph',x:3,y:62}, {t:'cushion',x:58,y:40,k:8}, {t:'cushion',x:58,y:52,k:9}];
+  it.forEach(function(x,i){ x.id='i'+i; }); return {wall:'#1b2f5e', floor:'marble', wain:'#8cc4ea', pat:'stripe', items:it, v:10}; }   /* 深藍＋水藍，只有鑲邊是金色 */
+function defaultLayout(n){ if(n===BIRD_ROOM) return birdLayout();
   var first=n.slice(-2);
   var it=[
     {t:'banner',s:'L',u:8,v:56}, {t:'jr',s:'L',u:50,v:14},
@@ -848,10 +862,17 @@ function gameCards(g,gid){ var out={}, us=ourSide(g), them=us==='home'?'away':'h
   ['home','away'].forEach(function(sd){ var first=ev.find(function(e){ return e.type==='sub'&&e.kind==='投手更換'&&subSideOf(e)===sd&&e.outPlayerName; }), lu=((g.teams||{})[sd]||{}).lineup||[], tp=lu.find(function(p){ return p&&p.pos==='P'; }); cur[sd]=first?first.outPlayerName:(tp?tp.name:''); });
   function add(n,c){ c.opp=opp; c.date=String(g.date||''); c.gid=gid; (out[pk(n)]=out[pk(n)]||[]).push(c); }
   var kst=0, entry={}, blown={}, firstP=cur[us];   /* 連續三振數；每位投手上場時的領先分數；沒守住的投手 */
+  /* 每一段登板：抓到幾個出局、失幾分（超過 2 局無失分＝稀有） */
+  var nx=[]; ev.forEach(function(x,j){ if(x.type!=='sub') nx.push(j); });
+  function outsOf(j){ var k=nx.indexOf(j), e0=ev[j], ob=+e0.outsBefore||0; if(k+1<nx.length){ var e1=ev[nx[k+1]]; if(e1.inningBefore===e0.inningBefore&&e1.halfBefore===e0.halfBefore) return Math.max(0,(+e1.outsBefore||0)-ob); } return Math.max(0,3-ob); }
+  var st={p:cur[us],outs:0,runs:0,inn:'',ei:-1};
+  function closeSt(){ if(st.p&&st.outs>6&&st.runs===0){ var ip=Math.floor(st.outs/3)+(st.outs%3?'.'+(st.outs%3):''); add(st.p,{rar:'r',lb:ip+' 局無失分',inn:st.inn,kind:'pit',ei:st.ei}); } }
+  function newSt(p){ closeSt(); st={p:p,outs:0,runs:0,inn:'',ei:-1}; }
   ev.forEach(function(e,i){
-    if(e.type==='sub'&&e.kind==='投手更換'){ var sd=subSideOf(e); cur[sd]=e.inPlayerName||cur[sd]; if(sd===us){ kst=0; entry[pk(cur[us])]={lead:rb[us]-rb[them], inn:(e.inningBefore||'')+(e.halfBefore==='top'?'上':'下')}; } return; }
+    if(e.type==='sub'&&e.kind==='投手更換'){ var sd=subSideOf(e); cur[sd]=e.inPlayerName||cur[sd]; if(sd===us){ newSt(cur[us]); kst=0; entry[pk(cur[us])]={lead:rb[us]-rb[them], inn:(e.inningBefore||'')+(e.halfBefore==='top'?'上':'下')}; } return; }
     if(e.fieldingTeam&&e.pitcherName) cur[e.fieldingTeam]=e.pitcherName;
     var inn=(e.inningBefore||'')+(e.halfBefore==='top'?'上':'下');
+    if(e.fieldingTeam===us){ if(pk(cur[us]||'')!==pk(st.p||'')) newSt(cur[us]); if(!st.inn) st.inn=inn; st.outs+=outsOf(i); st.runs+=runsOfE(e); st.ei=i; }
     if(e.type==='battedball'&&e.battingTeam===us&&OUT_LBL[e.outcome]){ var o=e.outcome, rbi=+e.rbi||0, rar=o==='HR'?'l':((o==='2B'||o==='3B'||o==='SH'||(o==='SF'&&rbi>0))?'r':null), lb=OUT_LBL[o];   /* 一安只有在追平、超前、逆轉時才算（傳說） */
       if(rbi>0){ var ad=runsOfE(e)||rbi; if(rb[us]<=rb[them]&&rb[us]+ad>rb[them]){ rar='l'; lb+=rb[us]<rb[them]?'・逆轉':(rb[us]===0?'・先馳得點':'・超前'); } else if(rb[us]<rb[them]&&rb[us]+ad===rb[them]){ rar='l'; lb+='・追平'; } lb+='（'+rbi+' 打點）'; }
       if(rar) add(e.batterName,{rar:rar,lb:lb,inn:inn,kind:'bat',ei:i}); }
@@ -864,6 +885,7 @@ function gameCards(g,gid){ var out={}, us=ourSide(g), them=us==='home'?'away':'h
       if(fo==='三振看'||fo==='三振揮'){ kst++; if(kst===3){ add(cur[us],{rar:'r',lb:'三連K',inn:inn,kind:'pit',ei:i}); kst=0; } }
       else if(fo||e.type==='battedball') kst=0; }
     if(e.battingTeam&&e.type!=='sub'){ rb[e.battingTeam]+=runsOfE(e); if(e.battingTeam===them&&rb[us]<=rb[them]&&entry[pk(cur[us])]) blown[pk(cur[us])]=1; } });
+  closeSt();
   /* 救援成功：比賽結束、我方贏，最後一位投手不是先發，上場時領先 1～3 分；中途被追平但最後守住＝驚險關門 */
   var last=pk(cur[us]||''), en=entry[last];
   if(g.finished&&rb[us]>rb[them]&&last&&last!==pk(firstP||'')&&en&&en.lead>=1&&en.lead<=3) add(last,{rar:'l',lb:blown[last]?'驚險關門':'救援成功',inn:en.inn,kind:'pit',ei:ev.length-1});
@@ -917,12 +939,15 @@ document.addEventListener('click',function(ev){ var t=ev.target.closest('[data-a
     render3(); saveSoon(); } });
 
 /* ================= 走廊：一棟方塊堆的小宿舍，大家是鄰居 ================= */
-var HK=4, HR=null, HTXT=[], HDOORS=[];
+var HK=4, HR=null, HTXT=[], HDOORS=[], HROWS=[];
 function doorArt(gold){ var D=G(18,30); RR(D,0,0,18,30,gold?GOLD:'#f1e7d3'); RR(D,0,29,18,1,'#c9bfa8'); RR(D,2,2,14,27,RED); RR(D,2,2,14,1,REDL); RR(D,15,2,1,27,RED2);
   RR(D,4,4,10,9,'#a8383c'); RR(D,4,15,10,11,'#a8383c'); RR(D,5,5,8,3,'#cfe6f2'); RR(D,5,5,8,1,'#ffffff'); S(D,12,17,GOLD); S(D,12,18,'#c9962e'); return D; }
 function plateArt(t){ var w=Math.max(16,Math.ceil(textW(t)*7.5/9)+6), D=G(w,9); RR(D,0,0,w,9,'#f4efe2'); RR(D,0,8,w,1,'#c9bfa8'); RR(D,0,0,w,1,'#ffffff'); D.text={t:t,c:'#5a181b',size:7}; return D; }
 function winArt(){ var D=G(10,12); RR(D,0,0,10,12,'#f1e7d3'); RR(D,1,1,8,9,'#9fd3f2'); RR(D,1,1,8,3,'#c7e8fa'); RR(D,4,1,1,9,'#f1e7d3'); RR(D,1,5,8,1,'#f1e7d3'); RR(D,0,10,10,2,'#d8cbb2'); return D; }
 /* 照參考圖：每層一個浮著的小平台、三扇門，右邊兩段樓梯（先往右下、再往左下）轉到下一層；往下滑就是沿著樓梯走下去 */
+function birdDoorArt(){ var D=G(18,32), GD='#e8c25a', GD2='#b8902e'; RR(D,0,0,18,32,GD); RR(D,0,31,18,1,GD2); RR(D,0,0,18,1,'#fff0b8');
+  RR(D,2,4,14,27,'#1f3a78'); RR(D,3,2,12,2,'#1f3a78'); RR(D,5,1,8,1,'#1f3a78'); RR(D,2,4,14,1,'#2f55a5'); RR(D,15,4,1,27,'#152a5a');
+  [[5,9],[10,9],[5,17],[10,17]].forEach(function(q){ RR(D,q[0],q[1],3,5,'#152a5a'); S(D,q[0],q[1],GD2); }); RR(D,12,20,2,2,GD); return D; }
 function doorArt2(gold){ var D=G(18,32); RR(D,0,0,18,32,gold?'#e8d9b0':'#efe9de'); RR(D,0,31,18,1,'#cfc7b8'); RR(D,1,0,1,31,'#ffffff');
   RR(D,2,2,14,29,'#8e3a3c'); RR(D,2,2,14,1,'#a5494b'); RR(D,15,2,1,29,'#6d2a2c'); RR(D,3,3,1,27,'#9a4244');
   [[6,7],[10,7],[6,11],[10,11]].forEach(function(q){ RR(D,q[0],q[1],3,3,'#5e2426'); });
@@ -939,14 +964,18 @@ function hallScene(){ var list=roster(), md=(lj('live_dept',{})||{}).d||'', per=
   HK=Math.max(4,Math.min(9,Math.ceil(VIEWW*DPR/(Mx-mx))));
   var Rh=new Ren(Math.round((Mx-mx)*HK),Math.round((My-my)*HK),Math.round(-mx*HK),Math.round(-my*HK),HK); Rh.clear(); HTXT=[]; HDOORS=[]; Rh.Q=[];
   var WALL='#f4f1ea', FLOOR='#e2dcd1', SIDE='#cfc7b8', RAIL='#6d2a2c', STEP='#d6cfc3';
-  for(k=0;k<rows;k++){ var x=k*A, y=k*A, z=-k*H; Rh.cur=-1;
+  HROWS=[]; for(k=0;k<rows;k++){ var x=k*A, y=k*A, z=-k*H; Rh.cur=-1; HROWS.push({x:x,y:y,z:z,L:L,D:D,R1:R1,SW:SW,R2:R2,H:H,last:k===rows-1});
     /* 平台＋牆 */
     Rh.box(x,y,z-4,L,D,4,FLOOR,lt(SIDE,.1),SIDE);
     var WL=k<rows-1?L-A-2:L+R1-A-2;   /* 牆只到樓梯之前，不會擋在樓梯前面；最下面一層只要讓開上一層下來的樓梯 */
     Rh.cube(x,y-2,z,WL,2,WH2,WALL,false);
-    if(k===0){ Rh.cube(x-3,y-2,z,3,D+2,WH2+10,'#ffffff',false); }
+    if(k===0){ Rh.cube(x-3,y-2,z,3,D+2,WH2+10,'#ffffff',false);
+      /* 小鳥的房間：頂樓側牆上一扇很小的藍門（點了進去） */
+      var bi=900, BA=birdDoorArt(), bp=plateArt('ROASTER'), bpt=.2; Rh.cur=1000+bi; HDOORS[bi]=BIRD_ROOM;
+      Rh.blitX(x+.02,y+2,z,BA,.26); Rh.blitX(x+.03,y+2+BA.w*.13-bp.w*bpt/2,z+9.4,bp,bpt);
+      var bo=Rh.P(x+.03,y+2+BA.w*.13+bp.w*bpt/2,z+9.4+bp.h*bpt); HTXT.push({x:bo[0],y:bo[1],k:-.5,s:bpt,w:bp.w,h:bp.h,T:bp.text,id:1000+bi}); Rh.cur=-1; }
     /* 左邊、前面的欄杆 */
-    for(var py=2;py<D;py+=3.2) Rh.cube(x+.4,y+py,z,.7,.7,9,RAIL,false); Rh.cube(x,y+1,z+9,1.2,D-1,1,RAIL,false);
+    if(k>0){ for(var py=2;py<D;py+=3.2) Rh.cube(x+.4,y+py,z,.7,.7,9,RAIL,false); Rh.cube(x,y+1,z+9,1.2,D-1,1,RAIL,false); }   /* 頂樓那側是牆（有小鳥的門），不用欄杆 */
     /* 兩段樓梯：先往右（右下）一段、轉角平台、再往前（左下）一段到下一層 */
     if(k<rows-1){ var n1=5, n2=6, h1=H/2, h2=H/2;
       /* 薄的踏板；最後一階就是下一層地板，踏板底部都不低於下一層地板（不會跟樓板交疊） */
@@ -971,9 +1000,33 @@ function hallScene(){ var list=roster(), md=(lj('live_dept',{})||{}).d||'', per=
   Rh.flushQ(); Rh.flush(); HR=Rh;
   var out=document.createElement('canvas'); out.width=Rh.W; out.height=Rh.H; var g=out.getContext('2d'); g.drawImage(Rh.c,0,0); drawTexts(g,Rh,HTXT,HK);
   return out; }
+/* ===== 走廊的小鳥（跟直播頁同一隻）：在各層平台跑來跑去，偶爾走樓梯上下樓 ===== */
+var BIRD={"kick_1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAACrElEQVR4nGNkoDN4dnLWf2ziUuZpjLSwj4kWhg4mwEJtA48tKcMaQ1YxXTSJIUJgNAaJBeHOxlhjjlz5/ERnrOpITQmDIgYP7t5HM7OpngdhQEFVBYXf36aCQyVMPh2F/+D2Haq4g6YxSMuYIRYQHYPiZiVY85AD734GBgbceQYXIDeGYHl15d6zROXFQZEHaQlIzoO8So6oAq/3o3AfPniEQg80GBQxKK8gRzOzaVaKUgrQUwC5gTAoYpCWgKoeRK/7BgMY9jE4aPMgMrB3dYLXm7D6Nj/R+T8DA+G26WgMkgIe3L4DL+1w5ceDu/cx2Ls60S2/jsYgpQBXg7uwaiYDAwMDw4q1i7HKR6jbYFVPapt32MfgqAepDexdnehqH9HjG7D+IHpvwvh1HV59AY6qKPwN+2+j8GF5MCI4FoUPAzBxdDDaH4QCkmOQWgA2EtDdUc4gq6pDUD0sJg98hqSgl6d6RmOQgQFPPUhsjGH08IkFaCMBxIIJy3IZGBgYGAqiGLC6Dz1mR04MwuYU0NuIsFZ84KR/KOKwkISB2portHEhkWB9HiyuUOdGRk4MkgKUbKKo5oDSik4GBgbcbVJ0UBA1mSTzR14MEjviDAtJckvRs6JNeOUf376CUj8+0p/N8PrZcwaGz6SVviMvBmkFbs9QROGrZtyni73DPgbJ6k2ISklC8gMegB5jhAAsRnHFNMzOz/cgeXC0LQoFZOVBfLFHasyh66N23hyNQVIBegwQG6OEYg5Xqvn/4RrWXgWjgBYjA8MIiEGq9eip1T6Vu5jKwMBAfNsUF4DFINWS6L0jy6hijhwvVYyBA6I9iKvewbU2jVwwcT41TRvNg4QBrlIMFzi+ZQFe+Ynz95JkP6Hx0dEYJARIjUFY6UYvMOxjcNSDo2AUDCwAAHVX0fvTDHNLAAAAAElFTkSuQmCC", "nap_1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAAClUlEQVR4nO2ZP0hbQRzHvxbXjKEYrLXB4CI4FCqIkCYhe6WDEurgUl2sFqqU0i4OhZZCa7u0duhQER1E6CoahSIoZHOL2NSCUhyzONUO9pf2fr7Lu4t3j9eX+yzh7l7u7r3P/d79eYDD4XA4HA7H/0pL0A0e7cyfeeUn+u5b6csVG5WGiVbTFW4vzHga6r/3MvDRAjiD6gzlbnqaa7R8cjTneR0fCbJ6l9dLLUBIDG6tbVir23gMEp2pLiH9+nmX5EoqHxPSlfK+UjtkikxSmrBq0KYZVZQNXr31yHOs344VAchjRoaqIQ43xWOQl4ciBm2iHYOxZEbMOCkKye+VQ+HXNjzmOKEweL2zw1rd1t6il4WPgEYfQigM2sToDfK5LwxE3mBoY/Bf0vlsbd6k+XZyNHcG+O9SnEEdKuX92ttOFo9baxtI57OBxaszeFlkC+6HTz4AAJZWPnuWD3cPeF6vu+aNvEF3g6ZJ57OBtmcsBuc+rbOc8/SdTErIpVjShWJ1+O4IAP9dBBH5IaptsHog7v82kZFc+af8C89pB/D3JOBHeQ/XUj01M35sVqm9ktL1zWtQdgbDubDDV4WdBMjmQ4IMv1mcAABMFeDZv5+7r4I7VQsDNYP0TYGvEWkVP/j2l5BPT5J49nTPTg8VWX1ArsRvI81jUIfkQMFYB6YfvwDgH4PEVOGdVv3NZ1D1xJmeZKNv0VJ8tm45zY/EYe9HnBwdA9VinX9dpPkM2qL8/oaQTo1/C6TdyBtU/m5OK5tYMoN4ou08HurAjflBRmWmqU1aC/MVi4zIG2woBuvZ0zXH/2c6Np1BXbgBVaN+5vxiXoYzyOE7ekK2Pu2fPVWqN55oE9IHXxf1OibB2BA11SHT/AZsN85GHWcIWwAAAABJRU5ErkJggg==", "nap_2": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAAClUlEQVR4nO2ZP0hbQRzHvxbXjKEYrLXB4CI4FCqIkCYhe6WDEurgUl2sFqqU0i4OhZZCa7u0duhQER1E6CoahSIoZHOL2NSCUhyzONUO9pf2fr7Lu4t3j9eX+yzh7l7u7r3P/d79eYDD4XA4HA7H/0pL0A0e7cyfeeUn+u5b6csVG5WGiVbTFW4vzHga6r/3MvDRAjiD6gzlbnqaa7R8cjTneR0fCbJ6l9dLLUBIDG6tbVir23gMEp2pLiH9+nmX5EoqHxPSlfK+UjtkikxSmrBq0KYZVZQNXr31yHOs344VAchjRoaqIQ43xWOQl4ciBm2iHYOxZEbMOCkKye+VQ+HXNjzmOKEweL2zw1rd1t6il4WPgEYfQigM2sToDfK5LwxE3mBoY/Bf0vlsbd6k+XZyNHcG+O9SnEEdKuX92ttOFo9baxtI57OBxaszeFlkC+6HTz4AAJZWPnuWD3cPeF6vu+aNvEF3g6ZJ57OBtmcsBuc+rbOc8/SdTErIpVjShWJ1+O4IAP9dBBH5IaptsHog7v82kZFc+af8C89pB/D3JOBHeQ/XUj01M35sVqm9ktL1zWtQdgbDubDDV4WdBMjmQ4IMv1mcAABMFeDZv5+7r4I7VQsDNYP0TYGvEWkVP/j2l5BPT5J49nTPTg8VWX1ArsRvI81jUIfkQMFYB6YfvwDgH4PEVOGdVv3NZ1D1xJmeZKNv0VJ8tm45zY/EYe9HnBwdA9VinX9dpPkM2qL8/oaQTo1/C6TdyBtU/m5OK5tYMoN4ou08HurAjflBRmWmqU1aC/MVi4zIG2woBuvZ0zXH/2c6Np1BXbgBVaN+5vxiXoYzyOE7ekK2Pu2fPVWqN55oE9IHXxf1OibB2BA11SHT/AZsN85GHWcIWwAAAABJRU5ErkJggg==", "peck_1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAACrUlEQVR4nGNkoDN4dnLWf2ziUuZpjLSwj4kWhg4mwEJtA48tKcMaQ1YxXTSJIUJgNAaJBeHOxlhjjlz5/ERnrOpITQmDIgYP7t5HM7OpngdhQEFVBYXf36aCQyVMPh2F/+D2Haq4g6YxSMuYIRYQHYPiZiVY85AD734GBgbceQYXIDeGYHl15d6zROXFQZEHaQlIzoO8So6oAq/3o3AfPniEQg80GBQxKK8gRzOzaVaKUgrQUwC5gTAoYpCWgKoeRK/7BgMY9jE4aPMgMrB3dYLXm7D6Nj/R+T8DA+G26WgMkgIe3L4DL+1w5ceDu/cx2Ls60S2/jsYgpQBXg7uwaiYDAwMDw4q1i7HKR6jbYFVPapt32MfgqAepDexdnehqH9HjG7D+IHpvwvh1HV59AY6qKPwN+2+j8GF5MCI4FoUPAzBxdDDaH4QCkmOQWgA2EtDdUc4gq6pDUD0sJg98hqSgl6d6RmOQgQFPPUhsjGH08IkFaCMBxIIJy3IZGBgYGAqiGLC6Dz1mR04MwuYU0NuIsFZ84KR/KOKwkISB2portHEhkWB9HiyuUOdGRk4MkgKUbKKo5oDSik4GBgbcbVJ0UBA1mSTzR14MEjviDAtJckvRs6JNeOUf376CUj8SiuHjWxZgFR95MUgrcHuGIgpfNeM+Xewd9jFIVm9CVEqS4fWz53jVo8cYIQCLUVwxDbPz8z1IC+jFriSs5jAKaI3QlgwpAF/skRpz6PqIzZvoMYULjMYgqQA9BoiNUUIxRyjP4wKjMYgOYKUYOsDVPrVq+kGUuaJSkij8e0eWkeYwHIBqSZRaDqI2oHj9GK61adQClK5xG/Z5kOzQga1XIbYfh6u1b+mTQJR+2KgaseOhMDDsY5BuvQlceen/hwSa5uFhH4OjHhwFo2BgAQDCa8u4EDBIrAAAAABJRU5ErkJggg==", "peck_2": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAACrklEQVR4nGNkoDN4dnLWf2ziUuZpjLSwj4kWhg4mwEJtA48tKcMaQ1YxXTSJIUJgNAaJBeHOxlhjjlz5/ERnrOpITQmDIgYP7t5HM7OpngdhQEFVBYXf36aCQyVMPh2F/+D2Haq4g6YxSMuYIRYQHYPiZiVY85AD734GBgbceQYXIDeGYHl15d6zROXFQZEHaQlIzoO8So6oAq/3o3AfPniEQg80GBQxKK8gRzOzaVaKUgrQUwC5gTAoYpCWgKoeRK/7BgMY9jE4aPMgMrB3dYLXm7D6Nj/R+T8DA+G26WgMkgIe3L4DL+1w5ceDu/cx2Ls60S2/jsYgpQBXg7uwaiYDAwMDw4q1i7HKR6jbYFVPapt32MfgqAepDexdnehqH9HjG7D+IHpvwvh1HV59AY6qKPwN+2+j8GF5MCI4FoUPAzBxdDDaH4QCkmOQWgA2EtDdUc4gq6pDUD0sJg98hqSgl6d6RmOQgQFPPUhsjGH08IkFaCMBxIIJy3IZGBgYGAqiGLC6Dz1mR04MwuYU0NuIsFZ84KR/KOKwkISB2portHEhkWB9HiyuUOdGRk4MkgKUbKKo5oDSik4GBgbcbVJ0UBA1mSTzR14MEjviDAtJckvRs6JNeOUf376CUj8SiuHjWxZgFR95MUgrcHuGIgpfNeM+Xewd9jFIVm9CVEqS4fWz53jVo8cYIQCLUVwxDbPz8z1IC+jFriSs5jAKaI3QlgwpAF/skRpz6PqIzZvoMYULjMYgqQA9BoiNUUIxRyjP4wKjMYgOYKUYOsDVPrVq+kGUuaJSkij8e0eWkeYwHIBqSZRaDqI2oHj9GK61adQClK5xG/Z5kOIYhK1bIbY/B2v1W/okEKUeNppG7DgoOhj2MUj3GV5Ynvr/IYGmeRcGhn0MjnpwFIyCgQUAxePLuAZ31dAAAAAASUVORK5CYII=", "peek_1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAACr0lEQVR4nGNkoDN4dnLWf2ziUuZpjLSwj4kWhg4mwEJtA48tKcMaQ1YxXTSJIUJgNAaJBeHOxlhjjlz5/ERnrOpITQmDIgYP7t5HM7OpngdhQEFVBYXf36aCQyVMPh2F/+D2Haq4g6YxSMuYIRYQHYPiZiVY85AD734GBgbceQYXIDeGYHl15d6zROXFQZEHaQlIzoO8So6oAq/3o3AfPniEQg80GBQxKK8gRzOzaVaKUgrQUwC5gTAoYpCWgKoeRK/7BgMY9jE4aPMgMrB3dYLXm7D6Nj/R+T8DA+G26WgMkgIe3L4DL+1w5ceDu/cx2Ls60S2/jrwYxNUjD5z0jywLcDW4C6tmMjAwMDCsWLsYq3yEug1W9aS2eUdODKpEbIXG3EGsCjHaoEME0D0G7V2d6Gof1UrRifP3oolA+AGOqiiisLyEDiKCYxkYGDDzJEwc3Z7R/iAUwEMBkQfxg8/39hNWRASAjQR0d5QzyKrqEFQPi8kDnyFlwctTPaMxyMBAhTxIdun6mryUMGFZLgMDAwNDQRQD1hSHHrOjMYgLwEISBmprrlDsGErA+jxYXKG2xEZjEBtQsomimgNKKzoZGBhwt0nRQUHUZJLMH41BXAAWkuSWomdFm/DKP759BaV+fKQ/m+H1s+cMDJ9JK31HY5Ba4PYMRRS+asZ9utg77GOQ6NlS2OwSr5Ijg6iUJCQ/4AHoMUYIwGIUV0zD7IS1hUfbolBAVh7EF3ukxhy6PmrnzdEYJBWgxwCxMUoo5gjleVxgNAbRAa4ePa72qVXTD6LMFZWSROHfO7KMNIfhAFRLotRyELUBxevHcI2EUwtQusZt2OdBskMHtl6F2H7c8S0LsIpb+iQQpR82qkbseCgMDPsYpFtvAlde+v8hgaZ5eNjH4KgHR8EoGFgAAF7Fypu0rkA0AAAAAElFTkSuQmCC", "peek_2": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAACsElEQVR4nO2aP2hTQRzHvxXXjEEaUGtIcBEcBMVSiEnI5qA4GIJCu6iLtoJaEV06iFbBf4t/BgWl6CAuOpU2BkRR6NYtpcYKFclSyOJkHJJf9K53eXfv3b0+X++zlLt3vXt5n/e9d+/PAEJm9fPjtqg+deDUgI3xttjoNEpsNd3hxxeXhIaGT0xbMeSFM6jK8eI+oTm/28fHisJ2umdCJAzWZuet9W08g8RQNsOU71zPSFrS9tNMuVFfMrIfVg3aNKOKssFt+y8IM3QoUQUgz4wMv4Yoq6/mFpSyGIkM2kQ7g4l0nq1oVpnit8YK83ejiYTBnUM7rPVtbRYNCn8G+D0IkTBoE6M/kL/2RYHYG4xsBv8lVyr0rpt0vR0fK7YB77WpM6hDo77Um+1keazNziNXKoSW181nUHZHfvT+b18DyBbc5688AgC8fP1cuL28e0TYXnfNu3kMZsrvuuZqwobr1qD/CaEbzJUKoY5nbBa993SOq+mUj+SzTC1liad87CSA9Zmken4cdz/YpXcU/mawP63lqncjBehJwK0bk9ie3ePZnky+b3Xmgp9fbjuDgIEM+p5dm/7OhLszZwEAExUIzzjerDMog44kce3qYuCdCcKbc+SKXYk5gyLSIxVjO3Dx8k0A8jUpz0TlgVb/zqAMOpJ+Z9GF5FTf7d/ri8z1cWXvEzRXfwAtvdnXGTRF/eEuppw98zWUcWNvUPltKb1dSqTzSKYGO3noA2/MCzIqM01j0lrYrUW7+MpgP3u65vj/M51NZ1AX3oCqUS9zXpmX4QzyyO7oZevT4alfSv0mU4NMefnDjN6OSTB2ipraIdME/n5M9iTcFEG/cYt9BgMbpO9WVO/nPr19BgA4eHhUqT09TVN9DsoTe4Ohv+GlTLXXRq1ml4i9QfcDHY6N5Q9iPcqbQqFjEQAAAABJRU5ErkJggg==", "run_1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAACp0lEQVR4nO2aO0gcQRiAf4Ot5RE8iFHxsBFSCAmKcHrHdRYRC+VQ0CaxiQ8wJkhiYSG+QIlNoo2gSFKIKexEL0JQFOzsVvSiYJBrAtek8izOX5xxZndmb2Zd9uZrjpndnZndb/953ZaAx1weLOZY+eFXb0p01PdER6F+olR1gXurI0xDjV3TWgw5YQyK0hGvZ5pze3ygN848T/ZN8IXB3a0dbWUrj0GkMlJDpOcmajhn4vG3RDptnShph1aDOs2IImzw6cthZgw1l6UAgB8zPNwawlj9sX0kFIu+iEGdSMdgWXULmZFJEck/6XPi97HxhcHnlRXaytbWixYK/Qa4fQi+MKgTpTdIj31+IPAGfRuD94kmYnfjJo63A73xHIDz3NQYlCFtndz1drx43N3agWgi5lm8GoOFwptwD41+AwCA7+srzOOdtU3M82XnvIE3aG5QNdFEzNP6hPc3cD1IrybqM2O2171uiRDpnymLSGMMdrZ3E2kE82nMevAWaYOqwJ2AmckP8CxS53g+mvyVzb9BV4ezxiCAzTgoauzBCl8UaidAlPm1dwAAMJgEZvtos8VjEP9ToOeIOItv+3JN5OOTRD5/OtbTQkE2+tEV+d9I8RiUobopqawB7z9OAQB/TkozmFyQKr/4DIruOOOTdNuLHoXGbY9fWMfE+Hj+Ygkyl38BsnK9b/EZ1IX1tYpIR/rOPKk38AZdrSZC4fJ8PNhAG3MCjfJMY53Z03wMmrnoLa5i0M6erDn6OtWxaQzKQhsQNepkzinmeRiDNNiL0fDmp43j/4XKDYXLifTp7zW5hnFQ9oqqapBqCv5+jPdtmioK/cYt8DHo+ung9yqi67j9zWVmfkNrj9D1uKsmuh+KBN6gZ6sJXizl/vVojeHAGzQ3aDA8Ljdkb81/+b86+gAAAABJRU5ErkJggg==", "run_2": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAACqElEQVR4nO2aO0gcQRiAf8XW8hAPokY8bIQUgqIIF++4ziJiETkMaBNtfAR8BFELC/EFSmwS0wiKJIUkRTqJpyCKgp3dijkVFLlGuCaVl+L8JTPu7M7szqzL3nzNMbtzM7P77T+v3SLwmOuj1ZzZ8XDj+yIV9RWrKNRPlMgu8GBj1NRQc9e8EkN2aIO8vI3Xm5pzen6wJ26aT/RJ8IXBve0dZWVLj0GkKlJDpJdmahg58XwvkU4bZ1LaodSgSjO8cBssaxg2jaHXpSkAYMcMC6eGMFa//z7hikVfxKBKhGOwtLqVPJBJEcmL9CXx+9z4wmBlVYWyspX1om6hnwCnN8EXBlUi9QLpsc8PBN6gb2Pwf6KJ2OO4iePtYE88B2A/N9UGRUgbZ4+9HSse97Z3IJqIeRav2qBbWBPuD+NfAADg29a66fnO2hbT/KJz3sAb1Bcom2gi5ml93PsbuB6kVxP1mSnL/71pjRDpnymDSGMMdna8I9IIHqfR68EHhA3KAncCFmbH4EWkzjY/mtzN5p+g2+NFbRDAYhzkNfZkhc8LtRPAy/JmPwAADCXBtH202cIxiO8U6DkizuLbP90Tx/FOIpMTp2payMmPAXRFvhspHIMiVLckpTVg5OMcALDnpDRDyRWh8gvPIO+OM95Jp73oSWja8vyVcUqMj5evvkLm+gYgK9b7Fp5BVRifXxLpSN8fT+oNvEFHq4lQuDwfDxbQxuxAoyzTWGf2PB+Dei76gKMYtLInao7+n+zY1AZFoQ3wGrUzZxfzLLRBGuzFaFjz0+bpv1zlhsLlRPp8f1OsYQykPaKyGiQb19+Psb5Nk4Xbb9wCH4OuDeJ3K7zrucNfawAA0NTWzZUfd9N490FpAm/Q8ze8GFO5u26lsYsE3qC+QI3mefkHZ+fNfzM5tOIAAAAASUVORK5CYII=", "startled_1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAACsklEQVR4nO2aPUgcQRiGP4Ot5RE80FzkFhvBQlAiwsU7rrNQLJRDQRu18SdgTAhJCouQREHRxp9GUEQL0cJO9BREUbCzWzGnAUO4RrgmVS7F+UlmsrM7szezWfbmaY6Z2Z2Zm3ffmW9mtww85u5sKW+VH24aKFPR3hMVlfqJctkVnqxNWCrU3PNViUJIV6IhDwCwuX9BtKMV5AVHUFb5aH/C8jrRJ8EXCh7tHSirW7oHkYgRJdIzn6KMK7F8kEhnzCsp/VCqoEpleOFW8GnjuKWHXlakAYDtGRZuFWLNlix84UGVCHuwoqaVzMimieRN5pb49QqWor5Q8FmkWlndymbRYqGfAKdB0JGMDCJG1HPvIb72oEp868G/iSXjj+smrrej/Yk8gHNsqhUUIWNePc52dCyKHO0dQCwZZ5bLRitYLKyA+9W7RQAA2NhatSzvrm2xvF405g28gvoPyiaWjHvaHvf5Bu4H6d1EQ/aj7X3trQaR3kmbRBo92N3ZS6QRzKfR+8EHhBWUBZ4ETH1+A1VGneP1qORhrvAE/Tyf1goC2KyDvIr9s8PnhToJ4GV2fRgAAMZSYNk/WtnSURDfKdAxIkbxHXO/iXwcSeTD+0s1PeRkewS1It+NlI6CItS0pKR14PXbLwDAjklpxlLzQvWXnoK8J844km5n0YvQpG35d/OSWB9v65che/cDICc2+5aegqowF54TaWPomyftBl5BV7uJULiy4AcbaMWcQEVZSmObueuCB3Us+oArD9qpJ6ocfZ9sb2oFRaEV4FXUSTknz7PQCtLgLEbDik+bJ39x1RsKVxLp6+N1sY4xkPaIyuqQbIr+foz1bZosiv3GLfAedD06+E6cdx93urtimf+irY/rfjxV4z0PRQKvoGe7CZaX8vd9Sj0ceAX1H9Ro/i9/AEqU3IzpwcOvAAAAAElFTkSuQmCC", "startled_2": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAACs0lEQVR4nO2aPWgUQRiG34htykNyoJ7hFhvBIqAYAmfuuC5FJIXhiJA0apMfIf4gapFC/IMEbUzSCEowhZgiXTBnQJQE0qXbEC8RInKNcI2VZ3H5gjPu7M7czqzL3jzNMTtzM7P77Dc7M7ttiJj99bm61/H0+attJto7YqLSOHFUd4Wf39zyNNQ99MSIIeJyoasOAIsfNpl2rEFZ6Arqyh8fKXiWU70TYmFwbWXVWN3aY5DIOFkmPf0wKyhJ+deYdMXd1tIPowZNmpFF2uCxc5OeMXSxvQxAHDMimjUkGi1FxCIGTaIcg+2dveyBaplJ7lb2mN+oEBmNhcGTmRPG6jY2ioaFvwOCLoKdyegg42Qjjz0i1jFoktjG4N/kivnD5yY9b8dHCnUgeG5qDapQcbcPRzt+LkqsrawiV8wL83VjDYZFNOG+cXcWAPD23WvP/MHTPZ7lVee8iTdoT1A3uWI+0vak9zdoPcivJrqqD3z/19/rMOmlssukKQYHB64waYKO89j14AHKBnVBOwFPH93GcedMYHky+bHWuIN+bDyzBgGf56CssX9W+LJwOwGyzCyMAgAmSvDsH2+2dQzSOwV+jkiz+EvPfzPH6UoS9+9tmemhJO/HyBX7bqR1DKrQ2VPS1oGbdx4DEM9JeSZKL5Tqbz2DsjvOdCWbHUU3U1O++d/cLeb5uHd2HtX970BNbfRtPYOmcF+eYtLO9a+RtJt4g02tJlLpjkY8+MAbC4KMikxTm7WdRgzauegBTcWgnz1Vc/z/dMemNagKb0DWaJC5oJgXYQ3y0CjGI5qfdk/9kqo3le5g0jufFtQ6JkDbLaqrQ7oJ/f2Y6Ns0XYT9xi3xMRjaIL0bl13PfVl+BQC40DcsVZ5202T3QXkSbzDyN7wUU/Wfw0Zjl0i8QXuCFsv/5Q9ODNyM8KizlwAAAABJRU5ErkJggg==", "wave_1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAACrElEQVR4nO2aP0hbQRzHf4prxiAGqjYYXIQOglIRYhKyOSgdFKmgS3WxVrC1iF0cxH9gq4vWQUERO0gXN/EfiKLg5hax0YKluBSyODUO4Sfe5S7v7uUuPi73WcLde3l/8nnfu997eSVQYG5Pv6dZ/YHGdyU69leqY6Neokz1Bo/XPzENNb2d1mLICWtQlI5YPdOc2+WDvTHmerJXgicMHu7sadu28gwi1aEaoj03UcNZE5f3Ee1k4lLJcWg1qNOMKMIGyxuGmRlq8e0DAD8zPNwawqz+2D0XyqInMqgT6Qz6ghGy426faF4nb4jP58YTBquqK7VtW9somi/0FeD2R/CEQZ0oPUF67vMCxhv0bAafEo5HH+dNnG8He2NpAOfa1BqUIZm4fBzteHk83NmDcDyqPK+8+1BrMF94BffQ6BIAAGxurTGXd9Y2M9c/SJGVFK9GRow3aE9QNeF4tKD7U5bBbyu7VE+m3RYJEb2YJZrON90AkJ1J7Heiff4/AAD8PZsl5kXjL1HhJ1ROo5Us+CRgZnIEXoTqHNdHk/QoSlN0BrkZFDWWdYcvCvUkQBfFYxBrObpGxCoeRynk68YA0f4ydqHnCCWha1LjDbo6wWBzl7ID+Ph5Sniuc4PxBrNGUdEnzh+6FgDA/Sh67h/Pufx34oKYH29eLcPd7R+AFHv0/fme7ar4DOoisfiSaIf6fxVkv8YblK5FfcEI+AMVmTzkgDbmBBrlmcZ9pq4yGaRrTh7GG3SVwVz2ZM3R31OdTWtQFtqAqFEnc06Z52EN0uAoRsOrT5vG74W26w9UEO2row25A+Og7BJVdUCqyfv9Md5/AqrI9x034zPo+tfB91V4/y3QnGyvMvtft/YIfR/vGUXfj0GMN1iwuwleltL/erRm2HiD9gQtluflAdIJyn7jRDzdAAAAAElFTkSuQmCC", "wave_2": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAACtklEQVR4nO2aPWgUQRiG30jaK4+QA/U8brEJWAgRQyBuQjqLiIUhRIiN2vgH/iHapBB/AjHaaFIoKCEWYmMXkhgQRSFdugvxjBCRNMI1Vsbi+JSZ29n9dnbmstmbpznmZ2dn9t139pu5aUOT2fw8vR2UXzhyts3G/fbYaDRNtJtu8OOr64EK9Yw+sKJQFE5BLqcGDgcqp1t+6cxAYL24b0IqFFyeX7TWtnEPEkWvLKQn75YVNan8nJCuVtaM9MOqgjaV4cJWsKP7aqCHjuWWAKg9o0JXIfLq64UVlhdT4UGbxPZgruSLGVtLQvJbdUP43WlSoeD+4j5rbVubRZMivwFRD0EVQaVCQZsYVbDola17732tPgd0dPuhkRGReQV3xQD7Bvu1r90VA0yCUQ9WK2v/Zjs5FiWW5xfRN9ivLNflxOM/AICfXyaECMcpmBRVwH3l1jMAwNybl4Hlwwd7A+sDfmPlEDKvoBugaZJM+ToY8+DU8wUpp54e8j0h97+XRIZPngbQ6EnK1yXzryh7h0q1oteFdgIe3ruBvV5XZH1SkmJRFe47SHAVa1jhc5F2Arg8mr0AALg88oRVv3UUpBWxHCPS7hfFegQ9SeLO7VU7PWTy9iJpJa7sW0fBOJR6R4x14NrN+wDUMakM13tE6ynI3XGmJ6k7i67kx0PLv1dWhe/jxqEZbG3+AGrxZt/WU9AWlacHhLR3/mtT7pt5BWPHormSj3yhs+6HEGTFoiBFVUrTPWvrdQ/KMaeKzCuo5cEw9eIqJ19n2ptOwbjICnAVjVIuyvMqnIIyNIvJqOLTnvHfrHbzhU4hvf5hNl7HFBh7RU11yDSJz4+p/lk1RdIzbpn3YGIF6dwKdz336d0LAMDR42Os+rSbxj0XI5N5BZt+yoI8tf1rzKp3icwr6AbocOwsfwG9gMo3lLv3kAAAAABJRU5ErkJggg=="};
+var HB=null;
+function hbWorld(){ return HB.p; }
+function hbFloorPt(k){ var r=HROWS[k]; return [r.x+4+Math.random()*(r.L-34), r.y+6+Math.random()*(r.D-9), r.z]; }
+function hbStairPath(k,down){ var r=HROWS[k], s=r.SW/2, a=[r.x+r.L-2,r.y+r.D-s,r.z], b=[r.x+r.L+r.R1+s,r.y+r.D-s,r.z-r.H/2], c=[r.x+r.L+r.R1+s,r.y+r.D+r.R2,r.z-r.H], p=[a,b,c]; return down?p:p.reverse(); }
+function hbPick(){ var now=Date.now(), r=Math.random(), k=HB.k;
+  if(r<0.42){ HB.path=[hbFloorPt(k)]; HB.act='run'; return; }
+  if(r<0.52){ var dn=k<HROWS.length-1&&(k===0||Math.random()<.5); if(dn||k>0){ var kk=dn?k:k-1, st=hbStairPath(kk,dn); HB.path=[st[0]].concat(st.slice(1)); HB.nk=dn?k+1:k-1; HB.act='run'; return; } }
+  HB.f=0; if(r<0.7){ HB.act='peck'; HB.until=now+2400; } else if(r<0.8){ HB.act='peek'; HB.until=now+2200; } else if(r<0.88){ HB.act='wave'; HB.until=now+1600; } else if(r<0.94){ HB.act='kick'; HB.until=now+700; } else { HB.act='nap'; HB.until=now+7000; } }
+function hbStart(cv){ var st=document.getElementById('hst'); if(!st||!HROWS.length) return; var el=document.createElement('img'); el.alt=''; el.className='hbird'; el.src=BIRD.run_1; st.appendChild(el);
+  var k=Math.floor(Math.random()*HROWS.length); HB={el:el,cv:cv,k:k,p:hbFloorPt(k),path:[],act:'run',f:0,until:0,nk:null}; hbPick();
+  el.addEventListener('click',function(){ HB.act='startled'; HB.until=Date.now()+1200; HB.f=0; HB.path=[]; }); }
+function hbTick(){ if(!HB||document.hidden||!HB.el.isConnected||!HR) return; var fr;
+  HB.f++;
+  if(HB.act==='run'&&HB.path.length){ var t=HB.path[0], p=HB.p, dx=t[0]-p[0], dy=t[1]-p[1], dz=t[2]-p[2], d=Math.sqrt(dx*dx+dy*dy+dz*dz), sp=2.2;
+    if(d<=sp){ HB.p=t.slice(); HB.path.shift(); if(!HB.path.length){ if(HB.nk!=null){ HB.k=HB.nk; HB.nk=null; } hbPick(); } }
+    else { HB.p=[p[0]+dx/d*sp,p[1]+dy/d*sp,p[2]+dz/d*sp]; var sx=(dx-dy); if(Math.abs(sx)>.05) HB.el.style.setProperty('--dir',sx<0?'-1':'1'); }
+    fr=HB.f%2?'run_1':'run_2'; }
+  else { if(HB.act==='run'){ hbPick(); return; } var slow=HB.act==='nap'?4:2; fr=HB.act+'_'+(Math.floor(HB.f/slow)%2+1); if(!BIRD[fr]) fr=HB.act+'_1'; if(Date.now()>HB.until) hbPick(); }
+  var sc=HB.cv.clientWidth/HB.cv.width, q=HR.P(HB.p[0],HB.p[1],HB.p[2]), sz=Math.max(22,Math.round(9*HK*sc));
+  HB.el.style.width=HB.el.style.height=sz+'px'; HB.el.style.left=Math.round(HB.cv.offsetLeft+q[0]*sc-sz/2)+'px'; HB.el.style.top=Math.round(HB.cv.offsetTop+q[1]*sc-sz*.92)+'px';
+  var src=BIRD[fr]; if(src&&HB.el.getAttribute('src')!==src) HB.el.src=src; }
+setInterval(hbTick,150);
 function hall(){ document.getElementById('ttl').textContent='球員角落';
   document.getElementById('app').innerHTML='<div class="hall-h">大家都是鄰居。往下滑，沿著樓梯一層一層走下去；點一扇門進去看看他的角落。</div><div class="stage" id="hst" style="padding:10px 0"></div><div class="hint">跟你同系的門框是淺金色的</div>';
-  var cv=hallScene(); cv.style.cssText='display:block;width:100%;height:auto;cursor:pointer'; document.getElementById('hst').appendChild(cv);
+  var cv=hallScene(); cv.style.cssText='display:block;width:100%;height:auto;cursor:pointer'; document.getElementById('hst').appendChild(cv); hbStart(cv);
   cv.addEventListener('click',function(ev){ var r=cv.getBoundingClientRect(), x=Math.floor((ev.clientX-r.left)*cv.width/r.width), y=Math.floor((ev.clientY-r.top)*cv.height/r.height); if(!HR||x<0||y<0||x>=HR.W||y>=HR.H) return; var id=HR.ids[y*HR.W+x];
     if(id>=1000){ var n=HDOORS[id-1000]; if(n) location.href='room.html?p='+encodeURIComponent(n); } }); }
 

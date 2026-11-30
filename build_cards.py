@@ -61,14 +61,33 @@ def game_cards(g, gid):
         c.update({'opp': opp, 'date': str(g.get('date') or ''), 'gid': gid}); out.setdefault(pk(name), []).append(c)
     kst = 0; entry = {}; blown = set()   # 我方投手連續三振數；每位投手上場時的比分差與局數
     first_p = cur.get(us)
+    # 每一段登板：抓到幾個出局、失幾分（超過 2 局無失分＝稀有）
+    nx = [j for j, x in enumerate(ev) if x.get('type') != 'sub']
+    def outs_of(j):
+        k = nx.index(j); e0 = ev[j]; ob = int(e0.get('outsBefore') or 0)
+        if k + 1 < len(nx):
+            e1 = ev[nx[k + 1]]
+            if e1.get('inningBefore') == e0.get('inningBefore') and e1.get('halfBefore') == e0.get('halfBefore'): return max(0, int(e1.get('outsBefore') or 0) - ob)
+        return max(0, 3 - ob)
+    stint = {'p': cur.get(us), 'outs': 0, 'runs': 0, 'inn': '', 'ei': -1}
+    def close_stint():
+        s = stint
+        if s['p'] and s['outs'] > 6 and s['runs'] == 0:
+            ip = '%d%s' % (s['outs'] // 3, ('.%d' % (s['outs'] % 3)) if s['outs'] % 3 else '')
+            add(s['p'], {'rar': 'r', 'lb': '%s 局無失分' % ip, 'inn': s['inn'], 'kind': 'pit', 'ei': s['ei']})
     for i, e in enumerate(ev):
         if e.get('type') == 'sub' and e.get('kind') == '投手更換':
             sd = side_of_sub(e); cur[sd] = e.get('inPlayerName') or cur.get(sd)
             if sd == us:
+                close_stint(); stint.update({'p': cur[us], 'outs': 0, 'runs': 0, 'inn': '', 'ei': -1})
                 kst = 0; entry[pk(cur[us])] = (rb[us] - rb[them], str(e.get('inningBefore') or '') + ('上' if e.get('halfBefore') == 'top' else '下'), i)
             continue
         if e.get('fieldingTeam') and e.get('pitcherName'): cur[e['fieldingTeam']] = e['pitcherName']
         inn = str(e.get('inningBefore') or '') + ('上' if e.get('halfBefore') == 'top' else '下')
+        if e.get('fieldingTeam') == us and e.get('type') != 'sub':
+            if pk(cur.get(us)) != pk(stint['p']): close_stint(); stint.update({'p': cur.get(us), 'outs': 0, 'runs': 0, 'inn': '', 'ei': -1})
+            if not stint['inn']: stint['inn'] = inn
+            stint['outs'] += outs_of(i); stint['runs'] += runs_of(e); stint['ei'] = i
         if e.get('type') == 'battedball' and e.get('battingTeam') == us and OUT.get(e.get('outcome')):
             o = e['outcome']; rbi = int(e.get('rbi') or 0)
             rar = 'l' if o == 'HR' else ('r' if o in ('2B', '3B', 'SH') or (o == 'SF' and rbi > 0) else None); lb = OUT[o]
@@ -93,6 +112,7 @@ def game_cards(g, gid):
         if e.get('battingTeam') and e.get('type') != 'sub':
             rb[e['battingTeam']] += runs_of(e)
             if e['battingTeam'] == them and rb[us] <= rb[them] and pk(cur.get(us)) in entry: blown.add(pk(cur.get(us)))   # 上場後被追平或逆轉＝沒守住
+    close_stint()
     # 救援成功：比賽結束、我方贏，最後一位投手不是先發，上場時領先 1～3 分；中途被追平但最後守住＝驚險關門
     last = pk(cur.get(us))
     if g.get('finished') and rb[us] > rb[them] and last and last != pk(first_p) and last in entry:

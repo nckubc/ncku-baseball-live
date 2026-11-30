@@ -69,6 +69,10 @@ textarea.tx{min-height:70px;resize:vertical;}
 .ncol button.on{border-color:#fff;}
 .err{color:#ff8a8f;font-size:13px;min-height:18px;margin-top:6px;}
 .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#000d;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;z-index:80;max-width:90vw;text-align:center;}
+.cabm{display:grid;gap:8px;}
+.cabm button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#ffffff08;color:var(--fg);cursor:pointer;text-align:left;}
+.cabm button b{font-size:15px;}
+.cabm small{color:var(--muted);font-size:12px;}
 .empty{color:var(--muted);font-size:13px;padding:14px 0;text-align:center;}
 .wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
 .wc{--a:#d8d8de;--b:#6b6b73;--b1:#b3262d;--b2:#7d1a1f;--ink:#fff;position:relative;padding:3px;border-radius:15px;background:linear-gradient(135deg,var(--a),var(--b) 30%,var(--a) 55%,var(--b) 80%,var(--a));}
@@ -402,7 +406,7 @@ def('bucket',{c:'ball',n:'一桶球',k:'f',fw:7,fd:7,h:9,draw:drawBucket}); def(
 def('ball',{c:'ball',n:'棒球',k:'f',fw:2,fd:2,h:2,draw:drawBall}); def('glove',{c:'ball',n:'手套',k:'f',fw:6,fd:6,h:6,draw:drawGlove}); def('cap',{c:'ball',n:'球帽',k:'f',fw:6,fd:8,h:4,draw:drawCapM});
 def('bat',{c:'ball',n:'球棒',k:'f',fw:14,fd:3,h:2,draw:drawBatM}); def('troph',{c:'ball',n:'獎盃',k:'f',fw:5,fd:5,h:9,draw:drawTrophy});
 def('rbox',{c:'ball',n:'火箭箱',k:'f',fw:20,fd:16,h:8,fixed:1,draw:drawCrate,tap:'rk'}); def('board',{c:'cheer',n:'留言板',k:'w',fixed:1,tap:'notes',art:function(){ return boardArt(noteN()); }});
-def('banner',{c:'cheer',n:'名牌橫幅',k:'w',fixed:1,art:function(){ return bannerArt(tagOf(S0.p)); }}); def('cardcab',{c:'cheer',n:'名場面卡櫃',k:'f',fw:12,fd:9,h:25,fixed:1,tap:'cards',draw:drawCardCab}); def('cards',{c:'old',n:'見證卡牆',k:'w',fixed:1,tap:'cards',art:cardWallArt}); def('neon',{c:'cheer',n:'燈牌',k:'w',text:'衝！',art:function(it){ return neonArt(it&&it.tx||'衝！'); }});
+def('banner',{c:'cheer',n:'名牌橫幅',k:'w',fixed:1,art:function(){ return bannerArt(tagOf(S0.p)); }}); def('cardcab',{c:'cheer',n:'收藏櫃',k:'f',fw:12,fd:9,h:25,fixed:1,tap:'cards',draw:drawCardCab}); def('cards',{c:'old',n:'見證卡牆',k:'w',fixed:1,tap:'cards',art:cardWallArt}); def('neon',{c:'cheer',n:'燈牌',k:'w',text:'衝！',art:function(it){ return neonArt(it&&it.tx||'衝！'); }});
 def('towel',{c:'cheer',n:'應援毛巾',k:'w',art:function(){ return towelArt(numR()); }});
 [['📣','大聲公'],['🪭','應援扇'],['🎈','氣球'],['🎊','彩帶'],['💖','愛心'],['🌟','星星']].forEach(function(x,i){ def('c'+i,{c:'cheer',n:x[1],k:'f',fw:6,fd:6,emo:x[0],s:12}); });
 [['🍕','披薩'],['🧋','珍奶'],['🍙','飯糰'],['🍜','泡麵'],['🍟','薯條'],['🍗','雞腿'],['🍉','西瓜'],['🧃','運動飲料'],['🍱','便當'],['🍩','甜甜圈'],['🍪','餅乾'],['🥤','可樂']].forEach(function(x,i){ def('f'+i,{c:'food',n:x[1],k:'f',fw:5,fd:5,emo:x[0],s:11}); });
@@ -541,7 +545,7 @@ function worldAt(p){ var sx=(p[0]-R.OX)/KK, sy=(p[1]-R.OY)/KK, best={x:(2*sy+sx)
   return {x:Math.max(1,Math.min(RW-1,best.x)),y:Math.max(1,Math.min(RW-1,best.y)),z:best.z}; }
 var GIFT_SPOTS=[[8,84],[20,86],[34,84],[48,86],[74,50],[82,40],[60,44],[84,28],[10,64],[46,74],[70,82],[22,72]];
 var SLIP=art(['wwwwwww','wlllllw','wwwwwww','wlllw.w','wwwwwww'],{w:'#fffdf6',l:'#b9ad86'});
-function giftList(){ return Object.keys(S0.notes).filter(function(k){ return S0.notes[k]&&S0.notes[k].g; }).sort(function(a,b){ return (+S0.notes[b].t||0)-(+S0.notes[a].t||0); }).slice(0,GIFT_SPOTS.length); }
+function giftList(){ return Object.keys(S0.notes).filter(function(k){ return S0.notes[k]&&S0.notes[k].g&&!isOld(S0.notes[k]); }).sort(function(a,b){ return (+S0.notes[b].t||0)-(+S0.notes[a].t||0); }).slice(0,GIFT_SPOTS.length); }
 function myCid(){ var c=lj('room_cid',''); if(!c){ c='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); sj('room_cid',c); } return c; }
 function giftAt(R,idn,gx,gy,emo){ var cx=gx+2.5, cy=gy+2.5, z=surfaceAt(cx,cy), ps=Math.max(2,Math.round(R.K*.75)), spr=emoArt(emo,11);
   R.begin(idn); R.spriteAt(cx,cy,z,spr,false,ps,{x:gx,y:gy,z:z,w:5,d:5,h:8}); R.spriteAt(cx+2,cy-1,z+7.5,SLIP,false,ps,{x:gx+3,y:gy,z:z+7.5,w:3,d:3,h:4}); }
@@ -567,7 +571,21 @@ var R=new Ren(232*KK,196*KK,116*KK,86*KK,KK);
 var DC=document.createElement('canvas'); DC.width=R.W; DC.height=R.H;
 var S0={p:null, lay:null, notes:{}, game:null, edit:false, sel:null, dirty:false, fbOK:true, ncol:null, giftKeys:[], gift:null, cards:null, pend:null};
 var ROCKETS=0, PHOTO=null, TXT=[];
-function noteN(){ return Object.keys(S0.notes).length; }
+/* 留言、禮物只在房間裡放一個月；之後收進角落的櫃子（點櫃子看「過去留言」「收起來的禮物」） */
+var KEEP_MS=30*86400000;
+function isOld(n){ var t=+(n&&n.t); return t>0&&t<Date.now()-KEEP_MS; }
+function noteKeys(old){ return Object.keys(S0.notes).filter(function(k){ var n=S0.notes[k]; return n&&(!!old===isOld(n)); }).sort(function(a,b){ return (+S0.notes[b].t||0)-(+S0.notes[a].t||0); }); }
+function noteN(){ return noteKeys(false).length; }
+function noteHTML(k,i){ var n=S0.notes[k]; return '<div class="note" style="background:'+esc(NCOL.indexOf(n.c)>=0?n.c:NCOL[0])+';--r:'+(((i*37)%7)-3)+'deg">'+(n.g?'<span style="font-size:18px">'+esc(n.g)+'</span> ':'')+esc(n.x||'（送了禮物）')+'<div class="by">— '+esc(n.n||'匿名')+(n.d&&n.d!=='其他'?'・'+esc(n.d):'')+(n.t?'・'+esc(wDate({date:new Date(+n.t).toISOString().slice(0,10)})):'')+'</div></div>'; }
+function cabSheet(){ var on=noteKeys(true), og=on.filter(function(k){ return S0.notes[k].g; });
+  sheet('<h3>'+esc(S0.p)+' 的收藏櫃</h3><div class="cabm"><button data-a="cabcards"><b>🃏 名場面卡</b><small>比賽裡的精彩時刻</small></button>'+
+    '<button data-a="cabnotes"><b>📜 過去留言</b><small>一個月前的便條（'+(on.length-og.length)+'）</small></button>'+
+    '<button data-a="cabgifts"><b>🎁 收起來的禮物</b><small>放滿一個月的禮物（'+og.length+'）</small></button></div>'+
+    '<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="close">關閉</button></div>'); }
+function pastSheet(gifts){ var ks=noteKeys(true).filter(function(k){ return !!S0.notes[k].g===!!gifts; });
+  sheet('<h3>'+(gifts?'收起來的禮物':'過去留言')+'</h3><p class="s">'+(gifts?'在房間裡放滿一個月的禮物和紙條，收在這裡。':'一個月前大家留給 '+esc(S0.p)+' 的便條。')+'</p>'+
+    (ks.length?'<div class="notes">'+ks.map(noteHTML).join('')+'</div>':'<div class="empty">'+(gifts?'還沒有收起來的禮物':'還沒有過去的留言')+'</div>')+
+    '<div class="row" style="justify-content:space-between;margin-top:10px"><button class="btn" data-a="cab">← 收藏櫃</button><button class="btn" data-a="close">關閉</button></div>'); }
 function numR(){ var p=PLAYERS[S0.p]||{}; return p.num||''; }
 function numW(){ var p=PLAYERS[S0.p]||{}; return p.num2||p.num||''; }
 function wallArt(it){ var d=IT[it.t]; if(d.art) return d.art(it); if(d.emo) return emoArt(d.emo,d.s||12); return G(1,1); }
@@ -692,7 +710,7 @@ function render(){
   var h='<div class="info"><img src="'+esc(photo(S0.p))+'" alt=""><div class="t"><b>'+esc(tagOf(S0.p))+'</b><div>'+esc([deptOf(S0.p)?deptOf(S0.p)+'系':'',P.intro||''].filter(Boolean).join('　'))+'</div></div><a class="btn sm" href="room.html">走廊</a></div>';
   h+='<div class="stage'+(S0.edit?' edit':'')+'" id="stage"></div>';
   if(!S0.edit){ h+='<div class="acts"><button class="btn pri" data-a="gift">🎁 送小禮物</button><button class="btn" data-a="notes">📝 留言（'+noteN()+'）</button><button class="btn" data-a="rk">🚀 本場火箭 '+ROCKETS+'</button><a class="btn" href="./">看直播</a></div>'+
-    '<div class="hint">點球衣看數據、點角落的卡櫃看他的名場面卡、點留言板看留言；送的小禮物會附一張紙條放在地上</div><div class="hint">（球員本人：長按任何東西就能編輯）</div>'; }
+    '<div class="hint">點球衣看數據；點角落的收藏櫃看名場面卡、過去的留言和禮物；點留言板看留言；送的小禮物會附一張紙條放在地上</div><div class="hint">（球員本人：長按任何東西就能編輯）</div>'; }
   app.innerHTML=h; document.getElementById('stage').appendChild(DC); render3(); renderTool();
 }
 function okId(s){ s=String(s||'').trim().toUpperCase(); var m=/^([A-Z]{1,2})(\d{6,9})$/.exec(s); if(!m) return false; var d=m[2]; if(/^(\d)\1+$/.test(d)) return false;
@@ -738,7 +756,7 @@ function tipFor(idx){ if(idx==null||idx===-1) return '';
   if(idx<=-100&&idx>-300){ var n=S0.notes[S0.giftKeys[-100-idx]]; if(!n) return ''; var g=GIFTS.find(function(x){ return x[0]===n.g; })||['🎁','禮物']; return g[0]+' '+(n.n||'匿名')+' 送的'+g[1]+(n.x?'：「'+n.x.slice(0,24)+(n.x.length>24?'…':'')+'」':'')+'（點一下看紙條）'; }
   var it=idx>=0?S0.lay.items[idx]:null; if(!it) return ''; var d=IT[it.t];
   if(d.id==='jr') return '紅色球衣（大專盃 #'+numR()+'）・點一下看數據'; if(d.id==='jw') return '白色球衣（#'+numW()+'）・點一下看數據';
-  if(d.id==='board') return '📝 留言板・點一下看大家的留言（'+noteN()+'）'; if(d.id==='cardcab') return '🃏 名場面卡櫃・點一下看他的名場面卡';
+  if(d.id==='board') return '📝 留言板・點一下看大家的留言（'+noteN()+'）'; if(d.id==='cardcab') return '🗄️ 收藏櫃・名場面卡、過去留言、收起來的禮物';
   if(d.id==='rbox') return '🚀 火箭箱・這場收到 '+ROCKETS+' 排火箭'; if(d.id==='banner') return '名牌橫幅';
   if(d.dept) return '🎓 '+d.dept+'系特色：'+d.n;
   return ''; }
@@ -752,7 +770,7 @@ function toNative(ev){ var r=DC.getBoundingClientRect(); return [(ev.clientX-r.l
 var DRAG=null, LP=null, TAP=null;
 function hitAt(p){ var x=Math.floor(p[0]), y=Math.floor(p[1]); if(x<0||y<0||x>=R.W||y>=R.H) return null; return R.ids[y*R.W+x]; }
 function tapAct(idx){ if(idx==null) return; if(idx<=-100){ giftNote(S0.giftKeys[-100-idx]); return; } var it=idx>=0?S0.lay.items[idx]:null; if(!it) return; var t=IT[it.t].tap;
-  if(t==='notes') notesSheet(); else if(t==='rk') rkSheet(); else if(t==='stats') statsSheet(); else if(t==='cards') cardsSheet(); }
+  if(t==='notes') notesSheet(); else if(t==='rk') rkSheet(); else if(t==='stats') statsSheet(); else if(t==='cards') cabSheet(); }
 /* 點一下＝看（球衣數據、卡片牆、留言板、火箭箱、禮物紙條）；長按＝編輯（第一次要輸入學號） */
 document.addEventListener('pointerdown',function(ev){ var st=ev.target.closest('#stage'); if(!st) return; var p=toNative(ev);
   if(S0.placing){ S0.placing.drag=true; setGiftPos(p); ev.preventDefault(); return; }
@@ -778,12 +796,13 @@ document.addEventListener('pointerup',function(){ if(DRAG){ if(DRAG.moved) saveS
 
 /* ================= 留言 ================= */
 var NCOL=['#ffe873','#ffb3c6','#a8dcff','#c3f2a6','#ffd08a'];
-function notesSheet(){ var ks=Object.keys(S0.notes).sort(function(a,b){ return (+S0.notes[b].t||0)-(+S0.notes[a].t||0); }), nick=lj('live_cfg_v1',{}).nick||lj('room_nick','');
+function notesSheet(){ var ks=noteKeys(false), nOld=noteKeys(true).length, nick=lj('live_cfg_v1',{}).nick||lj('room_nick','');
   var h='<h3>給 '+esc(S0.p)+' 的留言</h3><p class="s">寫一張便條，貼到他的留言板上。</p><textarea class="tx" id="ntx" maxlength="80" placeholder="想對他說的話（80 字內）"></textarea>'+
     '<div class="row" style="margin-top:8px"><input class="tx" id="nnick" maxlength="12" placeholder="你的暱稱" value="'+esc(nick)+'" style="flex:1"></div>'+
     '<div class="ncol" id="ncol">'+NCOL.map(function(c,i){ return '<button data-a="ncol" data-c="'+c+'" style="background:'+c+'"'+(i===0?' class="on"':'')+'></button>'; }).join('')+'</div>'+
     '<div class="row" style="justify-content:flex-end"><button class="btn" data-a="close">關閉</button><button class="btn pri" data-a="npost">貼上去</button></div>';
-  h+=ks.length?'<div class="notes">'+ks.map(function(k,i){ var n=S0.notes[k]; return '<div class="note" style="background:'+esc(NCOL.indexOf(n.c)>=0?n.c:NCOL[0])+';--r:'+(((i*37)%7)-3)+'deg">'+(n.g?'<span style="font-size:18px">'+esc(n.g)+'</span> ':'')+esc(n.x||'（送了禮物）')+'<div class="by">— '+esc(n.n||'匿名')+(n.d&&n.d!=='其他'?'・'+esc(n.d):'')+'</div></div>'; }).join('')+'</div>':'<div class="empty">還沒有人留言，當第一個！</div>';
+  h+=ks.length?'<div class="notes">'+ks.map(noteHTML).join('')+'</div>':'<div class="empty">'+(nOld?'這個月還沒有新留言':'還沒有人留言，當第一個！')+'</div>';
+  if(nOld) h+='<p class="s" style="text-align:center;margin-top:10px">一個月前的留言收在角落的收藏櫃裡（'+nOld+' 張）</p>';
   sheet(h); S0.ncol=NCOL[0]; }
 var lastPost=0;
 function postNote(){ var x=(document.getElementById('ntx').value||'').trim().slice(0,80), n=(document.getElementById('nnick').value||'').trim().slice(0,12);
@@ -823,21 +842,31 @@ function runsOfE(e){ if(+e.runsThisPlay>0) return +e.runsThisPlay; var a=e.adv, 
 function ourSide(g){ var n=function(s){ return String(((g.teams||{})[s]||{}).name||''); }; return /成功|成大|我方|NCKU/.test(n('away'))?'away':'home'; }
 function subSideOf(e){ return e.fieldingTeam||(e.halfBefore==='top'?'home':'away'); }
 function onB(b,k){ b=b||{}; return !!(b[k]||b[String(k)]); }
-function gameCards(g,gid){ var out={}, us=ourSide(g), them=us==='home'?'away':'home', opp=((g.teams||{})[them]||{}).name||'', ev=g.events||[], rb={home:0,away:0}, cur={};
+var SCHOOL={'高雄醫學大學':'高醫','義守大學':'義守','中正大學':'中正','崑山科大':'崑科','崑山科技大學':'崑科','屏東大學':'屏大','成功大學':'成大'};
+function shortSch(n){ n=String(n||'').trim(); if(SCHOOL[n]) return SCHOOL[n]; if(n.length===4&&/大學$/.test(n)) return n.slice(0,2); return n; }
+function gameCards(g,gid){ var out={}, us=ourSide(g), them=us==='home'?'away':'home', opp=shortSch(((g.teams||{})[them]||{}).name||''), ev=g.events||[], rb={home:0,away:0}, cur={};
   ['home','away'].forEach(function(sd){ var first=ev.find(function(e){ return e.type==='sub'&&e.kind==='投手更換'&&subSideOf(e)===sd&&e.outPlayerName; }), lu=((g.teams||{})[sd]||{}).lineup||[], tp=lu.find(function(p){ return p&&p.pos==='P'; }); cur[sd]=first?first.outPlayerName:(tp?tp.name:''); });
   function add(n,c){ c.opp=opp; c.date=String(g.date||''); c.gid=gid; (out[pk(n)]=out[pk(n)]||[]).push(c); }
+  var kst=0, entry={}, blown={}, firstP=cur[us];   /* 連續三振數；每位投手上場時的領先分數；沒守住的投手 */
   ev.forEach(function(e,i){
-    if(e.type==='sub'&&e.kind==='投手更換'){ cur[subSideOf(e)]=e.inPlayerName||cur[subSideOf(e)]; return; }
+    if(e.type==='sub'&&e.kind==='投手更換'){ var sd=subSideOf(e); cur[sd]=e.inPlayerName||cur[sd]; if(sd===us){ kst=0; entry[pk(cur[us])]={lead:rb[us]-rb[them], inn:(e.inningBefore||'')+(e.halfBefore==='top'?'上':'下')}; } return; }
     if(e.fieldingTeam&&e.pitcherName) cur[e.fieldingTeam]=e.pitcherName;
     var inn=(e.inningBefore||'')+(e.halfBefore==='top'?'上':'下');
     if(e.type==='battedball'&&e.battingTeam===us&&OUT_LBL[e.outcome]){ var o=e.outcome, rbi=+e.rbi||0, rar=o==='HR'?'l':((o==='2B'||o==='3B'||o==='SH'||(o==='SF'&&rbi>0))?'r':null), lb=OUT_LBL[o];   /* 一安只有在追平、超前、逆轉時才算（傳說） */
-      if(rbi>0){ var ad=runsOfE(e)||rbi; if(rb[us]<=rb[them]&&rb[us]+ad>rb[them]){ rar='l'; lb+=rb[us]<rb[them]?'・逆轉':'・超前'; } else if(rb[us]<rb[them]&&rb[us]+ad===rb[them]){ rar='l'; lb+='・追平'; } lb+='（'+rbi+' 打點）'; }
+      if(rbi>0){ var ad=runsOfE(e)||rbi; if(rb[us]<=rb[them]&&rb[us]+ad>rb[them]){ rar='l'; lb+=rb[us]<rb[them]?'・逆轉':(rb[us]===0?'・先馳得點':'・超前'); } else if(rb[us]<rb[them]&&rb[us]+ad===rb[them]){ rar='l'; lb+='・追平'; } lb+='（'+rbi+' 打點）'; }
       if(rar) add(e.batterName,{rar:rar,lb:lb,inn:inn,kind:'bat',ei:i}); }
     if(e.type==='pitch'&&e.fieldingTeam===us&&(e.finalOutcome==='三振看'||e.finalOutcome==='三振揮')&&cur[us]){ var b=e.basesBefore||{}, risp=onB(b,2)||onB(b,3), outs=+e.outsBefore||0;
       if(onB(b,1)&&onB(b,2)&&onB(b,3)) add(cur[us],{rar:'l',lb:'滿壘三振',inn:inn,kind:'pit',ei:i});
       else if(risp&&outs===2) add(cur[us],{rar:'l',lb:'關鍵三振・化解危機',inn:inn,kind:'pit',ei:i});
       else if(risp) add(cur[us],{rar:'r',lb:'得點圈三振',inn:inn,kind:'pit',ei:i}); }
-    if(e.battingTeam&&e.type!=='sub') rb[e.battingTeam]+=runsOfE(e); });
+    /* 三連K：我方守備時，打席結束（三振／四壞／觸身／打進場內） */
+    if(e.fieldingTeam===us&&cur[us]){ var fo=e.type==='pitch'?e.finalOutcome:null;
+      if(fo==='三振看'||fo==='三振揮'){ kst++; if(kst===3){ add(cur[us],{rar:'r',lb:'三連K',inn:inn,kind:'pit',ei:i}); kst=0; } }
+      else if(fo||e.type==='battedball') kst=0; }
+    if(e.battingTeam&&e.type!=='sub'){ rb[e.battingTeam]+=runsOfE(e); if(e.battingTeam===them&&rb[us]<=rb[them]&&entry[pk(cur[us])]) blown[pk(cur[us])]=1; } });
+  /* 救援成功：比賽結束、我方贏，最後一位投手不是先發，上場時領先 1～3 分；中途被追平但最後守住＝驚險關門 */
+  var last=pk(cur[us]||''), en=entry[last];
+  if(g.finished&&rb[us]>rb[them]&&last&&last!==pk(firstP||'')&&en&&en.lead>=1&&en.lead<=3) add(last,{rar:'l',lb:blown[last]?'驚險關門':'救援成功',inn:en.inn,kind:'pit',ei:ev.length-1});
   return out; }
 function loadCards(){
   return fx('cards.json?x='+Date.now(),{cache:'no-store'},10000).then(function(r){ return r.ok?r.json():{games:{},cards:{}}; }).catch(function(){ return {games:{},cards:{}}; }).then(function(base){
@@ -860,13 +889,14 @@ function showCards(loading){ var L=S0.cards||[], pi=PLAYERS[S0.p]||{}, ph=photo(
   else { h+='<div class="wsum"><span>共 '+L.length+' 張</span>'+(cnt.s?'<span>🌈 SSSR '+cnt.s+'</span>':'')+'<span>🟡 傳說 '+cnt.l+'</span><span>🔵 稀有 '+cnt.r+'</span></div><div class="wgrid">'+L.map(function(c){ var m=/^(.+?)（(.+)）$/.exec(c.lb), main=m?m[1]:c.lb, sub=m?m[2]:'';
     return '<div class="wc '+c.rar+'"><div class="wc-in"><div class="wc-ph" style="background-image:url(\''+esc(ph)+'\')"><span class="wc-rr">'+(c.rar==='s'?'SSSR':WIT_RAR[c.rar]+' '+(c.rar==='l'?'LEGEND':'RARE'))+'</span><span class="wc-num">'+esc(numR())+'</span></div>'+
       '<div class="wc-band"><b>'+esc(main)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div><div class="wc-nm">'+esc(S0.p)+'<i>#'+esc(numR())+'</i></div><div class="wc-dp">'+(deptOf(S0.p)?esc(deptOf(S0.p))+'系　':'')+'成大棒球</div>'+
-      '<div class="wc-tx"><div><small>對手</small>vs '+esc(c.opp)+'</div><div><small>時間</small>'+esc(wDate(c))+' '+esc(c.inn)+'</div><div><small>類型</small>'+(c.rar==='s'?'單場':(c.kind==='pit'?'投球':'打擊'))+'</div></div></div></div>'; }).join('')+'</div>'; }
+      '<div class="wc-tx"><div><small>對手</small>vs '+esc(shortSch(c.opp))+'</div><div><small>時間</small>'+esc(wDate(c))+' '+esc(c.inn)+'</div><div><small>類型</small>'+(c.rar==='s'?'單場':(c.kind==='pit'?'投球':'打擊'))+'</div></div></div></div>'; }).join('')+'</div>'; }
   sheet(h+'<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="close">關閉</button></div>'); }
 function sheet(h){ closeSheet(); var b=document.createElement('div'); b.className='back'; b.id='back'; b.innerHTML='<div class="sheet">'+h+'</div>'; b.addEventListener('click',function(e){ if(e.target===b) closeSheet(); }); document.body.appendChild(b); }
 function closeSheet(){ var b=document.getElementById('back'); if(b) b.remove(); }
 
 document.addEventListener('click',function(ev){ var t=ev.target.closest('[data-a]'); if(!t) return; var a=t.dataset.a, it=selIt();
-  if(a==='close'){ closeSheet(); S0.gift=null; S0.pend=null; } else if(a==='notes'){ S0.gift=null; notesSheet(); }
+  if(a==='close'){ closeSheet(); S0.gift=null; S0.pend=null; }
+  else if(a==='cab') cabSheet(); else if(a==='cabcards') cardsSheet(); else if(a==='cabnotes') pastSheet(false); else if(a==='cabgifts') pastSheet(true); else if(a==='notes'){ S0.gift=null; notesSheet(); }
   else if(a==='gcancel') endPlace(); else if(a==='gplace') confirmPlace();
   else if(a==='gmove'){ var nk=S0.notes[t.dataset.k]; if(nk){ var i0=S0.giftKeys.indexOf(t.dataset.k), sp0=GIFT_SPOTS[Math.max(0,i0)]; startPlace({g:nk.g, key:t.dataset.k, gx:nk.gx!=null?+nk.gx:sp0[0], gy:nk.gy!=null?+nk.gy:sp0[1]}); } }
   else if(a==='gift') giftSheet(); else if(a==='gpick'){ S0.gift=t.dataset.g; document.querySelectorAll('#gg button').forEach(function(b){ b.style.outline=b===t?'2px solid #e3b448':''; }); } else if(a==='gpost') postNote(); else if(a==='rk') rkSheet(); else if(a==='npost') postNote(); else if(a==='gate') gate();

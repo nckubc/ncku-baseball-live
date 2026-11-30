@@ -536,7 +536,7 @@ function pinNotice(t){ if(S.alert) return; S.pinNote=t; S.pinUntil=Date.now()+50
 function renderAlert(){ var el=document.getElementById('pinmsg'); if(!el){ el=document.createElement('div'); el.id='pinmsg'; el.className='pinmsg'; el.hidden=true; document.body.appendChild(el); } else if(el.parentNode!==document.body) document.body.appendChild(el);   /* 臨時狀況：放在整個畫面最上層，蓋過所有東西 */
   if(S.alert){ el.textContent='臨時狀況：'+S.alert; el.hidden=false; } else if(S.pinUntil>Date.now()){ el.textContent=S.pinNote; el.hidden=false; } else { el.hidden=true; el.textContent=''; } }
 /* 自動更新：加到主畫面的 App 不會自己重新整理；開啟或切回來時檢查網站有沒有新版，有就重新載入 */
-var BUILD='20261130085033';
+var BUILD='20261130161907';
 function checkUpdate(){ if(BUILD.indexOf('__')===0) return;
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
     var m=t.match(/var BUILD='([0-9]+)'/); if(m&&m[1]!==BUILD){ var q=new URLSearchParams(location.search); q.set('b',m[1]); location.replace(location.pathname+'?'+q.toString()+location.hash); }
@@ -1692,7 +1692,7 @@ function cardsSheetHTML(sh){
       '<div class="wc-ph" style="background-image:url(\''+esc(ph)+'\')"><span class="wc-rr">'+WIT_RAR[c.rar]+' '+({n:'COMMON',r:'RARE',l:'LEGEND'})[c.rar]+'</span>'+(c.sh?'<span class="wc-sh">✨ 同系閃卡</span>':'')+(c.num?'<span class="wc-num">'+esc(c.num)+'</span>':'')+'</div>'+
       '<div class="wc-band"><b>'+esc(main)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div>'+
       '<div class="wc-nm">'+esc(c.p)+(c.num?'<i>#'+esc(c.num)+'</i>':'')+'</div><div class="wc-dp">'+(c.d?esc(c.d)+'系　':'')+'成大棒球</div>'+
-      '<div class="wc-tx"><div><small>對手</small>vs '+esc(c.opp||'')+'</div><div><small>時間</small>'+esc(witDate(c))+' '+esc(c.inn)+'</div><div><small>見證</small>'+(c.w>0?c.w+' 人':'—')+'</div></div>'+
+      '<div class="wc-tx"><div><small>對手</small>vs '+esc(shortSch(c.opp))+'</div><div><small>時間</small>'+esc(witDate(c))+' '+esc(c.inn)+'</div><div><small>見證</small>'+(c.w>0?c.w+' 人':'—')+'</div></div>'+
       '<div class="wb"><button data-act="witPlay" data-id="'+esc(c.id)+'"'+(c.demo?' disabled title="DEMO 卡片不能回看"':'')+'>▶ 回看</button><button data-act="witImg" data-id="'+esc(c.id)+'">存圖</button></div>'+
       '</div></div>'; }).join('')+'</div>';
   return h+'<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-act="close">關閉</button></div>';
@@ -1702,6 +1702,8 @@ function witPlay(id){ var c=witCards().find(function(x){ return x.id===id; }); i
 /* 存圖：1080×1350 球員卡（IG 貼文／限動都能用）
    版面：上半滿版球員照＋大背號浮水印 → 斜切色帶寫「表現」 → 名字 → 票根（對手／時間／見證人數）
    稀有度：普通＝成大紅＋銀框；稀有＝藍色電光框；傳說＝金箔框＋放射光；同系閃卡再疊一層彩虹全息 */
+var SCHOOL_SHORT={'高雄醫學大學':'高醫','義守大學':'義守','中正大學':'中正','崑山科大':'崑科','崑山科技大學':'崑科','屏東大學':'屏大','成功大學':'成大'};
+function shortSch(n){ n=String(n||'').trim(); if(SCHOOL_SHORT[n]) return SCHOOL_SHORT[n]; if(n.length===4&&/大學$/.test(n)) return n.slice(0,2); return n; }
 function witDraw(c, done){
   var W=1080, H=1350, cv=document.createElement('canvas'); cv.width=W; cv.height=H; var g=cv.getContext('2d');
   var FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",sans-serif';
@@ -1750,7 +1752,7 @@ function witDraw(c, done){
     f(700,36); g.fillStyle='#99948c'; g.fillText((c.d?c.d+'系':'')+'　成大棒球', X+68, ny+58);
     /* 票根 */
     var ty=Y+CH-215; g.setLineDash([14,12]); g.strokeStyle='#ffffff33'; g.lineWidth=3; g.beginPath(); g.moveTo(X+50,ty); g.lineTo(X+CW-50,ty); g.stroke(); g.setLineDash([]);
-    var cols=[['對手','vs '+(c.opp||'')],['時間',witDate(c)+' '+c.inn],['見證',c.w>0?c.w+' 人':'—']], cw3=(CW-100)/3;
+    var cols=[['對手','vs '+shortSch(c.opp)],['時間',witDate(c)+' '+c.inn],['見證',c.w>0?c.w+' 人':'—']], cw3=(CW-100)/3;
     cols.forEach(function(q,i){ var cx=X+50+cw3*i+cw3/2; g.textAlign='center'; f(700,28); g.fillStyle='#77727a'; g.fillText(q[0],cx,ty+66); f(900,44); g.fillStyle='#f5f1e8'; var v=q[1]; while(g.measureText(v).width>cw3-20&&v.length>2) v=v.slice(0,-1); if(v!==q[1]) v=v.slice(0,-1)+'…'; g.fillText(v,cx,ty+124); });
     f(800,24); g.textAlign='center'; g.fillStyle=T.band==='#b3262d'?'#b3262d':T.b; g.fillText('N C K U   B A S E B A L L   ·   成大棒球 線上觀賽', W/2, Y+CH-38);
     /* 同系閃卡：彩虹全息 */

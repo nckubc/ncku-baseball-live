@@ -30,6 +30,14 @@ def runs_of(e):
     outs = 1 if any(k in res for k in ('出局', '失敗', '刺殺', '觸殺')) else 0
     return max(c, len(before - after) - outs)
 
+SCHOOL = {'高雄醫學大學': '高醫', '義守大學': '義守', '中正大學': '中正', '崑山科大': '崑科', '崑山科技大學': '崑科', '屏東大學': '屏大', '成功大學': '成大'}
+def short(n):
+    """學校簡稱：有對照表用對照表；『XX大學』取前兩字（中正、義守）"""
+    n = str(n or '').strip()
+    if n in SCHOOL: return SCHOOL[n]
+    if len(n) == 4 and n.endswith('大學'): return n[:2]
+    return n
+
 def pk(n): n = str(n or '').strip(); return ALIAS.get(n, n)
 def get(params):
     u = API + '?' + urllib.parse.urlencode(params)
@@ -42,7 +50,7 @@ def on(b, k): b = b or {}; return bool(b.get(k) or b.get(str(k)))
 
 def game_cards(g, gid):
     out = {}; us = our_side(g); them = 'away' if us == 'home' else 'home'
-    opp = ((g.get('teams') or {}).get(them) or {}).get('name') or ''
+    opp = short(((g.get('teams') or {}).get(them) or {}).get('name') or '')
     ev = g.get('events') or []; rb = {'home': 0, 'away': 0}; cur = {}
     for sd in ('home', 'away'):
         first = next((e for e in ev if e.get('type') == 'sub' and e.get('kind') == '投手更換' and side_of_sub(e) == sd and e.get('outPlayerName')), None)
@@ -51,9 +59,14 @@ def game_cards(g, gid):
         cur[sd] = first['outPlayerName'] if first else (tp['name'] if tp else '')
     def add(name, c):
         c.update({'opp': opp, 'date': str(g.get('date') or ''), 'gid': gid}); out.setdefault(pk(name), []).append(c)
+    kst = 0; entry = {}; blown = set()   # 我方投手連續三振數；每位投手上場時的比分差與局數
+    first_p = cur.get(us)
     for i, e in enumerate(ev):
         if e.get('type') == 'sub' and e.get('kind') == '投手更換':
-            cur[side_of_sub(e)] = e.get('inPlayerName') or cur.get(side_of_sub(e)); continue
+            sd = side_of_sub(e); cur[sd] = e.get('inPlayerName') or cur.get(sd)
+            if sd == us:
+                kst = 0; entry[pk(cur[us])] = (rb[us] - rb[them], str(e.get('inningBefore') or '') + ('上' if e.get('halfBefore') == 'top' else '下'), i)
+            continue
         if e.get('fieldingTeam') and e.get('pitcherName'): cur[e['fieldingTeam']] = e['pitcherName']
         inn = str(e.get('inningBefore') or '') + ('上' if e.get('halfBefore') == 'top' else '下')
         if e.get('type') == 'battedball' and e.get('battingTeam') == us and OUT.get(e.get('outcome')):
@@ -61,7 +74,7 @@ def game_cards(g, gid):
             rar = 'l' if o == 'HR' else ('r' if o in ('2B', '3B', 'SH') or (o == 'SF' and rbi > 0) else None); lb = OUT[o]
             if rbi > 0:
                 add_r = runs_of(e) or rbi
-                if rb[us] <= rb[them] and rb[us] + add_r > rb[them]: rar = 'l'; lb += '・逆轉' if rb[us] < rb[them] else '・超前'
+                if rb[us] <= rb[them] and rb[us] + add_r > rb[them]: rar = 'l'; lb += '・逆轉' if rb[us] < rb[them] else ('・先馳得點' if rb[us] == 0 else '・超前')
                 elif rb[us] < rb[them] and rb[us] + add_r == rb[them]: rar = 'l'; lb += '・追平'
                 lb += '（%d 打點）' % rbi
             if rar: add(e.get('batterName'), {'rar': rar, 'lb': lb, 'inn': inn, 'kind': 'bat', 'ei': i})
@@ -70,7 +83,21 @@ def game_cards(g, gid):
             if on(b, 1) and on(b, 2) and on(b, 3): add(cur[us], {'rar': 'l', 'lb': '滿壘三振', 'inn': inn, 'kind': 'pit', 'ei': i})
             elif risp and outs == 2: add(cur[us], {'rar': 'l', 'lb': '關鍵三振・化解危機', 'inn': inn, 'kind': 'pit', 'ei': i})
             elif risp: add(cur[us], {'rar': 'r', 'lb': '得點圈三振', 'inn': inn, 'kind': 'pit', 'ei': i})
-        if e.get('battingTeam') and e.get('type') != 'sub': rb[e['battingTeam']] += runs_of(e)
+        # 連續三振：我方守備時，打席結束（三振／四壞／觸身／打進場內）
+        if e.get('fieldingTeam') == us and cur.get(us):
+            fo = e.get('finalOutcome') if e.get('type') == 'pitch' else None
+            if fo in ('三振看', '三振揮'):
+                kst += 1
+                if kst == 3: add(cur[us], {'rar': 'r', 'lb': '三連K', 'inn': inn, 'kind': 'pit', 'ei': i}); kst = 0
+            elif fo or e.get('type') == 'battedball': kst = 0
+        if e.get('battingTeam') and e.get('type') != 'sub':
+            rb[e['battingTeam']] += runs_of(e)
+            if e['battingTeam'] == them and rb[us] <= rb[them] and pk(cur.get(us)) in entry: blown.add(pk(cur.get(us)))   # 上場後被追平或逆轉＝沒守住
+    # 救援成功：比賽結束、我方贏，最後一位投手不是先發，上場時領先 1～3 分；中途被追平但最後守住＝驚險關門
+    last = pk(cur.get(us))
+    if g.get('finished') and rb[us] > rb[them] and last and last != pk(first_p) and last in entry:
+        lead, einn, ei = entry[last]
+        if 1 <= lead <= 3: add(last, {'rar': 'l', 'lb': '驚險關門' if last in blown else '救援成功', 'inn': einn, 'kind': 'pit', 'ei': len(ev) - 1})
     return out
 
 def main():

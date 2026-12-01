@@ -262,7 +262,8 @@ h2{font:700 16px "Space Grotesk","Noto Sans TC";letter-spacing:2px;margin:6px 0 
 .ldb i{display:block;height:100%;width:0;background:var(--red);transition:width .25s}
 .ldt{color:var(--mut);font-size:12.5px;margin-top:14px;line-height:1.6}
 /* 傾向觸發、慢動作 */
-.zg em.trig{background:#ffc21a;color:#000;font-weight:900;box-shadow:0 0 0 3px #ffc21a66,0 0 18px #ffc21a;animation:tg 1.2s ease}
+.zg em.trig{box-shadow:0 0 0 2px #0b0b0d,0 0 0 4px #ffc21a,0 0 14px #ffc21a;animation:tg 1.2s ease}
+.exc{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-left:5px;border-radius:50%;background:#ffc21a;color:#000;font:900 12px/1 "Space Grotesk";vertical-align:2px;animation:tg 1.2s ease}
 .zg em.glw{box-shadow:0 0 0 3px #ffffff80,0 0 16px #fff}
 @keyframes tg{0%{transform:scale(2.6)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
 .pitchbox.slowmo{border-color:#ffc21a;box-shadow:0 0 0 1px #ffc21a,0 0 30px #ffc21a33;animation:sm 2s ease}
@@ -314,6 +315,13 @@ h2{font:700 16px "Space Grotesk","Noto Sans TC";letter-spacing:2px;margin:6px 0 
 #lu .lr.dropto{box-shadow:inset 0 3px 0 var(--red)}
 body.dragging{touch-action:none;overflow:hidden}
 .plist .vmax{font-size:10.5px;font-weight:700;color:#000;background:#ffc21a;padding:0 5px;animation:pulse .4s ease 4 alternate}
+.mu2 .stm{font-size:10.5px;color:var(--mut);margin-left:8px;letter-spacing:1px}
+.cntw{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.stbar{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--mut)}
+.stbar i{display:block;width:90px;height:6px;background:#ffffff1a}
+.stbar u{display:block;height:100%;background:#7ee08a;transition:width .4s}
+.stbar.md u{background:#ffc21a}.stbar.lo u{background:var(--red)}
+.stbar b{color:#fff;width:32px;text-align:right}
 </style>
 </head>
 <body>
@@ -674,7 +682,13 @@ function tick(){ clearTimeout(TT); if(!G||G.over){ render(); return; } if(G.leg)
 var VMAX={'黃子承':128,'王曦賢':130,'楊睿升':130,'林正展':125};
 var VOFF={'直球':[0,8],'滑球':[7,13],'曲球':[16,24],'變速':[10,16]};
 function vmaxOf(P){ if(P.me) return VMAX[P.n]||(120+hash(P.n+'|vmax')%4); return Math.max(120,Math.min(130,Math.round(120+(ovrOf(P.ab)-58)/2.5))); }
-function pitchSpeed(P,type){ var m=vmaxOf(P), o=VOFF[type]||[0,8], v=m-o[0]-Math.floor(rnd()*(o[1]-o[0]+1)); return {v:v, max:!!(P.me&&VMAX[P.n]&&type==='直球'&&v===m)}; }
+/* 體力：這位投手面對的打者數 ÷ 可以撐的打者數（耐力越高撐越久；組合效果的體力倍率也算進來） */
+function staminaOf(P,side){ var p=P.ab, cap=(12+(p[4]-60)/4)*1.3*(P.me&&G&&G.cb?G.cb.stam:1); return Math.max(0,Math.min(1,1-(G?G.pbf[side]:0)/Math.max(6,cap))); }
+/* 直球：體力 50% 以上時約 1/10 投到最快（MAX）；50% 以下投不到最快；30% 以下最快只剩「最快 −10」。變化球跟著當下的最快往下算 */
+function pitchSpeed(P,type,side){ var m=vmaxOf(P), st=staminaOf(P,side), top=st<=0.3?m-10:(st<=0.5?m-1:m), v;
+  if(type==='直球'){ if(top===m&&rnd()<0.1) v=m; else v=(top===m?m-1:top)-Math.floor(rnd()*8); }
+  else { var o=VOFF[type]||[7,13]; v=top-o[0]-Math.floor(rnd()*(o[1]-o[0]+1)); }
+  return {v:v, max:!!(P.me&&VMAX[P.n]&&type==='直球'&&v===m)}; }
 function pickType(){ var tot=0; PT.forEach(function(p){ tot+=p.w; }); var r=rnd()*tot; for(var i=0;i<PT.length;i++){ r-=PT[i].w; if(r<=0) return PT[i]; } return PT[0]; }
 /* 擊球方向 → 小球場上的座標（本壘 50,92；一壘 60.2,81.8；二壘 50,71.6；三壘 39.8,81.8；全壘打牆半徑 64）
    內野滾地球停在守備位置附近（壘包後面一點、不會到外野草地深處） */
@@ -690,7 +704,7 @@ function pitchOnce(){ var side=batSide(), pa=G.pa, B=pa.B, P=pa.P, b=B.ab, p=P.a
   var off=us?G.off:'normal', def=us?'normal':G.def, f=G.force, risp=!!(G.bases[1]||G.bases[2]);
   if(G.steal&&G.bases[0]&&!G.bases[1]){ G.steal=false; var ok=rnd()<0.6+(runnerSpeed(G.bases[0])-60)*0.012;
     if(ok){ G.bases=[null,G.bases[0],G.bases[2]]; addLog(esc(G.bases[1])+' 盜上二壘！','sc'); } else { G.outs++; G.bases=[null,G.bases[1],G.bases[2]]; addLog('盜壘失敗，跑者出局',''); if(G.outs>=3){ G.pa=null; return 1400; } } }
-  var t=pickType(), sp=pitchSpeed(P,t.n), v=sp.v;
+  var t=pickType(), sp=pitchSpeed(P,t.n,side), v=sp.v;
   var inZ=rnd()<cl(0.5+(p[0]-60)*0.004+(def==='corner'?-0.12:0)+(def==='kball'?0.04:0)+(pa.s===2&&def==='kball'?-0.15:0),0.2,0.8);
   if(f==='k'||f==='leg') inZ=true; if(G.ibb) inZ=false;
   var row, col; if(inZ){ row=1+Math.floor(rnd()*3); col=1+Math.floor(rnd()*3); } else { do{ row=Math.floor(rnd()*5); col=Math.floor(rnd()*5); }while(row>=1&&row<=3&&col>=1&&col<=3); }
@@ -699,7 +713,7 @@ function pitchOnce(){ var side=batSide(), pa=G.pa, B=pa.B, P=pa.P, b=B.ab, p=P.a
   /* 傾向觸發：打者或投手的傾向對上這一球，就照傾向走，並且出驚嘆號＋慢動作 */
   var trig=null;
   if(!f){ if(B.tr&&trigTrait(B.tr,t.n,z)) trig={who:B.n,tr:B.tr}; else if(P.tr&&trigTrait(P.tr,t.n,z)) trig={who:P.n,tr:P.tr}; }
-  if(trig){ pitch.trig=1; G.slow=3; addLog('⚡ '+esc(trig.who)+'：'+esc(trig.tr.t),'tr');
+  if(trig){ pitch.trig=1; pitch.tw=trig.who; G.slow=3; addLog('⚡ '+esc(trig.who)+'：'+esc(trig.tr.t),'tr');
     var fx=trig.tr.fx;
     if(fx==='whiff'){ pa.s++; pitch.r='揮空'; pa.pitches.push(pitch); if(pa.s>=3) return endPA('K',B,side); return 1200; }
     if(fx==='gb'){ pitch.r='打進場內'; pa.pitches.push(pitch); return endPA('GO',B,side,true); }
@@ -757,7 +771,7 @@ function askHTML(){ var h='<div class="ask">';
       '<button class="opt" data-a="sub"><b>換投手</b><small>派牛棚上來</small></button></div>'; }
   return h+'</div>'; }
 function zoneHTML(pitches){ var c=''; for(var k=0;k<25;k++){ var rr=Math.floor(k/5), cc=k%5, inz=rr>=1&&rr<=3&&cc>=1&&cc<=3; var ps=(pitches||[]).filter(function(x){ return x.z===k; });
-    c+='<i class="'+(inz?'in':'')+'">'+ps.map(function(x){ return '<em class="'+(x.r==='壞球'||x.r==='敬遠'?'rb':(x.r==='打進場內'?'ri':'rs'))+(x.trig?' trig':'')+(x.glow?' glw':'')+'">'+(x.trig?'!':x.n)+'</em>'; }).join('')+'</i>'; }
+    c+='<i class="'+(inz?'in':'')+'">'+ps.map(function(x){ return '<em class="'+(x.r==='壞球'||x.r==='敬遠'?'rb':(x.r==='打進場內'?'ri':'rs'))+(x.trig?' trig':'')+(x.glow?' glw':'')+'">'+x.n+'</em>'; }).join('')+'</i>'; }
   return '<div class="zg">'+c+'</div>'; }
 function fieldHTML(res){ var o=res&&res.o, pt=res&&res.dir&&SPOT[res.dir]?SPOT[res.dir].slice():null;
   if(pt){ var j=hash((res.desc||'')+G.log.length); pt[0]+=((j%5)-2)*0.8; pt[1]+=(((j>>3)%5)-2)*0.6; }
@@ -775,8 +789,8 @@ function gameView(){ var n=Math.max(INN,G.inn), u=sum(G.score.us), t=sum(G.score
   else {
     var side=batSide(), pa=G.pa, B=pa?pa.B:bAbil(side), P=pa?pa.P:pAbil(side==='us'?'them':'us'), cnt=pa?pa:{b:0,s:0};
     var fresh=pa&&pa.pitches.length, ps=fresh?pa.pitches:(G.last?G.last.pitches:[]), slow=G.slow>1||(!fresh&&G.last&&G.last.slow);
-    h+='<div class="mu2"><div><small>'+G.inn+' 局'+(G.half==='top'?'上・成大守備':'下・成大進攻')+'</small><b>'+esc(B.n)+'</b> <span class="o2">'+(B.ov||ovrOf(B.ab))+'</span><span class="vs">vs</span><b>'+esc(P.n)+'</b> <span class="o2">'+ovrOf(P.ab)+'</span></div>'+
-      '<div class="cnt mono"><span>B <i>'+[0,1,2].map(function(k){ return '<u class="'+(k<cnt.b?'gb':'')+'"></u>'; }).join('')+'</i></span><span>S <i>'+[0,1].map(function(k){ return '<u class="'+(k<cnt.s?'ys':'')+'"></u>'; }).join('')+'</i></span><span>O <i>'+[0,1].map(function(k){ return '<u class="'+(k<G.outs?'ro':'')+'"></u>'; }).join('')+'</i></span></div></div>';
+    h+='<div class="mu2"><div><small>'+G.inn+' 局'+(G.half==='top'?'上・成大守備':'下・成大進攻')+'</small><b>'+esc(B.n)+'</b>'+(ps.some(function(x){ return x.tw===B.n; })?'<span class="exc" title="傾向發動">!</span>':'')+' <span class="o2">'+(B.ov||ovrOf(B.ab))+'</span><span class="vs">vs</span><b>'+esc(P.n)+'</b>'+(ps.some(function(x){ return x.tw===P.n; })?'<span class="exc" title="傾向發動">!</span>':'')+' <span class="o2">'+ovrOf(P.ab)+'</span></div>'+
+      (function(){ var st=Math.round(staminaOf(P,side)*100), c=st>50?'ok':(st>30?'md':'lo'); return '<div class="cntw"><div class="stbar mono '+c+'" title="投手體力：50% 以下投不到最快球速，30% 以下最快只剩最快 −10"><span>投手體力</span><i><u style="width:'+st+'%"></u></i><b>'+st+'%</b></div>'; })()+'<div class="cnt mono"><span>B <i>'+[0,1,2].map(function(k){ return '<u class="'+(k<cnt.b?'gb':'')+'"></u>'; }).join('')+'</i></span><span>S <i>'+[0,1].map(function(k){ return '<u class="'+(k<cnt.s?'ys':'')+'"></u>'; }).join('')+'</i></span><span>O <i>'+[0,1].map(function(k){ return '<u class="'+(k<G.outs?'ro':'')+'"></u>'; }).join('')+'</i></span></div></div></div>';
     h+='<div class="pitchbox'+(slow?' slowmo':'')+'"><div>'+zoneHTML(ps)+'<div class="zl2 mono">進壘點（捕手視角）</div></div>'+
       '<div class="plist">'+(slow?'<div class="slowtag mono">SLOW MOTION</div>':'')+(ps.length?ps.slice().reverse().map(function(x){ return '<div class="'+(x.trig?'trow':'')+'"><span class="mono">'+x.n+'</span><b>'+x.t+'</b><span class="mono">'+x.v+' km/h</span>'+(x.mx?'<span class="vmax mono">MAX!!</span>':'')+'<em class="'+(x.r==='壞球'||x.r==='敬遠'?'rb':(x.r==='打進場內'?'ri':'rs'))+'">'+(x.trig?'⚡ ':'')+x.r+'</em></div>'; }).join(''):'<div class="mut">等待第一球…</div>')+
       (!fresh&&G.last&&G.last.res?'<div class="res2">'+esc(G.last.n)+'：'+(G.last.res.desc?esc(G.last.res.desc)+'，':'')+OUTTXT[G.last.res.o]+(G.last.res.runs?'，得 '+G.last.res.runs+' 分':'')+'</div>':'')+'</div>'+

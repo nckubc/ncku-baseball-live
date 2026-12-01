@@ -670,10 +670,10 @@ function tick(){ clearTimeout(TT); if(!G||G.over){ render(); return; } if(G.leg)
     var a=needAsk(); if(a){ G.ask=a; render(); return; } }
   var wait=pitchOnce(); render(); var dl=delay(wait); if(!G.force) G.slow=0; if(!G.over) TT=setTimeout(tick,dl); }
 /* 球速：我方投手照真實最快球速（VMAX），直球剛好投到最快時標 MAX!!；其他我方投手最快 120～123（依名字固定），不標 MAX。
-   對手依球隊強度大約 117～127。變化球比最快球速慢一截 */
+   對手跟我們差不多：依球隊強度最快 120～130（中正約 120、崑科約 128、全國冠軍 130），不標 MAX。變化球比最快球速慢一截 */
 var VMAX={'黃子承':128,'王曦賢':130,'楊睿升':130,'林正展':125};
 var VOFF={'直球':[0,8],'滑球':[7,13],'曲球':[16,24],'變速':[10,16]};
-function vmaxOf(P){ if(P.me) return VMAX[P.n]||(120+hash(P.n+'|vmax')%4); return Math.max(117,Math.min(127,Math.round(120+(ovrOf(P.ab)-66)/3))); }
+function vmaxOf(P){ if(P.me) return VMAX[P.n]||(120+hash(P.n+'|vmax')%4); return Math.max(120,Math.min(130,Math.round(120+(ovrOf(P.ab)-58)/2.5))); }
 function pitchSpeed(P,type){ var m=vmaxOf(P), o=VOFF[type]||[0,8], v=m-o[0]-Math.floor(rnd()*(o[1]-o[0]+1)); return {v:v, max:!!(P.me&&VMAX[P.n]&&type==='直球'&&v===m)}; }
 function pickType(){ var tot=0; PT.forEach(function(p){ tot+=p.w; }); var r=rnd()*tot; for(var i=0;i<PT.length;i++){ r-=PT[i].w; if(r<=0) return PT[i]; } return PT[0]; }
 /* 擊球方向 → 小球場上的座標（本壘 50,92；一壘 60.2,81.8；二壘 50,71.6；三壘 39.8,81.8；全壘打牆半徑 64）

@@ -1,0 +1,222 @@
+# -*- coding: utf-8 -*-
+"""產生 deck.json：球員卡牌遊戲的資料。
+- 每位球員的基本能力（打者 8 項／投手 8 項），用整季數據＋全國賽逐球紀錄算
+- 每一場、每位球員一張「場次卡」，依那場表現分 藍／黃／紅／紫
+- 特殊卡：全壘打、逆轉、關鍵三振這類「某一個瞬間」
+全部只用比賽結果（安打、長打、保送、三振、失分、局數、盜壘），不用球種、落點。
+用法：python build_deck.py   （需要網路，會讀雲端比賽紀錄）"""
+import json, re, sys, os, collections, datetime, importlib.util
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+spec = importlib.util.spec_from_file_location('bc', os.path.join(HERE, 'build_cards.py'))
+bc = importlib.util.module_from_spec(spec); spec.loader.exec_module(bc)
+
+SINCE = bc.SINCE
+HIT = {'1B', '2B', '3B', 'HR'}
+K_OUT = ('三振看', '三振揮')
+AB_BAT = ['打擊', '力量', '選球', '上壘', '關鍵', '抗三振', '跑壘', '穩定']
+AB_PIT = ['控球', '三振', '壓制', '防禦', '耐力', '好球', '關鍵', '穩定']
+
+def clamp(v, lo=40, hi=95): return max(lo, min(hi, v))
+def shrink(v, n, full):   # 樣本少的往 62 靠，避免 1 打數 1 安就變神
+    w = min(1.0, n / float(full)); return 62 + (v - 62) * w
+def f3(x):
+    try: return float(str(x).replace('%', ''))
+    except Exception: return None
+def ip_outs(s):
+    m = re.match(r'^(\d+)(?:\.(\d))?$', str(s or '').strip())
+    return int(m.group(1)) * 3 + int(m.group(2) or 0) if m else 0
+
+def game_lines(g):
+    """一場比賽裡，成大每位球員的打擊／投球紀錄＋特殊瞬間"""
+    us = bc.our_side(g); them = 'home' if us == 'away' else 'away'
+    ev = g.get('events') or []
+    ids = {}
+    for sd in ('home', 'away'):
+        t = (g.get('teams') or {}).get(sd) or {}
+        for p in (t.get('lineup') or []) + (t.get('bench') or []):
+            if p and p.get('id'): ids[p['id']] = bc.pk(p.get('name'))
+    pos = {}
+    for p in ((g.get('teams') or {}).get(us) or {}).get('lineup') or []:
+        if p and p.get('pos'): pos[bc.pk(p.get('name'))] = p['pos']
+    bat = collections.defaultdict(collections.Counter); pit = collections.defaultdict(collections.Counter)
+    cur = {}
+    for sd in ('home', 'away'):
+        lu = ((g.get('teams') or {}).get(sd) or {}).get('lineup') or []
+        tp = next((p for p in lu if p and p.get('pos') == 'P'), None)
+        f = next((e for e in ev if e.get('type') == 'sub' and e.get('kind') == '投手更換' and bc.side_of_sub(e) == sd and e.get('outPlayerName')), None)
+        cur[sd] = f['outPlayerName'] if f else (tp['name'] if tp else '')
+    nx = [j for j, x in enumerate(ev) if x.get('type') != 'sub']
+    for i, e in enumerate(ev):
+        tp = e.get('type')
+        if tp == 'sub':
+            if e.get('kind') == '投手更換': cur[bc.side_of_sub(e)] = e.get('inPlayerName')
+            continue
+        if e.get('fieldingTeam') and e.get('pitcherName'): cur[e['fieldingTeam']] = e['pitcherName']
+        if tp == 'steal' and e.get('battingTeam') == us:
+            who = ids.get(((e.get('basesBefore') or {}).get(str(e.get('from'))) or ''), '')
+            if who:
+                ok = str(e.get('result') or '') in ('成功', '安全')
+                bat[who]['SB' if ok else 'CS'] += 1
+            continue
+        o = e.get('outcome') if tp == 'battedball' else (e.get('finalOutcome') if tp == 'pitch' else None)
+        b = e.get('basesBefore') or {}; risp = bc.on(b, 2) or bc.on(b, 3)
+        if e.get('battingTeam') == us and o:
+            x = bat[bc.pk(e.get('batterName'))]; x['PA'] += 1
+            if o in HIT: x['H'] += 1; x[o] += 1
+            if o in ('BB', 'HBP'): x['BB'] += 1
+            if o in K_OUT: x['K'] += 1
+            if o not in ('BB', 'HBP', 'SH', 'SF'): x['AB'] += 1
+            x['RBI'] += int(e.get('rbi') or 0)
+            if risp: x['RISP'] += 1; x['RISP_H'] += 1 if o in HIT else 0
+        if e.get('fieldingTeam') == us and tp in ('pitch', 'battedball', 'steal', 'pickoff', 'wp'):
+            p = pit[bc.pk(cur.get(us))]
+            k = nx.index(i); ob = int(e.get('outsBefore') or 0); outs = max(0, 3 - ob)
+            if k + 1 < len(nx):
+                e1 = ev[nx[k + 1]]
+                if e1.get('inningBefore') == e.get('inningBefore') and e1.get('halfBefore') == e.get('halfBefore'): outs = max(0, int(e1.get('outsBefore') or 0) - ob)
+            p['outs'] += outs; p['R'] += bc.runs_of(e)
+            if tp == 'pitch':
+                p['NP'] += 1
+                if str(e.get('pitchResult') or '') not in ('ball', 'hbp'): p['STR'] += 1
+            if o:
+                p['BF'] += 1
+                if o in K_OUT: p['K'] += 1
+                if o in ('BB', 'HBP'): p['BB'] += 1
+                if o in HIT: p['H'] += 1
+                if risp: p['RISP'] += 1; p['RISP_OK'] += 0 if (o in HIT or o in ('BB', 'HBP')) else 1
+    return us, them, bat, pit, pos
+
+def bat_line(x):
+    s = '%d 打數 %d 安' % (x['AB'], x['H'])
+    extra = []
+    if x['HR']: extra.append('%d 轟' % x['HR'])
+    if x['RBI']: extra.append('%d 打點' % x['RBI'])
+    if x['3B']: extra.append('%d 三安' % x['3B'])
+    if x['2B']: extra.append('%d 二安' % x['2B'])
+    if x['BB']: extra.append('%d 保送' % x['BB'])
+    if x['K']: extra.append('%d 三振' % x['K'])
+    if x['SB']: extra.append('%d 盜壘' % x['SB'])
+    return s + ('・' + '・'.join(extra[:3]) if extra else '')
+def pit_line(x):
+    ip = '%d.%d' % (x['outs'] // 3, x['outs'] % 3) if x['outs'] % 3 else str(x['outs'] // 3)
+    s = '%s 局 %s' % (ip, '無失分' if x['R'] == 0 else '失 %d 分' % x['R'])
+    return s + ('・%d 三振' % x['K'] if x['K'] else '') + ('・%d 保送' % x['BB'] if x['BB'] and len(s) < 12 else '')
+def bat_tier(x):
+    sc = x['H'] * 2 + x['2B'] + x['3B'] * 2 + x['HR'] * 4 + x['BB'] + x['RBI'] + x['SB'] * 0.5 - x['K'] - (x['AB'] - x['H']) * 0.5
+    if x['PA'] >= 3 and x['H'] == 0 and (x['K'] >= 2 or sc <= -2): return 'b'
+    if sc >= 9: return 'p'
+    if sc >= 4.5: return 'r'
+    return 'y'
+def pit_tier(x):
+    sc = x['outs'] / 3.0 * 2 + x['K'] - x['R'] * 2 - x['BB'] * 0.5
+    if (x['R'] >= 3 and x['outs'] < 6) or sc <= -3: return 'b'
+    if (x['outs'] >= 12 and x['R'] <= 1) or sc >= 10: return 'p'
+    if sc >= 4: return 'r'
+    return 'y'
+
+SKILL = {'hr': ['一棒定江山', '一場一次：這個打席必定是長打以上'],
+         'clutch': ['逆轉之心', '一場一次：落後或平手時，這個打席安打機率大增'],
+         'k': ['火消', '一場一次：這個打者必定三振'],
+         'save': ['關門', '一場一次：這半局對手打擊大幅下降']}
+
+def main():
+    players = json.load(open(os.path.join(HERE, 'players.json'), encoding='utf-8'))
+    regions = {}
+    rp = os.path.join(HERE, 'crop_regions.json')
+    if os.path.exists(rp): regions = json.load(open(rp, encoding='utf-8'))
+    lst = bc.get({'action': 'list'}).get('games') or []
+    games = [g for g in lst if str(g.get('date') or '') >= SINCE]
+    tot_bat = collections.defaultdict(collections.Counter); tot_pit = collections.defaultdict(collections.Counter)
+    games_hit = collections.Counter(); games_played = collections.Counter(); posc = collections.defaultdict(collections.Counter)
+    cards = []; gl = []
+    for g0 in games:
+        gid = g0['gameId']; g = bc.get({'action': 'latest', 'gameId': gid}).get('game')
+        if not g or len(g.get('events') or []) < 20: continue
+        us, them, bat, pit, pos = game_lines(g)
+        opp = bc.short(((g.get('teams') or {}).get(them) or {}).get('name') or '')
+        date = str(g.get('date') or '')
+        gl.append({'gid': gid, 'date': date, 'opp': opp})
+        for n, p in pos.items(): posc[n][p] += 1
+        for n, x in bat.items():
+            if n not in players: continue
+            tot_bat[n].update(x); games_played[n] += 1; games_hit[n] += 1 if x['H'] else 0
+            if x['PA']:
+                cards.append({'id': 'b_%s_%s' % (gid, n), 'p': n, 'kind': 'bat', 't': bat_tier(x), 'gid': gid, 'date': date, 'opp': opp,
+                              'big': '%d/%d' % (x['H'], x['AB']), 'line': bat_line(x)})
+        for n, x in pit.items():
+            if n not in players or not (x['outs'] or x['BF']): continue
+            tot_pit[n].update(x)
+            ip = '%d.%d' % (x['outs'] // 3, x['outs'] % 3) if x['outs'] % 3 else str(x['outs'] // 3)
+            cards.append({'id': 'p_%s_%s' % (gid, n), 'p': n, 'kind': 'pit', 't': pit_tier(x), 'gid': gid, 'date': date, 'opp': opp,
+                          'big': ip, 'line': pit_line(x)})
+        # 特殊卡：用名場面卡（傳說）的規則挑「瞬間」
+        for n, cs in bc.game_cards(g, gid).items():
+            if n not in players: continue
+            for c in cs:
+                if c.get('rar') != 'l' or re.match(r'^(失誤上壘|野手選擇|保送|觸身)', c['lb']): continue
+                lb = c['lb']; kind = c.get('kind')
+                sk = 'hr' if lb.startswith('全壘打') else ('save' if ('救援' in lb or '關門' in lb) else ('k' if '三振' in lb else 'clutch'))
+                main_lb = re.sub(r'（.*?）', '', lb)
+                cards.append({'id': 's_%s_%s_%d' % (gid, n, c['ei']), 'p': n, 'kind': kind, 't': 's', 'gid': gid, 'date': date, 'opp': opp,
+                              'big': 'HR' if sk == 'hr' else ('K' if sk == 'k' else ('SV' if sk == 'save' else '!')),
+                              'line': '%s・%s' % (c['inn'].replace('上', ' 局上').replace('下', ' 局下'), main_lb), 'skill': SKILL[sk], 'sk': sk})
+    out_players = {}
+    for n, v in players.items():
+        if n.startswith('_'): continue
+        st = v.get('stats') or {}; sb = st.get('bat') or {}; spt = st.get('pit') or {}
+        tb = tot_bat[n]; tp = tot_pit[n]
+        roles = []; base = {}
+        if sb or tb['PA']:
+            roles.append('bat')
+            avg = f3(sb.get('打擊率')) or (tb['H'] / tb['AB'] if tb['AB'] else .25)
+            obp = f3(sb.get('上壘率')) or ((tb['H'] + tb['BB']) / tb['PA'] if tb['PA'] else .33)
+            slg = f3(sb.get('長打率')) or avg
+            g_ = int(sb.get('出賽') or games_played[n] or 1)
+            rbi = int(sb.get('打點') or tb['RBI'] or 0); hr = int(sb.get('全壘打') or 0)
+            pa_est = max(tb['PA'], int(round(g_ * 2.6)))
+            kp = tb['K'] / tb['PA'] if tb['PA'] else .2
+            risp = (tb['RISP_H'] + 1) / (tb['RISP'] + 4.0)
+            raw = [45 + (avg - .2) / .3 * 45,
+                   45 + (slg - avg) / .4 * 48 + hr * 3,
+                   45 + (obp - avg) / .22 * 48,
+                   45 + (obp - .25) / .37 * 50,
+                   48 + rbi / float(g_) / 1.4 * 40 + (risp - .25) * 40,
+                   92 - kp * 140,
+                   60 + tb['SB'] * 6 - tb['CS'] * 5,
+                   50 + (games_hit[n] / float(games_played[n]) if games_played[n] else .5) * 40]
+            base['bat'] = [int(round(clamp(shrink(r, pa_est, 22)))) for r in raw]
+        if spt or tp['outs']:
+            roles.append('pit')
+            outs = ip_outs(spt.get('局數')) or tp['outs']; ipf = max(outs / 3.0, .34)
+            bb = int(spt.get('保送') or tp['BB'] or 0); k = int(spt.get('三振') or tp['K'] or 0)
+            ra9 = f3(spt.get('每九局失分')); ra9 = ra9 if ra9 is not None else (tp['R'] * 9 / ipf)
+            app = int(spt.get('出賽') or 1); strp = f3(spt.get('好球率')) or (tp['STR'] * 100.0 / tp['NP'] if tp['NP'] else 60)
+            h9 = tp['H'] * 9 / (tp['outs'] / 3.0) if tp['outs'] else 9
+            rok = (tp['RISP_OK'] + 1) / (tp['RISP'] + 2.0)
+            raw = [95 - bb * 9 / ipf * 4.5,
+                   45 + k * 9 / ipf * 4,
+                   95 - h9 * 3.5,
+                   95 - ra9 * 4,
+                   45 + ipf / app * 14,
+                   45 + (strp - 48) * 2.2,
+                   45 + rok * 45,
+                   55 + (1 - min(1, ra9 / 15.0)) * 35]
+            base['pit'] = [int(round(clamp(shrink(r, outs, 30)))) for r in raw]
+        pos = (posc[n].most_common(1)[0][0] if posc[n] else ('P' if roles == ['pit'] else ''))
+        ph = (v.get('photo') or '').replace('img/', '')
+        season = {}
+        if 'bat' in base:
+            season['bat'] = {'big': (sb.get('打擊率') or '—'), 'txt': '整季打擊率' + ('・%d 轟' % hr if hr else '') + ('・%d 打點' % rbi if rbi else '')}
+        if 'pit' in base:
+            season['pit'] = {'big': str(spt.get('每九局失分') or '—'), 'txt': '每九局失分・%s 局・%d 三振' % (spt.get('局數') or '0', k)}
+        out_players[n] = {'season': season, 'num': str(v.get('num') or ''), 'dept': v.get('dept') or '', 'ph': ph, 'pos': pos, 'roles': roles, 'base': base,
+                          'crop': regions.get(ph)}
+    for c in cards: c['skill'] = c.get('skill')
+    data = {'built': datetime.datetime.now().isoformat(timespec='seconds'), 'since': SINCE, 'ab': {'bat': AB_BAT, 'pit': AB_PIT},
+            'games': gl, 'players': out_players, 'cards': cards}
+    json.dump(data, open(os.path.join(HERE, 'deck.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    cnt = collections.Counter(c['t'] for c in cards)
+    print('players', len(out_players), 'cards', len(cards), dict(cnt))
+
+if __name__ == '__main__': main()

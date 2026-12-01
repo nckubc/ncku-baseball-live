@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>成大球員卡</title>
+<meta name="theme-color" content="#0f0f11">
+<link rel="icon" href="favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@300;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0f11;--panel:#17171a;--line:#ffffff1c;--fg:#f4f1ea;--mut:#8f887c;--red:#ff3d1f;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans TC",system-ui,sans-serif;}
+body{min-height:100dvh;padding-bottom:calc(70px + env(safe-area-inset-bottom));}
+button{font:inherit;color:inherit;cursor:pointer}
+.mono{font-family:"JetBrains Mono",monospace}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 16px 24px}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;max-width:1100px;margin:0 auto}
+header h1{margin:0;font:700 18px "Space Grotesk","Noto Sans TC";letter-spacing:2px}
+header h1 b{color:var(--red)}
+header a{margin-left:auto;color:var(--mut);font-size:12.5px;text-decoration:none;border:1px solid var(--line);padding:5px 10px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;background:#0f0f11f2;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(8px)}
+nav button{flex:1;height:58px;border:0;background:none;color:var(--mut);font-size:12.5px;font-weight:700;letter-spacing:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button i{font:700 9px "JetBrains Mono";letter-spacing:2px;font-style:normal;opacity:.7}
+nav button.on{color:#fff;box-shadow:inset 0 2px 0 var(--red)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:4px;vertical-align:2px}
+h2{font:700 16px "Space Grotesk","Noto Sans TC";letter-spacing:2px;margin:6px 0 4px}
+.sub{color:var(--mut);font-size:12.5px;line-height:1.6;margin-bottom:14px}
+.btn{height:40px;padding:0 16px;border:1px solid #ffffff40;background:none;color:#fff;font-weight:700;letter-spacing:1px}
+.btn.pri{background:var(--red);border-color:var(--red)}
+.btn:disabled{opacity:.35;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ===== 卡片（v6 設計） ===== */
+.flip{width:280px;height:350px;perspective:1200px;cursor:pointer;flex:0 0 auto}
+.fi{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.fi>.card{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fi>.card.back{transform:rotateY(180deg)}
+.card{--tc:#8f8a82;position:relative;width:280px;height:350px;overflow:hidden;background:#0f0f11;color:#fff;box-shadow:0 20px 44px #000b;}
+.card::before{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;border:1px solid #ffffff1c;}
+.L0{position:absolute;right:-14px;top:-30px;font:700 196px/0.8 "Space Grotesk";letter-spacing:-12px;color:var(--red);z-index:0;user-select:none}
+.L1{position:absolute;left:38px;top:50px;width:222px;height:206px;border:1px solid #ffffff2e;z-index:1}
+.L2{position:absolute;left:28px;top:40px;width:222px;height:206px;z-index:2;background:#1d1d21 no-repeat;box-shadow:0 14px 30px #000c;overflow:hidden}
+.L2::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 55%,#0008)}
+.L2.none{background:repeating-linear-gradient(135deg,#1c1c20 0 10px,#19191c 10px 20px)}
+.L2.none b{position:absolute;left:0;right:0;top:40px;text-align:center;font:700 110px/1 "Space Grotesk";color:#ffffff10}
+.L3{position:absolute;right:16px;top:196px;width:88px;height:66px;z-index:4;background:#222 no-repeat;border:3px solid #0f0f11;box-shadow:0 10px 22px #000d}
+.L3t{position:absolute;right:19px;top:264px;z-index:4;font-size:7.5px;letter-spacing:1px;color:#ffffffa8}
+.top{position:absolute;left:28px;top:14px;z-index:3;display:flex;align-items:center;gap:7px;font-size:8.5px;letter-spacing:1.5px;background:#0f0f11;padding:3px 8px 3px 0;white-space:nowrap}
+.top em{font-style:normal;font-weight:700;background:#fff;color:#000;padding:0 4px}
+.top em.dn{background:#ff8a8a}.top em.max{background:#555;color:#eee}
+.nm{position:absolute;left:20px;top:224px;z-index:5;line-height:1}
+.nm b{display:block;font-size:32px;font-weight:900;letter-spacing:3px;text-shadow:0 4px 14px #000c;white-space:nowrap}
+.nm span{display:block;font-size:8.5px;letter-spacing:1.5px;color:#ffffffb0;margin-top:7px}
+.bt{position:absolute;left:20px;right:20px;bottom:16px;z-index:3;display:flex;align-items:flex-end;gap:12px}
+.ovr b{display:block;font:500 34px/0.85 "Space Grotesk";color:var(--red);letter-spacing:-1px}
+.ovr small{display:block;font:700 7px "JetBrains Mono";letter-spacing:2px;color:#ffffff90;margin-top:4px}
+.tbar{display:block;width:22px;height:4px;background:var(--tc);margin-top:5px}
+.st{flex:1;min-width:0;border-left:1px solid #ffffff30;padding-left:12px}
+.st b{display:block;font:300 20px/1 "Space Grotesk"}
+.st span{display:block;font-size:8.5px;font-weight:700;letter-spacing:.5px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oct{width:64px;height:64px;flex:0 0 auto;margin:0 -6px -4px 0}
+.oct svg,.boct svg{display:block;width:100%;height:100%;overflow:visible}
+.sk{position:absolute;right:16px;top:196px;width:100px;z-index:4;background:#0f0f11;padding:7px 8px;font-size:8.5px;line-height:1.5;box-shadow:0 10px 22px #000d;border-top:2px solid #ffc21a}
+.sk b{display:block;font-size:10px;letter-spacing:1px;margin-bottom:2px}
+.base{--tc:#8f8a82}.y{--tc:#ffc21a}.r{--tc:#ff3d1f}.p{--tc:#8a5cff}.b{--tc:#2b6bff}
+.s .tbar,.tb-s{background:linear-gradient(90deg,#ff3d1f,#ffc21a,#2b6bff,#8a5cff);animation:hue 4s linear infinite}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+.bnm{position:absolute;left:20px;right:20px;top:40px;display:flex;align-items:baseline;gap:8px;z-index:3}
+.bnm b{font-size:22px;font-weight:900;letter-spacing:2px;white-space:nowrap}
+.bnm span{font-size:8.5px;color:#ffffffa0;letter-spacing:1px}
+.bnm em{margin-left:auto;font:500 30px/1 "Space Grotesk";font-style:normal;color:var(--red);white-space:nowrap}
+.bnm em small{font-size:7px;letter-spacing:2px;color:#ffffff90;margin-left:3px}
+.bnm .tbar{display:inline-block;width:18px;height:3px;margin:0 0 3px 4px;vertical-align:middle}
+.boct{position:absolute;left:50%;top:70px;width:168px;height:168px;margin-left:-84px;z-index:3}
+.boct .bl{font:700 9px "Noto Sans TC";fill:#ffffffb8}
+.boct .bv{font:700 9.5px "JetBrains Mono";fill:#fff}
+.bars{position:absolute;left:20px;right:20px;top:252px;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;z-index:3}
+.bars div{display:flex;align-items:center;gap:6px;font-size:8.5px}
+.bars span{width:30px;color:#ffffffb0}
+.bars i{flex:1;height:3px;background:#ffffff1a}
+.bars u{display:block;height:100%;background:var(--red)}
+.bars b{width:16px;text-align:right;font-size:8.5px}
+.bft{position:absolute;left:20px;right:20px;bottom:16px;display:flex;justify-content:space-between;gap:8px;font-size:8px;letter-spacing:1px;color:#ffffffa0;border-top:1px solid #ffffff24;padding-top:7px;z-index:3}
+.bft span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 縮小版（收藏、打線） */
+.mini{transform:scale(.5);transform-origin:0 0}
+.minibox{width:140px;height:175px;position:relative;flex:0 0 auto}
+/* 卡背（還沒翻開） */
+.cback{width:280px;height:350px;background:#0f0f11;border:1px solid #ffffff24;position:relative;overflow:hidden;box-shadow:0 20px 44px #000b}
+.cback::before{content:"";position:absolute;inset:14px;border:1px solid #ffffff1f}
+.cback b{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:700 120px/1 "Space Grotesk";color:var(--red);letter-spacing:-6px}
+.cback span{position:absolute;left:0;right:0;bottom:28px;text-align:center;font:700 9px "JetBrains Mono";letter-spacing:4px;color:#ffffff80}
+
+/* ===== 抽卡 ===== */
+.draw{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:10px 0 18px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:10px}
+.slot .res{font-size:12.5px;text-align:center;min-height:36px;line-height:1.5}
+.slot .res b{color:#fff}
+.slot .res .up{color:#7ee08a}.slot .res .dn{color:#ff8a8a}.slot .res .mx{color:var(--mut)}
+.reveal{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+.big-cta{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 0}
+.cd{font:500 13px "JetBrains Mono";color:var(--mut)}
+
+/* ===== 收藏 ===== */
+.filt{display:flex;gap:6px;margin:4px 0 14px;flex-wrap:wrap}
+.filt button{height:30px;padding:0 12px;border:1px solid var(--line);background:none;color:var(--mut);font-size:12px}
+.filt button.on{border-color:#fff;color:#fff}
+.coll{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 12px}
+.ci{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+.ci .cnt{font-size:11px;color:var(--mut)}
+.ci .cnt b{color:#fff}
+/* 彈出 */
+.sheetBack{position:fixed;inset:0;z-index:80;background:#000c;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px 12px 90px}
+.sheet{width:min(760px,100%);background:var(--panel);border:1px solid var(--line);padding:16px}
+.sheet .x{float:right;border:0;background:none;color:var(--mut);font-size:22px;line-height:1}
+.cards-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.lock{width:140px;height:175px;border:1px dashed #ffffff26;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#ffffff55;font-size:11px;text-align:center;padding:8px}
+.lock i{display:block;width:22px;height:4px}
+.lvl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 4px;font-size:12.5px;color:var(--mut)}
+.lvl b{color:#fff;font:500 22px "Space Grotesk"}
+
+/* ===== 打線 ===== */
+.lu{display:grid;grid-template-columns:1fr;gap:6px;max-width:560px}
+.lr{display:flex;align-items:center;gap:10px;border:1px solid var(--line);padding:8px 10px;background:#141417;cursor:pointer}
+.lr .o{width:22px;font:700 14px "Space Grotesk";color:var(--mut)}
+.lr .n{flex:1;min-width:0}
+.lr .n b{font-size:15px;letter-spacing:1px}
+.lr .n small{display:block;font-size:10.5px;color:var(--mut)}
+.lr .v{font:500 22px "Space Grotesk";color:var(--red)}
+.lr .f{font-size:10.5px;width:30px;text-align:right}
+.lr .f.up{color:#7ee08a}.lr .f.dn{color:#ff8a8a}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin-top:10px}
+.teamovr{font:500 40px "Space Grotesk";color:var(--red)}
+
+/* ===== 對戰 ===== */
+.ladder{display:grid;gap:8px;max-width:560px}
+.ld{display:flex;align-items:center;gap:12px;border:1px solid var(--line);padding:12px 14px;background:#141417}
+.ld .nmx{flex:1}
+.ld .nmx b{font-size:16px;letter-spacing:2px}
+.ld .nmx small{display:block;font-size:11px;color:var(--mut)}
+.ld .rt{font:500 22px "Space Grotesk";color:#ffffffa0}
+.ld.lk{opacity:.4}
+.ld.cl .rt{color:#7ee08a}
+.game{max-width:720px;margin:0 auto}
+.sbd{display:grid;grid-template-columns:70px repeat(var(--n),1fr) 40px;border:1px solid var(--line);font:500 14px "Space Grotesk";text-align:center}
+.sbd div{padding:6px 2px;border-bottom:1px solid #ffffff10}
+.sbd .h{font:700 9px "JetBrains Mono";color:var(--mut);letter-spacing:1px}
+.sbd .t{text-align:left;padding-left:10px;font:700 13px "Noto Sans TC"}
+.sbd .R{color:var(--red);font-weight:700}
+.sbd .cur{background:#ffffff0d}
+.sit{display:flex;gap:14px;align-items:center;margin:14px 0;flex-wrap:wrap}
+.dia{width:84px;height:62px;position:relative;flex:0 0 auto}
+.dia i{position:absolute;width:16px;height:16px;transform:rotate(45deg);border:1.5px solid #ffffff60}
+.dia i.on{background:var(--red);border-color:var(--red)}
+.dia .b1{right:8px;top:24px}.dia .b2{left:34px;top:4px}.dia .b3{left:8px;top:24px}
+.outs{display:flex;gap:5px}
+.outs i{width:10px;height:10px;border-radius:50%;border:1.5px solid #ffffff60}
+.outs i.on{background:#fff;border-color:#fff}
+.mu{flex:1;min-width:220px;font-size:13px;line-height:1.7}
+.mu b{font-size:15px}
+.mu .vs{color:var(--mut);margin:0 6px}
+.mu small{color:var(--mut)}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.ctrl .btn{flex:1;min-width:120px}
+.ask{border:1px solid var(--red);padding:12px;margin:10px 0;background:#ff3d1f12}
+.ask .q{font-size:13.5px;font-weight:700;margin-bottom:8px}
+.log{border-top:1px solid var(--line);margin-top:10px;max-height:46dvh;overflow-y:auto}
+.log div{padding:7px 2px;border-bottom:1px solid #ffffff0d;font-size:13px;line-height:1.5}
+.log div small{color:var(--mut);font-family:"JetBrains Mono";font-size:10.5px;margin-right:8px}
+.log .sc{color:#fff;font-weight:700}
+.log .sc::after{content:" ●";color:var(--red)}
+.log .op{color:#ffb4a8}
+.banner{text-align:center;padding:18px;border:1px solid var(--line);margin:12px 0}
+.banner b{display:block;font:700 34px "Space Grotesk","Noto Sans TC";letter-spacing:4px}
+.banner.win b{color:var(--red)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99;background:#fff;color:#000;font-weight:700;font-size:13px;padding:8px 14px;max-width:90vw;text-align:center}
+@media(max-width:620px){
+  .draw .flip,.draw .cback{transform:scale(.78);transform-origin:top center;margin-bottom:-77px}
+  .wrap{padding:10px 12px 20px}
+}
+</style>
+</head>
+<body>
+<header><h1>NCKU <b>CARDS</b>・成大球員卡</h1><a href="./">回首頁</a></header>
+<div class="wrap" id="app"><div class="sub">載入中…</div></div>
+<nav id="nav">
+  <button data-v="draw">抽卡<i>DAILY</i></button>
+  <button data-v="coll">收藏<i>COLLECTION</i></button>
+  <button data-v="lineup">打線<i>LINEUP</i></button>
+  <button data-v="play">對戰<i>PLAY</i></button>
+</nav>
+<script>
+(function(){
+'use strict';
+/* =========================================================
+   成大球員卡：資料來自 deck.json（build_deck.py 產生，只用比賽結果）
+   進度只存在這台裝置（localStorage）
+   ========================================================= */
+var D=null, ST=null, VIEW='draw', KEY='ncku_deck_v1';
+var TIER={base:'基本卡',y:'黃卡',r:'紅卡',p:'紫卡',b:'藍卡',s:'特殊卡'};
+var INC={y:1,r:2,p:3,s:3,b:-1}, CAP={y:4,r:8,p:12,s:15};
+var W={y:55,r:25,p:11,b:7,s:2};          /* 抽到的機率：黃 > 紅 > 紫 > 藍 > 特殊 */
+var DAILY=3;                              /* 每天抽幾張 */
+var LADDER=[{n:'屏大',r:66},{n:'中正',r:70},{n:'高醫',r:74},{n:'崑科',r:77},{n:'義守',r:80},{n:'全國冠軍',r:86}];
+var INN=5;
+var DEV=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/[?&]dev=1/.test(location.search);
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function load(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'null'); if(o&&typeof o==='object') return o; }catch(e){} return {owned:[],day:'',today:[],lineup:null,pitcher:null,ladder:0,rec:{w:0,l:0}}; }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(ST)); }catch(e){} }
+function today(){ var d=new Date(Date.now()+8*3600000); return d.toISOString().slice(0,10); }
+function toast(t){ var o=document.querySelector('.toast'); if(o) o.remove(); var d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(function(){ d.remove(); },2600); }
+function hash(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function rnd(){ return Math.random(); }
+
+/* ---------- 能力：基本值＋收集到的卡（每種顏色有上限） ---------- */
+function cardById(id){ return D.byId[id]; }
+function levelOf(p,kind){ var L=0, seen={};
+  ST.owned.forEach(function(id){ var c=cardById(id); if(!c||c.p!==p||c.kind!==kind||seen[id]) return; seen[id]=1;
+    if(c.t==='b') L=Math.max(-3,L-1); else { var cap=CAP[c.t]; if(L<cap) L=Math.min(cap,L+INC[c.t]); } });
+  return L; }
+function abil(p,kind){ var P=D.players[p], b=(P.base||{})[kind]; if(!b) return null; var L=levelOf(p,kind); return b.map(function(v){ return Math.max(30,Math.min(99,v+L)); }); }
+function ovrOf(ab){ return Math.round(ab.reduce(function(a,b){ return a+b; },0)/ab.length); }
+function form(p){ return (hash(p+today())%9)-4; }   /* 今日狀態 −4～+4 */
+function bestTier(p,kind){ var o={s:5,p:4,r:3,y:2,b:1}, best='base', bv=0; ST.owned.forEach(function(id){ var c=cardById(id); if(c&&c.p===p&&c.kind===kind&&o[c.t]>bv){ bv=o[c.t]; best=c.t; } }); return best; }
+/* 抽到這張會怎樣（抽之前算） */
+function effectOf(c){ if(ST.owned.indexOf(c.id)>=0) return {d:0,why:'重複'}; var L=levelOf(c.p,c.kind);
+  if(c.t==='b'){ var n=Math.max(-3,L-1); return {d:n-L,why:n===L?'已到下限':''}; }
+  var cap=CAP[c.t]; if(L>=cap) return {d:0,why:'已達'+TIER[c.t]+'上限'}; return {d:Math.min(cap,L+INC[c.t])-L,why:''}; }
+
+/* ---------- 卡片畫面 ---------- */
+function oct(ab){ var cx=50,cy=50,R=34,out='';
+  function a(i){ return -Math.PI/2+Math.PI/8+i*Math.PI/4; } function pt(i,f){ return [cx+Math.cos(a(i))*R*f, cy+Math.sin(a(i))*R*f]; } function P(q){ return q[0].toFixed(1)+','+q[1].toFixed(1); }
+  var q=[]; for(var i=0;i<8;i++) q.push(P(pt(i,1))); out+='<polygon points="'+q.join(' ')+'" fill="none" stroke="#ffffff55" stroke-width="1.2"/>';
+  out+='<polygon points="'+ab.map(function(v,i){ return P(pt(i,Math.max(.12,Math.min(1,(v-40)/60)))); }).join(' ')+'" fill="#ff3d1f" fill-opacity=".85"/>';
+  return '<svg viewBox="0 0 100 100">'+out+'</svg>'; }
+function octBig(ab,L){ var cx=100,cy=100,R=62,out='';
+  function a(i){ return -Math.PI/2+Math.PI/8+i*Math.PI/4; } function pt(i,f){ return [cx+Math.cos(a(i))*R*f, cy+Math.sin(a(i))*R*f]; } function P(q){ return q[0].toFixed(1)+','+q[1].toFixed(1); }
+  [1,.75,.5,.25].forEach(function(k){ var q=[]; for(var i=0;i<8;i++) q.push(P(pt(i,k))); out+='<polygon points="'+q.join(' ')+'" fill="none" stroke="#ffffff'+(k===1?'66':'1f')+'" stroke-width="'+(k===1?1.4:1)+'"/>'; });
+  out+='<polygon points="'+ab.map(function(v,i){ return P(pt(i,Math.max(.12,Math.min(1,(v-40)/60)))); }).join(' ')+'" fill="#ff3d1f" fill-opacity=".85"/>';
+  for(var i=0;i<8;i++){ var c=Math.cos(a(i)), s=Math.sin(a(i)), x=cx+c*(R+9), y=cy+s*(R+9)+4, an=c>0.2?'start':(c<-0.2?'end':'middle'); if(s<-0.5) y-=3; if(s>0.5) y+=5;
+    out+='<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="'+an+'"><tspan class="bl">'+L[i]+' </tspan><tspan class="bv">'+ab[i]+'</tspan></text>'; }
+  return '<svg viewBox="0 0 200 200">'+out+'</svg>'; }
+function panelBg(ph,f){ var PW=222,PH=206,S=Math.max(Math.max(PW,PH)*1.02,50/f[2]),x=PW*0.45-f[0]*S,y=PH*0.36-f[1]*S; x=Math.min(0,Math.max(PW-S,x)); y=Math.min(0,Math.max(PH-S,y));
+  return 'background-image:url(img_hd/'+ph+');background-size:'+S.toFixed(0)+'px '+S.toFixed(0)+'px;background-position:'+x.toFixed(1)+'px '+y.toFixed(1)+'px'; }
+function zoomBg(ph,d){ var ZW=82,ZH=60,z=Math.min(ZW/d[2],ZH/d[3]);
+  return 'background-image:url(img_hd/'+ph+');background-size:'+z.toFixed(0)+'px '+z.toFixed(0)+'px;background-position:'+(ZW/2-d[0]*z).toFixed(1)+'px '+(ZH/2-d[1]*z).toFixed(1)+'px'; }
+function shortDate(d){ var m=/\d{4}-(\d{2})-(\d{2})/.exec(d||''); return m?m[1]+'.'+m[2]:''; }
+/* v：{p, kind, t, big, line, pill, bonus, ab, ovr, skill} */
+function view(c,opt){ opt=opt||{}; var P=D.players[c.p], ab=opt.ab||abil(c.p,c.kind)||[60,60,60,60,60,60,60,60];
+  return {p:c.p, kind:c.kind, t:c.t||'base', big:c.big, line:c.line, pill:c.gid?('VS '+c.opp+' · '+shortDate(c.date)):'2026 SEASON', skill:c.skill, ab:ab, ovr:ovrOf(ab), bonus:opt.bonus, P:P}; }
+function front(v){ var P=v.P, num=String(P.num||'').padStart(2,'0'), pos=v.kind==='pit'?'P':(P.pos&&P.pos!=='P'?P.pos:'DH'), K=P.crop;
+  var bonus=v.bonus!=null?'<em class="'+(v.bonus<0?'dn':(v.bonus===0?'max':''))+'">'+(v.bonus>0?'+':(v.bonus<0?'−':'+'))+Math.abs(v.bonus)+'</em>':'';
+  var panel=P.ph&&K?'<div class="L2" style="'+panelBg(P.ph,K.face)+'"></div>':'<div class="L2 none"><b>'+num+'</b></div>';
+  var frontEl=v.t==='s'?'<div class="sk"><b>✦ '+esc(v.skill[0])+'</b>'+esc(v.skill[1])+'</div>':(P.ph&&K?'<div class="L3" style="'+zoomBg(P.ph,K.detail)+'"></div><div class="L3t mono">'+esc(K.what||'')+'</div>':'');
+  return '<div class="card '+v.t+'"><div class="L0">'+(v.t==='s'?esc(v.big):num)+'</div><div class="L1"></div>'+panel+frontEl+
+    '<div class="top mono"><span>'+TIER[v.t]+'</span><span style="opacity:.6">'+esc(v.pill)+'</span>'+bonus+'</div>'+
+    '<div class="nm"><b>'+esc(v.p)+'</b><span class="mono">#'+num+'　'+pos+'　'+esc(P.dept)+'</span></div>'+
+    '<div class="bt"><div class="ovr"><b>'+v.ovr+'</b><small>OVR</small><i class="tbar"></i></div><div class="st"><b>'+esc(v.big)+'</b><span>'+esc(v.line)+'</span></div><div class="oct">'+oct(v.ab)+'</div></div></div>'; }
+function back(v){ var L=D.ab[v.kind], num=String(v.P.num||'').padStart(2,'0');
+  return '<div class="card back '+v.t+'"><div class="top mono"><span>'+TIER[v.t]+'</span><span style="opacity:.6">'+esc(v.pill)+'</span></div>'+
+    '<div class="bnm"><b>'+esc(v.p)+'</b><span class="mono">#'+num+'　'+(v.kind==='pit'?'投手':'打者')+'</span><em>'+v.ovr+'<small class="mono">OVR</small><i class="tbar"></i></em></div>'+
+    '<div class="boct">'+octBig(v.ab,L)+'</div>'+
+    '<div class="bars">'+v.ab.map(function(x,i){ return '<div><span>'+L[i]+'</span><i><u style="width:'+Math.max(4,Math.min(100,(x-40)/60*100)).toFixed(0)+'%"></u></i><b class="mono">'+x+'</b></div>'; }).join('')+'</div>'+
+    '<div class="bft mono"><span>'+esc(v.big+' · '+v.line)+'</span><span>點一下翻面</span></div></div>'; }
+function flipHTML(v,cls){ return '<div class="flip '+(cls||'')+'" data-flip="1"><div class="fi">'+front(v)+back(v)+'</div></div>'; }
+function baseCard(p,kind){ var P=D.players[p], s=(P.season||{})[kind]||{big:'—',txt:''}; return {p:p,kind:kind,t:'base',big:s.big,line:s.txt}; }
+
+/* ---------- 抽卡 ---------- */
+function canDraw(){ return DEV||ST.day!==today(); }
+function pickCard(){ var tiers=Object.keys(W), tot=0; tiers.forEach(function(t){ if(D.pool[t].length) tot+=W[t]; });
+  var r=rnd()*tot, t='y'; for(var i=0;i<tiers.length;i++){ var k=tiers[i]; if(!D.pool[k].length) continue; r-=W[k]; if(r<=0){ t=k; break; } }
+  var pool=D.pool[t], fresh=pool.filter(function(c){ return ST.owned.indexOf(c.id)<0; });
+  var src=(fresh.length&&rnd()<0.8)?fresh:pool; return src[Math.floor(rnd()*src.length)]; }
+function doDraw(){ if(!canDraw()) return; var got=[];
+  for(var i=0;i<DAILY;i++){ var c=pickCard(); var ef=effectOf(c); got.push({id:c.id,d:ef.d,why:ef.why,open:false}); if(ST.owned.indexOf(c.id)<0) ST.owned.push(c.id); }
+  ST.day=today(); ST.today=got; save(); render(); }
+function drawView(){ var h='<h2>每日抽卡</h2><div class="sub">每天可以抽 '+DAILY+' 張。抽到的是某位球員「某一場」的卡，那場打得越好顏色越高：黃最常見，再來是紅、紫，偶爾會抽到那場很差的藍卡（扣能力），特殊卡最稀有。每種顏色的卡只能把能力推到那個顏色的上限。</div>';
+  var T=ST.day===today()?ST.today||[]:[];
+  if(!T.length){
+    h+='<div class="big-cta"><div class="draw">'+[0,1,2].map(function(){ return '<div class="cback"><b>26</b><span>NCKU CARDS</span></div>'; }).join('')+'</div>'+
+      '<button class="btn pri" data-a="draw" '+(canDraw()?'':'disabled')+'>'+(canDraw()?'抽今天的 '+DAILY+' 張':'今天抽過了')+'</button></div>';
+    return h; }
+  h+='<div class="draw">'+T.map(function(x,i){ var c=cardById(x.id); if(!c) return '';
+    if(!x.open) return '<div class="slot"><div class="cback" data-a="open" data-i="'+i+'" style="cursor:pointer"><b>?</b><span>點一下翻開</span></div><div class="res"></div></div>';
+    var v=view(c,{bonus:x.d}); var res=x.d>0?'<span class="up">'+esc(c.p)+' 能力 +'+x.d+'</span>':(x.d<0?'<span class="dn">'+esc(c.p)+' 能力 −'+(-x.d)+'</span>':'<span class="mx">'+esc(x.why||'不加分')+'</span>');
+    return '<div class="slot reveal">'+flipHTML(v)+'<div class="res"><b>'+TIER[c.t]+'</b>・'+res+'</div></div>'; }).join('')+'</div>';
+  var all=T.every(function(x){ return x.open; });
+  h+='<div class="big-cta">'+(all?'<div class="cd">明天再來抽 · 還有 '+cdText()+'</div>':'<button class="btn" data-a="openall">全部翻開</button>')+(DEV?'<button class="btn" data-a="devdraw">（測試）再抽一次</button>':'')+'</div>';
+  return h; }
+function cdText(){ var now=Date.now()+8*3600000, nx=Math.ceil(now/86400000)*86400000, m=Math.floor((nx-now)/60000); return Math.floor(m/60)+' 小時 '+(m%60)+' 分'; }
+
+/* ---------- 收藏 ---------- */
+var CF='all';
+function entries(){ var L=[]; Object.keys(D.players).forEach(function(p){ (D.players[p].roles||[]).forEach(function(k){ L.push({p:p,kind:k}); }); });
+  return L.sort(function(a,b){ return ovrOf(abil(b.p,b.kind))-ovrOf(abil(a.p,a.kind)); }); }
+function collView(){ var own=ST.owned.length, tot=D.cards.length;
+  var h='<h2>收藏</h2><div class="sub">已收集 '+own+' / '+tot+' 張。每位球員顯示目前的能力（基本值＋收集到的卡），點一下看他所有的卡。</div>';
+  h+='<div class="filt">'+[['all','全部'],['bat','打者'],['pit','投手']].map(function(f){ return '<button data-a="cf" data-v="'+f[0]+'" class="'+(CF===f[0]?'on':'')+'">'+f[1]+'</button>'; }).join('')+'</div>';
+  h+='<div class="coll">'+entries().filter(function(e){ return CF==='all'||e.kind===CF; }).map(function(e){ var bt=bestTier(e.p,e.kind), v=view(baseCard(e.p,e.kind)); v.t=bt==='base'?'base':bt; v.pill=TIER[bt==='base'?'base':bt].replace('卡','')+' 最高';
+    var mine=D.cards.filter(function(c){ return c.p===e.p&&c.kind===e.kind; }), got=mine.filter(function(c){ return ST.owned.indexOf(c.id)>=0; }).length;
+    return '<div class="ci" data-a="player" data-p="'+esc(e.p)+'" data-k="'+e.kind+'"><div class="minibox"><div class="mini">'+front(v)+'</div></div><div class="cnt"><b>'+got+'</b> / '+mine.length+' 張・'+(e.kind==='pit'?'投手':'打者')+'</div></div>'; }).join('')+'</div>';
+  return h; }
+function playerSheet(p,kind){ var P=D.players[p], ab=abil(p,kind), L=levelOf(p,kind), mine=D.cards.filter(function(c){ return c.p===p&&c.kind===kind; });
+  var order={s:0,p:1,r:2,y:3,b:4}; mine.sort(function(a,b){ return order[a.t]-order[b.t]||String(b.date).localeCompare(a.date); });
+  var h='<button class="x" data-a="close">×</button><h2>'+esc(p)+'・'+(kind==='pit'?'投手':'打者')+'</h2>'+
+    '<div class="lvl"><span>目前 OVR <b>'+ovrOf(ab)+'</b></span><span>基本 '+ovrOf(P.base[kind])+'</span><span>卡片加成 '+(L>=0?'+':'')+L+'</span><span>上限：黃 +4・紅 +8・紫 +12・特殊 +15</span></div>';
+  h+='<div class="cards-row">'+flipHTML(view(baseCard(p,kind)))+'</div>';
+  h+='<div class="cards-row">'+mine.map(function(c){ if(ST.owned.indexOf(c.id)<0) return '<div class="lock '+c.t+'"><i class="'+(c.t==='s'?'tb-s':'')+'" style="'+(c.t==='s'?'':'background:var(--tc)')+'"></i>'+TIER[c.t]+'<br>vs '+esc(c.opp)+' '+shortDate(c.date)+'<br>還沒抽到</div>';
+    return '<div class="minibox"><div class="mini">'+flipHTML(view(c))+'</div></div>'; }).join('')+'</div>';
+  openSheet(h); }
+
+/* ---------- 打線 ---------- */
+function batters(){ return entries().filter(function(e){ return e.kind==='bat'; }).map(function(e){ return e.p; }); }
+function pitchers(){ return entries().filter(function(e){ return e.kind==='pit'; }).map(function(e){ return e.p; }); }
+function ensureLineup(){ var B=batters(), Pp=pitchers();
+  if(!ST.lineup||ST.lineup.length!==9||ST.lineup.some(function(p){ return B.indexOf(p)<0; })) ST.lineup=B.slice(0,9);
+  if(!ST.pitcher||Pp.indexOf(ST.pitcher)<0) ST.pitcher=Pp[0]; }
+function teamOvr(){ ensureLineup(); var s=0; ST.lineup.forEach(function(p){ s+=ovrOf(abil(p,'bat')); }); return Math.round((s/9*0.7)+ovrOf(abil(ST.pitcher,'pit'))*0.3); }
+function fmtForm(p){ var f=form(p); return '<span class="f '+(f>0?'up':(f<0?'dn':''))+'">'+(f>0?'▲'+f:(f<0?'▼'+(-f):'—'))+'</span>'; }
+var LS=null;
+function lineupView(){ ensureLineup(); var h='<h2>打線</h2><div class="sub">點一棒可以換人。右邊的 ▲▼ 是今日狀態，每天不一樣。</div><div class="row" style="margin-bottom:12px"><span class="teamovr">'+teamOvr()+'</span><span class="sub" style="margin:0">球隊總評<br>打者 7 成＋投手 3 成</span><button class="btn" data-a="autolu" style="margin-left:auto">自動排最強</button></div>';
+  h+='<div class="lu">'+ST.lineup.map(function(p,i){ var P=D.players[p]; return '<div class="lr" data-a="slot" data-i="'+i+'"><span class="o">'+(i+1)+'</span><span class="n"><b>'+esc(p)+'</b><small>#'+esc(P.num)+'　'+esc(P.pos||'DH')+'</small></span>'+fmtForm(p)+'<span class="v">'+ovrOf(abil(p,'bat'))+'</span></div>'; }).join('')+
+    '<div class="lr" data-a="slot" data-i="P" style="margin-top:6px;border-color:#ffffff40"><span class="o">P</span><span class="n"><b>'+esc(ST.pitcher)+'</b><small>先發投手</small></span>'+fmtForm(ST.pitcher)+'<span class="v">'+ovrOf(abil(ST.pitcher,'pit'))+'</span></div></div>';
+  return h; }
+function slotSheet(i){ var isP=i==='P', L=isP?pitchers():batters();
+  var h='<button class="x" data-a="close">×</button><h2>'+(isP?'換投手':'第 '+(+i+1)+' 棒換誰')+'</h2><div class="pick">'+L.map(function(p){ var inLu=!isP&&ST.lineup.indexOf(p)>=0, P=D.players[p];
+    return '<div class="lr" data-a="setslot" data-i="'+i+'" data-p="'+esc(p)+'" style="'+(inLu?'opacity:.45':'')+'"><span class="n"><b>'+esc(p)+'</b><small>#'+esc(P.num)+(inLu?'　已在打線（會互換）':'')+'</small></span>'+fmtForm(p)+'<span class="v">'+ovrOf(abil(p,isP?'pit':'bat'))+'</span></div>'; }).join('')+'</div>';
+  openSheet(h); }
+
+/* ---------- 對戰 ---------- */
+var G=null;
+function playView(){ if(G) return gameView(); ensureLineup();
+  var h='<h2>對戰</h2><div class="sub">用你的打線一路挑戰各校，打贏才能挑戰下一隊。比賽 '+INN+' 局，每個打席都是打者能力對投手能力再擲骰子，所以強隊也可能輸。得點圈有人或比賽後段，會停下來讓你決定戰術；收集到的特殊卡球員在場上時，可以發動一次技能。</div>';
+  h+='<div class="row" style="margin-bottom:12px"><span class="teamovr">'+teamOvr()+'</span><span class="sub" style="margin:0">你的球隊總評<br>戰績 '+ST.rec.w+' 勝 '+ST.rec.l+' 敗</span></div>';
+  h+='<div class="ladder">'+LADDER.map(function(o,i){ var cl=i<ST.ladder, lk=i>ST.ladder;
+    return '<div class="ld '+(cl?'cl':'')+(lk?' lk':'')+'"><span class="nmx"><b>'+esc(o.n)+'</b><small>'+(cl?'已擊敗・可以再打':(lk?'先打贏前一隊':'下一個對手'))+'</small></span><span class="rt">'+o.r+'</span>'+(lk?'':'<button class="btn'+(cl?'':' pri')+'" data-a="start" data-i="'+i+'">開打</button>')+'</div>'; }).join('')+'</div>';
+  return h; }
+function oppTeam(o,i){ var seed=hash(o.n+today()), r=function(){ seed=(Math.imul(seed,1103515245)+12345)>>>0; return (seed>>>8)/16777216; };
+  var bat=[]; for(var k=0;k<9;k++){ var c=o.r+Math.round((r()-0.5)*12)+(k<5?2:-2); bat.push({n:o.n+' 第 '+(k+1)+' 棒', ab:[0,1,2,3,4,5,6,7].map(function(){ return Math.round(c+(r()-0.5)*10); })}); }
+  return {name:o.n, bat:bat, pit:{n:o.n+' 投手', ab:[0,1,2,3,4,5,6,7].map(function(){ return Math.round(o.r+(r()-0.5)*8); })}}; }
+function mySkills(){ var sk={}; ST.owned.forEach(function(id){ var c=cardById(id); if(c&&c.t==='s'&&c.sk){ (sk[c.p]=sk[c.p]||{})[c.sk]=c.skill[0]; } }); return sk; }
+function startGame(i){ ensureLineup(); var o=LADDER[i];
+  G={i:i, opp:oppTeam(o,i), inn:1, half:'top', outs:0, bases:[null,null,null], score:{us:[],them:[]}, idx:{us:0,them:0}, bf:{us:0,them:0}, log:[], over:false, ask:null, used:{}, saveHalf:false, speed:650, auto:false, sk:mySkills()};
+  G.score.us=[]; G.score.them=[]; G.score.them[0]=0; addLog('<b>'+esc(o.n)+'</b> 先攻。'+(Object.keys(G.sk).length?'你有特殊卡技能可以用。':''),'');
+  VIEW='play'; render(); tick(); }
+function addLog(t,cls){ var h=(G.inn)+(G.half==='top'?'上':'下'); G.log.unshift({h:h,t:t,c:cls||''}); }
+function sum(a){ return a.reduce(function(x,y){ return x+(y||0); },0); }
+function bAbil(side){ if(side==='us'){ var p=ST.lineup[G.idx.us%9]; var a=abil(p,'bat').map(function(v){ return v+form(p); }); return {n:p,ab:a}; } var o=G.opp.bat[G.idx.them%9]; return {n:o.n,ab:o.ab}; }
+function pAbil(side){ if(side==='us'){ var p=ST.pitcher; return {n:p,ab:abil(p,'pit').map(function(v){ return v+form(p); })}; } return {n:G.opp.pit.n,ab:G.opp.pit.ab}; }
+function batSide(){ return G.half==='top'?'them':'us'; }
+function clamp01(x){ return Math.max(0.01,Math.min(0.9,x)); }
+/* 一個打席：回傳 'BB','K','1B','2B','3B','HR','GO','FO' */
+function paOutcome(B,Pt,opt){ opt=opt||{}; var b=B.ab, p=Pt.ab, risp=!!(G.bases[1]||G.bases[2]);
+  var side=batSide(), fat=Math.max(0,G.bf[side==='us'?'them':'us']-(14+(p[4]-60)/3))*0.006;
+  if(opt.forceK) return 'K';
+  if(opt.forceXBH){ var r0=rnd(); return r0<0.5?'HR':(r0<0.9?'2B':'3B'); }
+  var bb=clamp01(0.085+(b[2]-60)*0.0018-(p[0]-60)*0.0018+(opt.ibb?1:0));
+  var k=clamp01(0.19+(p[1]-60)*0.0025-(b[5]-60)*0.0025);
+  var hit=clamp01(0.235+(b[0]-60)*0.0024-(p[2]-60)*0.0024+fat+(risp?((b[4]-60)-(p[6]-60))*0.002:0)+(opt.hitBoost||0));
+  var r=rnd(); if(r<bb) return 'BB'; r-=bb; if(r<k) return 'K'; r-=k;
+  if(r<hit){ var hr=Math.max(0.01,0.05+(b[1]-60)*0.003), d2=Math.max(0.05,0.17+(b[1]-60)*0.002), t3=0.025, x=rnd(); return x<hr?'HR':(x<hr+d2?'2B':(x<hr+d2+t3?'3B':'1B')); }
+  return rnd()<0.55?'GO':'FO'; }
+var OUTTXT={BB:'保送',K:'三振',HR:'全壘打！','1B':'一壘安打','2B':'二壘安打','3B':'三壘安打',GO:'滾地出局',FO:'飛球出局',DP:'雙殺',SF:'高飛犧牲打',SH:'犧牲觸擊',SB:'盜壘成功',CS:'盜壘失敗',IBB:'故意四壞'};
+function scoreRun(n,side){ var arr=G.score[side]; var i=G.inn-1; arr[i]=(arr[i]||0)+n; }
+function runnerSpeed(name){ if(!name) return 60; if(D.players[name]&&abil(name,'bat')) return abil(name,'bat')[6]; return 62; }
+function applyPA(o,B,side){ var runs=0, b=G.bases, nb=[null,null,null];
+  if(o==='BB'||o==='IBB'){ if(b[0]){ if(b[1]){ if(b[2]) runs++; nb[2]=b[1]; } else nb[2]=b[2]; nb[1]=b[0]; } else { nb[1]=b[1]; nb[2]=b[2]; } nb[0]=B.n; }
+  else if(o==='1B'){ if(b[2]) runs++; if(b[1]){ if(rnd()<0.55+(runnerSpeed(b[1])-60)*0.01) runs++; else nb[2]=b[1]; } if(b[0]){ if(!nb[2]&&rnd()<0.3) nb[2]=b[0]; else nb[1]=b[0]; } nb[0]=B.n; }
+  else if(o==='2B'){ if(b[2]) runs++; if(b[1]) runs++; if(b[0]){ if(rnd()<0.4+(runnerSpeed(b[0])-60)*0.01) runs++; else nb[2]=b[0]; } nb[1]=B.n; }
+  else if(o==='3B'){ runs+=(b[0]?1:0)+(b[1]?1:0)+(b[2]?1:0); nb[2]=B.n; }
+  else if(o==='HR'){ runs+=1+(b[0]?1:0)+(b[1]?1:0)+(b[2]?1:0); }
+  else if(o==='K'){ G.outs++; nb=b.slice(); }
+  else if(o==='GO'){ if(b[0]&&G.outs<2&&rnd()<0.3){ G.outs+=2; o='DP'; nb=[null,b[1],b[2]]; if(G.outs<3&&nb[2]){ runs++; nb[2]=null; } }
+    else { G.outs++; nb=b.slice(); if(G.outs<3){ if(b[2]&&rnd()<0.45){ runs++; nb[2]=null; } if(b[1]&&!nb[2]){ nb[2]=b[1]; nb[1]=null; } if(b[0]&&!nb[1]){ nb[1]=b[0]; nb[0]=null; } } } }
+  else if(o==='FO'){ G.outs++; nb=b.slice(); if(G.outs<3&&b[2]&&rnd()<0.6){ runs++; nb[2]=null; o='SF'; } }
+  else if(o==='SH'){ G.outs++; if(G.outs<3){ if(b[2]){ runs++; } nb[2]=b[1]; nb[1]=b[0]; } else nb=b.slice(); }
+  if(G.outs>=3){ runs=(o==='SF'||o==='DP')?0:runs; }
+  G.bases=nb; if(runs) scoreRun(runs,side); return {o:o,runs:runs}; }
+function endHalf(){ var who=batSide(); if(G.half==='top'){
+    if(G.inn>=INN&&sum(G.score.us)>sum(G.score.them)) return finish();
+    G.half='bottom'; G.score.us[G.inn-1]=G.score.us[G.inn-1]||0; }
+  else { if(G.inn>=INN&&sum(G.score.us)!==sum(G.score.them)) return finish(); if(G.inn>=INN+3) return finish(); G.inn++; G.half='top'; G.score.them[G.inn-1]=0; }
+  G.outs=0; G.bases=[null,null,null]; G.saveHalf=false; addLog('—— '+G.inn+' 局'+(G.half==='top'?'上':'下')+' ——',''); }
+function finish(){ G.over=true; var u=sum(G.score.us), t=sum(G.score.them), win=u>t;
+  if(win){ ST.rec.w++; if(G.i===ST.ladder&&ST.ladder<LADDER.length) ST.ladder++; } else if(u<t) ST.rec.l++;
+  save(); addLog(win?'<b>比賽結束，成大贏了！</b>':(u===t?'<b>延長到最後還是平手</b>':'<b>比賽結束，這場輸了</b>'),''); }
+function walkoff(){ return G.half==='bottom'&&G.inn>=INN&&sum(G.score.us)>sum(G.score.them); }
+/* 要不要停下來問 */
+function needAsk(){ var side=batSide(), risp=!!(G.bases[1]||G.bases[2]), late=G.inn>=INN-1, on=!!(G.bases[0]||G.bases[1]||G.bases[2]);
+  if(G.auto) return null;
+  if(side==='us'){ var p=ST.lineup[G.idx.us%9], sk=(G.sk[p]||{}), hasSk=(sk.hr&&!G.used[p+'hr'])||(sk.clutch&&!G.used[p+'clutch']&&sum(G.score.us)<=sum(G.score.them));
+    if(risp||(on&&late)||(hasSk&&(on||late))) return 'off'; }
+  else { var pk=(G.sk[ST.pitcher]||{}), pSk=(pk.k&&!G.used[ST.pitcher+'k'])||(pk.save&&!G.used[ST.pitcher+'save']&&late&&!G.saveHalf);
+    if((risp&&late)||(pSk&&(risp||late))) return 'def'; }
+  return null; }
+var TT=null;
+function tick(){ clearTimeout(TT); if(!G||G.over) { render(); return; }
+  if(G.outs>=3){ endHalf(); render(); TT=setTimeout(tick,G.speed); return; }
+  if(walkoff()){ finish(); render(); return; }
+  var a=needAsk(); if(a&&!G.decided){ G.ask=a; render(); return; }
+  G.decided=null; play(G.choice||'swing'); G.choice=null; render();
+  if(!G.over) TT=setTimeout(tick,G.speed); }
+function play(choice){ var side=batSide(), B=bAbil(side), Pt=pAbil(side==='us'?'them':'us'), opt={}, txt='';
+  if(choice==='steal'){ var sp=runnerSpeed(G.bases[0]), ok=rnd()<0.6+(sp-60)*0.012; if(ok){ G.bases=[null,G.bases[0],G.bases[2]]; addLog(esc(G.bases[1])+' 盜壘成功','sc'); } else { G.outs++; G.bases=[null,G.bases[1],G.bases[2]]; addLog('盜壘失敗，出局',''); } return; }
+  if(choice==='bunt'){ var r0=applyPA(rnd()<0.85?'SH':'K',B,side); G.idx[side]++; G.bf[side]++; addLog(esc(B.n)+'：'+(r0.o==='SH'?'犧牲觸擊，跑者推進':'觸擊失敗，出局')+(r0.runs?'，得 '+r0.runs+' 分':''),r0.runs?'sc':''); return; }
+  if(choice==='ibb'){ var r1=applyPA('IBB',B,side); G.idx[side]++; G.bf[side]++; addLog(esc(B.n)+'：故意四壞',''); return; }
+  if(choice==='sk_hr'){ opt.forceXBH=1; G.used[B.n+'hr']=1; txt='✦ 一棒定江山！'; }
+  if(choice==='sk_clutch'){ opt.hitBoost=0.3; G.used[B.n+'clutch']=1; txt='✦ 逆轉之心！'; }
+  if(choice==='sk_k'){ opt.forceK=1; G.used[ST.pitcher+'k']=1; txt='✦ 火消！'; }
+  if(choice==='sk_save'){ G.saveHalf=true; G.used[ST.pitcher+'save']=1; txt='✦ 關門！這半局對手很難打。'; }
+  if(side==='them'&&G.saveHalf) opt.hitBoost=(opt.hitBoost||0)-0.12;
+  var o=paOutcome(B,Pt,opt), r=applyPA(o,B,side); G.idx[side]++; G.bf[side]++;
+  var t=(txt?txt+' ':'')+esc(B.n)+'：'+OUTTXT[r.o]+(r.runs?'，得 '+r.runs+' 分':'');
+  addLog(t, r.runs?(side==='us'?'sc':'op'):''); }
+function askHTML(){ var side=batSide(), h='<div class="ask">';
+  if(G.ask==='off'){ var p=ST.lineup[G.idx.us%9], sk=G.sk[p]||{}; h+='<div class="q">輪到 '+esc(p)+'，你要怎麼打？</div><div class="row">'+
+      '<button class="btn pri" data-a="ch" data-v="swing">強攻</button>'+
+      ((G.bases[0]||G.bases[1])&&G.outs<2?'<button class="btn" data-a="ch" data-v="bunt">犧牲觸擊</button>':'')+
+      (G.bases[0]&&!G.bases[1]?'<button class="btn" data-a="ch" data-v="steal">一壘跑者盜壘</button>':'')+
+      (sk.hr&&!G.used[p+'hr']?'<button class="btn" data-a="ch" data-v="sk_hr" style="border-color:#ffc21a">✦ 一棒定江山</button>':'')+
+      (sk.clutch&&!G.used[p+'clutch']&&sum(G.score.us)<=sum(G.score.them)?'<button class="btn" data-a="ch" data-v="sk_clutch" style="border-color:#ffc21a">✦ 逆轉之心</button>':'')+'</div>'; }
+  else { var pk=G.sk[ST.pitcher]||{}, late=G.inn>=INN-1; h+='<div class="q">對手得點圈有人，'+esc(ST.pitcher)+' 要怎麼投？</div><div class="row">'+
+      '<button class="btn pri" data-a="ch" data-v="swing">正面對決</button>'+
+      (!G.bases[0]?'<button class="btn" data-a="ch" data-v="ibb">故意四壞</button>':'')+
+      (pk.k&&!G.used[ST.pitcher+'k']?'<button class="btn" data-a="ch" data-v="sk_k" style="border-color:#ffc21a">✦ 火消</button>':'')+
+      (pk.save&&!G.used[ST.pitcher+'save']&&late&&!G.saveHalf?'<button class="btn" data-a="ch" data-v="sk_save" style="border-color:#ffc21a">✦ 關門</button>':'')+'</div>'; }
+  return h+'</div>'; }
+function gameView(){ var n=Math.max(INN,G.inn), u=sum(G.score.us), t=sum(G.score.them);
+  var h='<div class="game"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">成大 vs '+esc(G.opp.name)+'</h2>'+(G.over?'':'<button class="btn" data-a="quit" style="height:32px">放棄</button>')+'</div>';
+  h+='<div class="sbd" style="--n:'+n+'"><div class="h t">TEAM</div>';
+  for(var i=1;i<=n;i++) h+='<div class="h">'+i+'</div>'; h+='<div class="h">R</div>';
+  h+='<div class="t">'+esc(G.opp.name)+'</div>'; for(i=1;i<=n;i++) h+='<div class="'+(G.inn===i&&G.half==='top'&&!G.over?'cur':'')+'">'+(G.score.them[i-1]!=null?G.score.them[i-1]:'')+'</div>'; h+='<div class="R">'+t+'</div>';
+  h+='<div class="t">成大</div>'; for(i=1;i<=n;i++) h+='<div class="'+(G.inn===i&&G.half==='bottom'&&!G.over?'cur':'')+'">'+(G.score.us[i-1]!=null?G.score.us[i-1]:(G.over&&i===G.inn&&G.half==='top'?'X':''))+'</div>'; h+='<div class="R">'+u+'</div></div>';
+  if(G.over){ var win=u>t; h+='<div class="banner '+(win?'win':'')+'"><b>'+(win?'WIN':(u===t?'DRAW':'LOSE'))+'</b>'+(win?(G.i===ST.ladder-1&&G.i<LADDER.length-1?'解鎖下一隊：'+esc(LADDER[G.i+1].n):(G.i===LADDER.length-1?'你打贏了全國冠軍！':'')):'調整打線、多抽幾張卡再來')+'</div><div class="ctrl"><button class="btn pri" data-a="back">回對戰列表</button><button class="btn" data-a="start" data-i="'+G.i+'">再打一次</button></div>'; }
+  else {
+    var side=batSide(), B=bAbil(side), Pt=pAbil(side==='us'?'them':'us');
+    h+='<div class="sit"><div class="dia"><i class="b2 '+(G.bases[1]?'on':'')+'"></i><i class="b3 '+(G.bases[2]?'on':'')+'"></i><i class="b1 '+(G.bases[0]?'on':'')+'"></i></div>'+
+      '<div><div class="mono" style="font-size:12px;color:var(--mut)">'+G.inn+' 局'+(G.half==='top'?'上':'下')+'</div><div class="outs">'+[0,1,2].map(function(k){ return '<i class="'+(k<G.outs?'on':'')+'"></i>'; }).join('')+'</div></div>'+
+      '<div class="mu"><b>'+esc(B.n)+'</b> <small>'+ovrOf(B.ab)+'</small><span class="vs">vs</span><b>'+esc(Pt.n)+'</b> <small>'+ovrOf(Pt.ab)+'</small><br><small>'+(side==='us'?'成大進攻':'成大守備')+'</small></div></div>';
+    if(G.ask) h+=askHTML();
+    else h+='<div class="ctrl"><button class="btn" data-a="speed">'+(G.speed<300?'正常速度':'快轉 ▶▶')+'</button><button class="btn" data-a="auto">'+(G.auto?'關閉自動（會問你戰術）':'全自動（不問戰術）')+'</button></div>';
+  }
+  h+='<div class="log">'+G.log.map(function(x){ return '<div class="'+x.c+'"><small>'+x.h+'</small>'+x.t+'</div>'; }).join('')+'</div></div>';
+  return h; }
+
+/* ---------- 共用 ---------- */
+function openSheet(h){ closeSheet(); var b=document.createElement('div'); b.className='sheetBack'; b.id='sb'; b.innerHTML='<div class="sheet">'+h+'</div>'; b.addEventListener('click',function(e){ if(e.target===b) closeSheet(); }); document.body.appendChild(b); }
+function closeSheet(){ var o=document.getElementById('sb'); if(o) o.remove(); }
+function render(){ var app=document.getElementById('app');
+  app.innerHTML=VIEW==='draw'?drawView():(VIEW==='coll'?collView():(VIEW==='lineup'?lineupView():playView()));
+  document.querySelectorAll('#nav button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===VIEW); b.innerHTML=b.innerHTML.replace(/<span class="dot"><\/span>/,''); if(b.dataset.v==='draw'&&canDraw()&&VIEW!=='draw') b.insertAdjacentHTML('afterbegin','<span class="dot"></span>'); }); }
+document.addEventListener('click',function(ev){ var f=ev.target.closest('[data-flip]'); var t=ev.target.closest('[data-a],#nav button');
+  if(t&&t.parentNode&&t.parentNode.id==='nav'){ VIEW=t.dataset.v; closeSheet(); render(); window.scrollTo(0,0); return; }
+  if(!t&&f){ f.classList.toggle('on'); return; }
+  if(!t) return; var a=t.dataset.a;
+  if(a==='draw') doDraw();
+  else if(a==='devdraw'){ ST.day=''; ST.today=[]; save(); render(); }
+  else if(a==='open'){ ST.today[+t.dataset.i].open=true; save(); render(); }
+  else if(a==='openall'){ ST.today.forEach(function(x){ x.open=true; }); save(); render(); }
+  else if(a==='cf'){ CF=t.dataset.v; render(); }
+  else if(a==='player'){ playerSheet(t.dataset.p,t.dataset.k); }
+  else if(a==='close') closeSheet();
+  else if(a==='slot') slotSheet(t.dataset.i);
+  else if(a==='setslot'){ var i=t.dataset.i, p=t.dataset.p; if(i==='P') ST.pitcher=p; else { var j=ST.lineup.indexOf(p), old=ST.lineup[+i]; if(j>=0) ST.lineup[j]=old; ST.lineup[+i]=p; } save(); closeSheet(); render(); }
+  else if(a==='autolu'){ ST.lineup=null; ST.pitcher=null; ensureLineup(); save(); render(); toast('已排好目前最強的打線'); }
+  else if(a==='start'){ startGame(+t.dataset.i); }
+  else if(a==='ch'){ G.choice=t.dataset.v; G.ask=null; G.decided=1; tick(); }
+  else if(a==='speed'){ G.speed=G.speed<300?650:120; render(); }
+  else if(a==='auto'){ G.auto=!G.auto; render(); }
+  else if(a==='quit'){ clearTimeout(TT); G=null; render(); }
+  else if(a==='back'){ G=null; render(); }
+});
+fetch('deck.json?x='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){ D=d; D.byId={}; D.pool={y:[],r:[],p:[],b:[],s:[]};
+  d.cards.forEach(function(c){ D.byId[c.id]=c; if(D.pool[c.t]) D.pool[c.t].push(c); });
+  ST=load(); ST.owned=(ST.owned||[]).filter(function(id){ return D.byId[id]; }); ST.rec=ST.rec||{w:0,l:0}; ST.ladder=ST.ladder||0;
+  if(/[?&]v=(coll|lineup|play)/.test(location.search)) VIEW=RegExp.$1;
+  render(); }).catch(function(){ document.getElementById('app').innerHTML='<div class="sub">讀不到卡片資料，請稍後再試</div>'; });
+})();
+</script>
+</body>
+</html>

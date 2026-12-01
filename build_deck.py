@@ -130,6 +130,10 @@ def main():
     tot_bat = collections.defaultdict(collections.Counter); tot_pit = collections.defaultdict(collections.Counter)
     games_hit = collections.Counter(); games_played = collections.Counter(); posc = collections.defaultdict(collections.Counter)
     cards = []; gl = []
+    rec_bat = collections.defaultdict(collections.Counter); rec_pit = collections.defaultdict(collections.Counter)
+    last = max([str(g.get('date') or '') for g in games] or [''])
+    try: cutoff = (datetime.date.fromisoformat(last) - datetime.timedelta(days=30)).isoformat()
+    except Exception: cutoff = ''
     for g0 in games:
         gid = g0['gameId']; g = bc.get({'action': 'latest', 'gameId': gid}).get('game')
         if not g or len(g.get('events') or []) < 20: continue
@@ -140,13 +144,15 @@ def main():
         for n, p in pos.items(): posc[n][p] += 1
         for n, x in bat.items():
             if n not in players: continue
-            tot_bat[n].update(x); games_played[n] += 1; games_hit[n] += 1 if x['H'] else 0
+            tot_bat[n].update(x); games_played[n] += 1
+            if date >= cutoff: rec_bat[n].update(x); games_hit[n] += 1 if x['H'] else 0
             if x['PA']:
                 cards.append({'id': 'b_%s_%s' % (gid, n), 'p': n, 'kind': 'bat', 't': bat_tier(x), 'gid': gid, 'date': date, 'opp': opp,
                               'big': '%d/%d' % (x['H'], x['AB']), 'line': bat_line(x)})
         for n, x in pit.items():
             if n not in players or not (x['outs'] or x['BF']): continue
             tot_pit[n].update(x)
+            if date >= cutoff: rec_pit[n].update(x)
             ip = '%d.%d' % (x['outs'] // 3, x['outs'] % 3) if x['outs'] % 3 else str(x['outs'] // 3)
             cards.append({'id': 'p_%s_%s' % (gid, n), 'p': n, 'kind': 'pit', 't': pit_tier(x), 'gid': gid, 'date': date, 'opp': opp,
                           'big': ip, 'line': pit_line(x)})
@@ -155,12 +161,25 @@ def main():
             if n not in players: continue
             for c in cs:
                 if c.get('rar') != 'l' or re.match(r'^(失誤上壘|野手選擇|保送|觸身)', c['lb']): continue
-                lb = c['lb']; kind = c.get('kind')
+                lb = c['lb']; kind = c.get('kind'); ev0 = (g.get('events') or [])[c['ei']] if c['ei'] < len(g.get('events') or []) else {}
                 sk = 'hr' if lb.startswith('全壘打') else ('save' if ('救援' in lb or '關門' in lb) else ('k' if '三振' in lb else 'clutch'))
                 main_lb = re.sub(r'（.*?）', '', lb)
+                # 傳說卡觸發用：結果、情境、說明文字（只寫結果，不寫落點方向）
+                o = ev0.get('outcome') if ev0.get('type') == 'battedball' else ev0.get('finalOutcome')
+                res = o if o in HIT else ('K' if sk == 'k' else ('SV' if sk == 'save' else '1B'))
+                cond = ('loaded' if '滿壘' in lb else 'risp') if sk == 'k' else ('save' if sk == 'save' else
+                       ('behind' if ('追平' in lb or '逆轉' in lb) else ('tied' if '超前' in lb else ('early' if '先馳' in lb else 'late'))))
+                HTXT = {'1B': '一壘安打', '2B': '二壘安打', '3B': '三壘安打', 'HR': '全壘打'}
+                eff = '一棒追平比分' if '追平' in lb else ('一棒逆轉戰局' if '逆轉' in lb else ('打出超前分' if '超前' in lb else ('先馳得點' if '先馳' in lb else '')))
+                inn_t = c['inn'].replace('上', ' 局上').replace('下', ' 局下')
+                m = re.match(r'\d{4}-(\d{2})-(\d{2})', date); md = '%d/%d' % (int(m.group(1)), int(m.group(2))) if m else date
+                rbi = int(ev0.get('rbi') or 0)
+                if kind == 'bat': desc = '%s 對戰%s，%s，%s擊出%s%s' % (md, opp, inn_t, n, HTXT.get(res, '安打'), ('，' + eff) if eff else ('，帶有 %d 分打點' % rbi if rbi else ''))
+                elif sk == 'k': desc = '%s 對戰%s，%s，%s在%s投出三振，化解危機' % (md, opp, inn_t, n, '滿壘' if cond == 'loaded' else '得點圈有人')
+                else: desc = '%s 對戰%s，%s，%s上場%s，守住勝利' % (md, opp, inn_t, n, '驚險關門' if '驚險' in lb else '救援成功')
                 cards.append({'id': 's_%s_%s_%d' % (gid, n, c['ei']), 'p': n, 'kind': kind, 't': 's', 'gid': gid, 'date': date, 'opp': opp,
                               'big': 'HR' if sk == 'hr' else ('K' if sk == 'k' else ('SV' if sk == 'save' else '!')),
-                              'line': '%s・%s' % (c['inn'].replace('上', ' 局上').replace('下', ' 局下'), main_lb), 'skill': SKILL[sk], 'sk': sk})
+                              'line': '%s・%s' % (inn_t, main_lb), 'skill': SKILL[sk], 'sk': sk, 'res': res, 'cond': cond, 'desc': desc, 'inn': c['inn']})
     out_players = {}
     for n, v in players.items():
         if n.startswith('_'): continue
@@ -175,7 +194,8 @@ def main():
             g_ = int(sb.get('出賽') or games_played[n] or 1)
             rbi = int(sb.get('打點') or tb['RBI'] or 0); hr = int(sb.get('全壘打') or 0)
             pa_est = max(tb['PA'], int(round(g_ * 2.6)))
-            kp = tb['K'] / tb['PA'] if tb['PA'] else .2
+            kp = (tb['K'] + 1.6) / (tb['PA'] + 8.0)   # 被三振率：樣本少時往 20% 靠
+            kp_raw = tb['K'] / float(tb['PA']) if tb['PA'] else None
             risp = (tb['RISP_H'] + 1) / (tb['RISP'] + 4.0)
             raw = [45 + (avg - .2) / .3 * 45,
                    45 + (slg - avg) / .4 * 48 + hr * 3,
@@ -186,6 +206,11 @@ def main():
                    60 + tb['SB'] * 6 - tb['CS'] * 5,
                    50 + (games_hit[n] / float(games_played[n]) if games_played[n] else .5) * 40]
             base['bat'] = [int(round(clamp(shrink(r, pa_est, 22)))) for r in raw]
+            # 打者 OVR：OPS、純長打率、打擊率、被三振率 綜合加權（卡片上只標項目，不寫公式）
+            ops = f3(sb.get('OPS')) or (obp + slg); iso = max(0.0, slg - avg)
+            s_ops = 40 + (ops - 0.55) / 0.90 * 55; s_iso = 40 + iso / 0.5 * 55; s_avg = 40 + (avg - 0.18) / 0.27 * 55; s_k = 40 + (0.35 - kp) / 0.33 * 55
+            bat_ovr = int(round(clamp(shrink(0.45 * s_ops + 0.20 * s_iso + 0.20 * s_avg + 0.15 * s_k, pa_est, 22))))
+            bat_meta = {'ops': ops, 'iso': iso, 'avg': avg, 'kp': kp_raw}
         if spt or tp['outs']:
             roles.append('pit')
             outs = ip_outs(spt.get('局數')) or tp['outs']; ipf = max(outs / 3.0, .34)
@@ -207,10 +232,21 @@ def main():
         ph = (v.get('photo') or '').replace('img/', '')
         season = {}
         if 'bat' in base:
-            season['bat'] = {'big': (sb.get('打擊率') or '—'), 'txt': '整季打擊率' + ('・%d 轟' % hr if hr else '') + ('・%d 打點' % rbi if rbi else '')}
+            m = bat_meta; fx = lambda x: ('%.3f' % x).lstrip('0') if x < 1 else '%.3f' % x
+            season['bat'] = {'big': fx(m['ops']), 'txt': 'OPS・打擊率 %s・純長打 %s・被三振 %s' % (fx(m['avg']), fx(m['iso']), ('%d%%' % round(m['kp'] * 100)) if m['kp'] is not None else '—')}
         if 'pit' in base:
             season['pit'] = {'big': str(spt.get('每九局失分') or '—'), 'txt': '每九局失分・%s 局・%d 三振' % (spt.get('局數') or '0', k)}
-        out_players[n] = {'season': season, 'num': str(v.get('num') or ''), 'dept': v.get('dept') or '', 'ph': ph, 'pos': pos, 'roles': roles, 'base': base,
+        # 近一個月狀態：最近 30 天的表現 vs 整季（賽前）數據，−4～+4
+        trend = {}
+        rb = rec_bat[n]; rp = rec_pit[n]
+        if 'bat' in base and rb['PA']:
+            r_ops = (rb['H'] + rb['BB']) / float(rb['PA']) + ((rb['H'] + rb['2B'] + 2 * rb['3B'] + 3 * rb['HR']) / float(rb['AB']) if rb['AB'] else 0)
+            s_ops = f3(sb.get('OPS')) or r_ops
+            trend['bat'] = int(max(-4, min(4, round((r_ops - s_ops) * 6 * min(1.0, rb['PA'] / 12.0)))))
+        if 'pit' in base and rp['outs']:
+            r_ra9 = rp['R'] * 9 / (rp['outs'] / 3.0); s_ra9 = f3(spt.get('每九局失分')); s_ra9 = r_ra9 if s_ra9 is None else s_ra9
+            trend['pit'] = int(max(-4, min(4, round((s_ra9 - r_ra9) / 2.0 * min(1.0, rp['outs'] / 9.0)))))
+        out_players[n] = {'ovr': ({'bat': bat_ovr} if 'bat' in base else {}), 'trend': trend, 'season': season, 'num': str(v.get('num') or ''), 'dept': v.get('dept') or '', 'ph': ph, 'pos': pos, 'roles': roles, 'base': base,
                           'crop': regions.get(ph)}
     for c in cards: c['skill'] = c.get('skill')
     data = {'built': datetime.datetime.now().isoformat(timespec='seconds'), 'since': SINCE, 'ab': {'bat': AB_BAT, 'pit': AB_PIT},

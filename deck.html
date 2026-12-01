@@ -306,6 +306,14 @@ h2{font:700 16px "Space Grotesk","Noto Sans TC";letter-spacing:2px;margin:6px 0 
 .cbf{font-size:13px;font-weight:700}
 .cbn{font-size:11.5px;color:#ffffff90;border-left:2px solid #ffc21a;padding-left:8px;line-height:1.6}
 .cbp{font-size:11.5px;color:#7ee08a}
+
+/* 打線拖曳 */
+#lu .lr{position:relative;transition:background .15s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#lu .lr .grip{color:#ffffff40;font-size:13px;letter-spacing:-2px;margin-right:-2px;cursor:grab}
+#lu .lr.drag{z-index:5;background:#22161a;border-color:var(--red);box-shadow:0 12px 28px #000c;transition:none}
+#lu .lr.dropto{box-shadow:inset 0 3px 0 var(--red)}
+body.dragging{touch-action:none;overflow:hidden}
+.plist .vmax{font-size:10.5px;font-weight:700;color:#000;background:#ffc21a;padding:0 5px;animation:pulse .4s ease 4 alternate}
 </style>
 </head>
 <body>
@@ -449,8 +457,8 @@ function ensureLineup(){ var B=batters(), Pp=pitchers();
 function teamOvr(){ ensureLineup(); var s=0; ST.lineup.forEach(function(p){ s+=ovrP(p,'bat'); }); return Math.round((s/9*0.7)+ovrP(ST.pitcher,'pit')*0.3); }
 function fmtForm(p,kind){ var f=form(p,kind); return '<span class="f '+(f>0?'up':(f<0?'dn':''))+'">'+(f>0?'▲'+f:(f<0?'▼'+(-f):'—'))+'</span>'; }
 var LS=null;
-function lineupView(){ ensureLineup(); var h='<h2>打線</h2><div class="sub">點一棒可以換人。右邊的 ▲▼ 是近一個月的狀態（最近 30 天比賽跟整季比），比賽中會加減能力。</div><div class="row" style="margin-bottom:12px"><span class="teamovr">'+teamOvr()+'</span><span class="sub" style="margin:0">球隊總評<br>打者 7 成＋投手 3 成</span><button class="btn" data-a="autolu" style="margin-left:auto">自動排最強</button></div>';
-  h+='<div class="lu">'+ST.lineup.map(function(p,i){ var P=D.players[p]; return '<div class="lr" data-a="slot" data-i="'+i+'"><span class="o">'+(i+1)+'</span><span class="n"><b>'+esc(p)+'</b><small>#'+esc(P.num)+'　'+esc(P.pos||'DH')+'</small></span>'+fmtForm(p)+'<span class="v">'+ovrP(p,'bat')+'</span></div>'; }).join('')+
+function lineupView(){ ensureLineup(); var h='<h2>打線</h2><div class="sub">點一下可以換人；<b>長按一棒再拖曳</b>可以調整棒次。右邊的 ▲▼ 是近一個月的狀態（最近 30 天比賽跟整季比），比賽中會加減能力。</div><div class="row" style="margin-bottom:12px"><span class="teamovr">'+teamOvr()+'</span><span class="sub" style="margin:0">球隊總評<br>打者 7 成＋投手 3 成</span><button class="btn" data-a="autolu" style="margin-left:auto">自動排最強</button></div>';
+  h+='<div class="lu" id="lu">'+ST.lineup.map(function(p,i){ var P=D.players[p]; return '<div class="lr" data-a="slot" data-i="'+i+'" data-drag="1"><span class="grip" aria-hidden="true">⋮⋮</span><span class="o">'+(i+1)+'</span><span class="n"><b>'+esc(p)+'</b><small>#'+esc(P.num)+'　'+esc(P.pos||'DH')+'</small></span>'+fmtForm(p)+'<span class="v">'+ovrP(p,'bat')+'</span></div>'; }).join('')+
     '<div class="lr" data-a="slot" data-i="P" style="margin-top:6px;border-color:#ffffff40"><span class="o">P</span><span class="n"><b>'+esc(ST.pitcher)+'</b><small>先發投手</small></span>'+fmtForm(ST.pitcher,'pit')+'<span class="v">'+ovrP(ST.pitcher,'pit')+'</span></div></div>';
   h+=comboCards();
   return h; }
@@ -661,6 +669,12 @@ function tick(){ clearTimeout(TT); if(!G||G.over){ render(); return; } if(G.leg)
     var lg=legendCheck(); if(lg){ legendStart(lg); return; }
     var a=needAsk(); if(a){ G.ask=a; render(); return; } }
   var wait=pitchOnce(); render(); var dl=delay(wait); if(!G.force) G.slow=0; if(!G.over) TT=setTimeout(tick,dl); }
+/* 球速：我方投手照真實最快球速（VMAX），直球剛好投到最快時標 MAX!!；其他我方投手最快 120～123（依名字固定），不標 MAX。
+   對手依球隊強度大約 117～127。變化球比最快球速慢一截 */
+var VMAX={'黃子承':128,'王曦賢':130,'楊睿升':130,'林正展':125};
+var VOFF={'直球':[0,8],'滑球':[7,13],'曲球':[16,24],'變速':[10,16]};
+function vmaxOf(P){ if(P.me) return VMAX[P.n]||(120+hash(P.n+'|vmax')%4); return Math.max(117,Math.min(127,Math.round(120+(ovrOf(P.ab)-66)/3))); }
+function pitchSpeed(P,type){ var m=vmaxOf(P), o=VOFF[type]||[0,8], v=m-o[0]-Math.floor(rnd()*(o[1]-o[0]+1)); return {v:v, max:!!(P.me&&VMAX[P.n]&&type==='直球'&&v===m)}; }
 function pickType(){ var tot=0; PT.forEach(function(p){ tot+=p.w; }); var r=rnd()*tot; for(var i=0;i<PT.length;i++){ r-=PT[i].w; if(r<=0) return PT[i]; } return PT[0]; }
 /* 擊球方向 → 小球場上的座標（本壘 50,92；一壘 60.2,81.8；二壘 50,71.6；三壘 39.8,81.8；全壘打牆半徑 64）
    內野滾地球停在守備位置附近（壘包後面一點、不會到外野草地深處） */
@@ -676,11 +690,11 @@ function pitchOnce(){ var side=batSide(), pa=G.pa, B=pa.B, P=pa.P, b=B.ab, p=P.a
   var off=us?G.off:'normal', def=us?'normal':G.def, f=G.force, risp=!!(G.bases[1]||G.bases[2]);
   if(G.steal&&G.bases[0]&&!G.bases[1]){ G.steal=false; var ok=rnd()<0.6+(runnerSpeed(G.bases[0])-60)*0.012;
     if(ok){ G.bases=[null,G.bases[0],G.bases[2]]; addLog(esc(G.bases[1])+' 盜上二壘！','sc'); } else { G.outs++; G.bases=[null,G.bases[1],G.bases[2]]; addLog('盜壘失敗，跑者出局',''); if(G.outs>=3){ G.pa=null; return 1400; } } }
-  var t=pickType(), v=t.v[0]+Math.round(rnd()*(t.v[1]-t.v[0])+(p[1]-60)*0.15);
+  var t=pickType(), sp=pitchSpeed(P,t.n), v=sp.v;
   var inZ=rnd()<cl(0.5+(p[0]-60)*0.004+(def==='corner'?-0.12:0)+(def==='kball'?0.04:0)+(pa.s===2&&def==='kball'?-0.15:0),0.2,0.8);
   if(f==='k'||f==='leg') inZ=true; if(G.ibb) inZ=false;
   var row, col; if(inZ){ row=1+Math.floor(rnd()*3); col=1+Math.floor(rnd()*3); } else { do{ row=Math.floor(rnd()*5); col=Math.floor(rnd()*5); }while(row>=1&&row<=3&&col>=1&&col<=3); }
-  var z=row*5+col, pitch={n:pa.pitches.length+1,t:t.n,v:v,z:z,r:'',glow:!!G.glow};
+  var z=row*5+col, pitch={n:pa.pitches.length+1,t:t.n,v:v,mx:sp.max,z:z,r:'',glow:!!G.glow};
   if(G.ibb){ pitch.r='敬遠'; pa.b++; pa.pitches.push(pitch); if(pa.b>=4){ G.ibb=false; return endPA('IBB',B,side); } return 700; }
   /* 傾向觸發：打者或投手的傾向對上這一球，就照傾向走，並且出驚嘆號＋慢動作 */
   var trig=null;
@@ -764,7 +778,7 @@ function gameView(){ var n=Math.max(INN,G.inn), u=sum(G.score.us), t=sum(G.score
     h+='<div class="mu2"><div><small>'+G.inn+' 局'+(G.half==='top'?'上・成大守備':'下・成大進攻')+'</small><b>'+esc(B.n)+'</b> <span class="o2">'+(B.ov||ovrOf(B.ab))+'</span><span class="vs">vs</span><b>'+esc(P.n)+'</b> <span class="o2">'+ovrOf(P.ab)+'</span></div>'+
       '<div class="cnt mono"><span>B <i>'+[0,1,2].map(function(k){ return '<u class="'+(k<cnt.b?'gb':'')+'"></u>'; }).join('')+'</i></span><span>S <i>'+[0,1].map(function(k){ return '<u class="'+(k<cnt.s?'ys':'')+'"></u>'; }).join('')+'</i></span><span>O <i>'+[0,1].map(function(k){ return '<u class="'+(k<G.outs?'ro':'')+'"></u>'; }).join('')+'</i></span></div></div>';
     h+='<div class="pitchbox'+(slow?' slowmo':'')+'"><div>'+zoneHTML(ps)+'<div class="zl2 mono">進壘點（捕手視角）</div></div>'+
-      '<div class="plist">'+(slow?'<div class="slowtag mono">SLOW MOTION</div>':'')+(ps.length?ps.slice().reverse().map(function(x){ return '<div class="'+(x.trig?'trow':'')+'"><span class="mono">'+x.n+'</span><b>'+x.t+'</b><span class="mono">'+x.v+' km/h</span><em class="'+(x.r==='壞球'||x.r==='敬遠'?'rb':(x.r==='打進場內'?'ri':'rs'))+'">'+(x.trig?'⚡ ':'')+x.r+'</em></div>'; }).join(''):'<div class="mut">等待第一球…</div>')+
+      '<div class="plist">'+(slow?'<div class="slowtag mono">SLOW MOTION</div>':'')+(ps.length?ps.slice().reverse().map(function(x){ return '<div class="'+(x.trig?'trow':'')+'"><span class="mono">'+x.n+'</span><b>'+x.t+'</b><span class="mono">'+x.v+' km/h</span>'+(x.mx?'<span class="vmax mono">MAX!!</span>':'')+'<em class="'+(x.r==='壞球'||x.r==='敬遠'?'rb':(x.r==='打進場內'?'ri':'rs'))+'">'+(x.trig?'⚡ ':'')+x.r+'</em></div>'; }).join(''):'<div class="mut">等待第一球…</div>')+
       (!fresh&&G.last&&G.last.res?'<div class="res2">'+esc(G.last.n)+'：'+(G.last.res.desc?esc(G.last.res.desc)+'，':'')+OUTTXT[G.last.res.o]+(G.last.res.runs?'，得 '+G.last.res.runs+' 分':'')+'</div>':'')+'</div>'+
       '<div>'+fieldHTML(!fresh&&G.last?G.last.res:null)+'<div class="zl2 mono">擊球方向</div></div></div>';
     if(G.ask) h+=askHTML();
@@ -830,7 +844,7 @@ function postResult(){ if(!G||!G.online) return; var u=sum(G.score.us), t=sum(G.
 var MODES=[
   {v:'draw', t:'每日抽卡', e:'DAILY DRAW', d:'每天抽 3 張「某一場」的球員卡，收集越多，球員越強。', help:'draw'},
   {v:'coll', t:'我的收藏', e:'COLLECTION', d:'看每位球員目前的能力，和你已經收集到哪幾場。', help:'ability'},
-  {v:'lineup', t:'排打線', e:'LINEUP', d:'選 9 位打者和 1 位先發投手，每天狀態都不一樣。', help:'ability'},
+  {v:'lineup', t:'排打線', e:'LINEUP', d:'選 9 位打者和 1 位先發投手。點一下換人，長按拖曳調整棒次，湊齊組合還有加成。', help:'lineup'},
   {v:'play', t:'挑戰各校', e:'CAMPAIGN', d:'一路打屏大、中正、高醫、崑科、義守，最後挑戰全國冠軍。', help:'battle'},
   {v:'quick', t:'快速對戰', e:'EXHIBITION', d:'隨機一隊跟你差不多強的對手，打一場就好。', help:'battle'},
   {v:'online', t:'線上對戰', e:'ONLINE', d:'把打線上傳到雲端，挑戰別人的打線，爭排行榜。', help:'online'}];
@@ -849,6 +863,14 @@ function helpSheet(k){ var h='<button class="x" data-a="close">×</button>';
       [['藍',-3,'#2b6bff'],['黃',4,'#ffc21a'],['紅',8,'#ff3d1f'],['紫',12,'#8a5cff'],['特殊',15,'#ffffff']].map(function(r,i){ var x=395+i*46, hh=Math.abs(r[1])*10, y=r[1]>=0?150-hh:150; return '<rect x="'+x+'" y="'+y+'" width="30" height="'+hh+'" fill="'+r[2]+'"/><text x="'+(x+15)+'" y="'+(r[1]>=0?y-6:y+hh+14)+'" text-anchor="middle" class="dv">'+(r[1]>0?'+':'')+r[1]+'</text><text x="'+(x+15)+'" y="218" text-anchor="middle" class="dl">'+r[0]+'</text>'; }).join('')+
       '<line x1="380" y1="150" x2="630" y2="150" stroke="#ffffff70" stroke-dasharray="3 3"/><text x="372" y="154" text-anchor="end" class="dl">基本</text></svg>'+
     '<div class="hb"><b>例子</b>羅博强基本 80。抽到 3 張黃卡 → +3；第 5 張黃卡時已經 +4，就不再加。這時抽到紅卡 → 一次 +2，最多到 +8。藍卡會扣 1，但最低只到 −3。同一張卡重複抽到不加分。</div>';
+  else if(k==='lineup') h+='<h2>排打線怎麼用</h2><div class="sub">9 位打者加 1 位先發投手。打線會存在這台裝置，對戰和線上上傳都用這一組。</div>'+
+    '<svg class="dg" viewBox="0 0 640 170"><rect x="10" y="20" width="260" height="34" fill="#141417" stroke="#ffffff40"/><text x="24" y="42" class="dl">⋮⋮　1　黃子承</text>'+
+      '<rect x="40" y="62" width="260" height="34" fill="#ff3d1f22" stroke="#ff3d1f"/><text x="54" y="84" class="dt">⋮⋮　2　葉詠翔（拖曳中）</text>'+
+      '<rect x="10" y="104" width="260" height="34" fill="#141417" stroke="#ffffff40" stroke-dasharray="4 3"/><text x="24" y="126" class="dl">放開就換到這一棒</text>'+
+      '<text x="330" y="44" class="dt">1　點一下</text><text x="400" y="44" class="dl">換成別的球員（已在打線的會互換）</text>'+
+      '<text x="330" y="86" class="dt">2　長按</text><text x="400" y="86" class="dl">約半秒，這一棒會浮起來</text>'+
+      '<text x="330" y="128" class="dt">3　拖曳</text><text x="400" y="128" class="dl">上下移動到想要的棒次再放開</text></svg>'+
+    '<div class="hb"><b>棒次有差</b>前後棒的組合會觸發「陣容組合」，例如吳尚霖排在羅博强前一棒、羅博强和張冠瑀連續兩棒。<br><b>▲▼ 狀態</b>近一個月比賽跟整季比，比賽中會加減能力。<br><b>自動排最強</b>依目前 OVR 由高到低排好 9 棒和先發投手。</div>';
   else if(k==='ability') h+='<h2>球員能力怎麼來的</h2><div class="sub">每位球員有 8 項能力，畫成正八邊形。全部只用比賽結果算：安打、長打、保送、三振、打點、盜壘、局數、失分，不用球種和落點。</div>'+
     '<svg class="dg" viewBox="0 0 640 250">'+(function(){ var L=D.ab.bat, cx=130, cy=125, R=78, s=''; function pt(i,f){ var a=-Math.PI/2+Math.PI/8+i*Math.PI/4; return [cx+Math.cos(a)*R*f, cy+Math.sin(a)*R*f]; }
       var q=[]; for(var i=0;i<8;i++) q.push(pt(i,1).join(',')); s+='<polygon points="'+q.join(' ')+'" fill="none" stroke="#ffffff60"/>';
@@ -878,7 +900,25 @@ function closeSheet(){ var o=document.getElementById('sb'); if(o) o.remove(); }
 function render(){ var app=document.getElementById('app');
   app.innerHTML=VIEW==='online'?(G?gameView():onlineView()):VIEW==='home'?homeView():(VIEW==='draw'?drawView():(VIEW==='coll'?collView():(VIEW==='lineup'?lineupView():playView())));
   document.querySelectorAll('#nav button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===VIEW); b.innerHTML=b.innerHTML.replace(/<span class="dot"><\/span>/,''); if(b.dataset.v==='draw'&&canDraw()&&VIEW!=='draw') b.insertAdjacentHTML('afterbegin','<span class="dot"></span>'); }); }
-document.addEventListener('click',function(ev){ var f=ev.target.closest('[data-flip]'); var t=ev.target.closest('[data-a],#nav button');
+
+/* 打線：長按拖曳調整棒次（滑鼠、手指都可以）。長按約半秒才會開始拖，短按還是「換人」 */
+var DG=null;
+function dgRows(){ return [].slice.call(document.querySelectorAll('#lu .lr[data-drag]')); }
+document.addEventListener('pointerdown',function(ev){ var r=ev.target.closest&&ev.target.closest('#lu .lr[data-drag]'); if(!r||ev.button>0) return;
+  DG={row:r, from:+r.dataset.i, x:ev.clientX, y:ev.clientY, on:false, t:setTimeout(function(){ if(!DG) return; DG.on=true; DG.y0=DG.y; r.classList.add('drag'); document.body.classList.add('dragging'); try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){} },450)}; });
+document.addEventListener('pointermove',function(ev){ if(!DG) return; DG.lx=ev.clientX; DG.ly=ev.clientY;
+  if(!DG.on){ if(Math.abs(ev.clientX-DG.x)+Math.abs(ev.clientY-DG.y)>8){ clearTimeout(DG.t); DG=null; } return; }
+  ev.preventDefault(); var dy=ev.clientY-DG.y0; DG.row.style.transform='translateY('+dy+'px)';
+  var rows=dgRows(), to=DG.from; rows.forEach(function(x,i){ var b=x.getBoundingClientRect(); if(x!==DG.row&&ev.clientY>b.top&&ev.clientY<b.bottom) to=i; });
+  rows.forEach(function(x,i){ x.classList.toggle('dropto',x!==DG.row&&i===to); }); DG.to=to; },{passive:false});
+document.addEventListener('touchmove',function(ev){ if(DG&&DG.on) ev.preventDefault(); },{passive:false});
+function dgEnd(){ if(!DG) return; clearTimeout(DG.t); var d=DG; DG=null; document.body.classList.remove('dragging');
+  if(!d.on) return; d.row.classList.remove('drag'); d.row.style.transform=''; dgRows().forEach(function(x){ x.classList.remove('dropto'); });
+  window.__dgJust=Date.now();
+  if(d.to!=null&&d.to!==d.from){ var L=ST.lineup.slice(), p=L.splice(d.from,1)[0]; L.splice(d.to,0,p); ST.lineup=L; save(); render(); toast(p+' 移到第 '+(d.to+1)+' 棒'); } }
+document.addEventListener('pointerup',dgEnd); document.addEventListener('pointercancel',dgEnd);
+document.addEventListener('contextmenu',function(ev){ if(ev.target.closest&&ev.target.closest('#lu .lr[data-drag]')) ev.preventDefault(); });
+document.addEventListener('click',function(ev){ if(window.__dgJust&&Date.now()-window.__dgJust<400){ ev.stopPropagation(); return; } var f=ev.target.closest('[data-flip]'); var t=ev.target.closest('[data-a],#nav button');
   if(t&&t.parentNode&&t.parentNode.id==='nav'){ VIEW=t.dataset.v; closeSheet(); render(); window.scrollTo(0,0); return; }
   if(!t&&f){ if(f.classList.contains('turn')) return; f.classList.add('turn'); setTimeout(function(){ f.classList.toggle('on'); f.classList.remove('turn'); },160); return; }
   if(!t) return; var a=t.dataset.a;

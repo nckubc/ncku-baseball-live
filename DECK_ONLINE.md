@@ -1,7 +1,7 @@
-# 球員卡・線上對戰：設定備註
+# 球員卡遊戲・線上對戰：設定備註
 
 線上對戰是「非同步對戰」：
-1. 每個人在球員卡的「線上對戰」按「上傳打線」，把自己現在的 9 棒＋先發投手（含能力值）存到雲端。
+1. 每個人在球員卡遊戲的「線上對戰」按「上傳打線」，把自己現在的 9 棒＋先發投手（含能力值）存到雲端。
 2. 別人在對手列表按「挑戰」，比賽在挑戰者自己的手機上一球一球跑，對方的打線由電腦操作。
 3. 比賽結果寫回雲端，排行榜用勝場數排。
 
@@ -23,7 +23,7 @@
     ".indexOn": ["t"],
     "$cid": {
       ".write": "!data.exists() || newData.child('k').val() === data.child('k').val()",
-      ".validate": "$cid.length <= 24 && newData.hasChildren(['n','k','t','ovr','lu']) && newData.child('n').isString() && newData.child('n').val().length >= 1 && newData.child('n').val().length <= 12 && newData.child('k').isString() && newData.child('k').val().length >= 16 && newData.child('k').val().length <= 40 && newData.child('t').val() === now && newData.child('ovr').isNumber() && newData.child('ovr').val() >= 0 && newData.child('ovr').val() <= 99 && newData.child('lu').isString() && newData.child('lu').val().length <= 4000"
+      ".validate": "$cid.length <= 24 && newData.hasChildren(['n','k','t','ovr','lu']) && newData.child('n').isString() && newData.child('n').val().length >= 1 && newData.child('n').val().length <= 12 && newData.child('k').isString() && newData.child('k').val().length >= 16 && newData.child('k').val().length <= 40 && newData.child('t').val() === now && newData.child('ovr').isNumber() && newData.child('ovr').val() >= 0 && newData.child('ovr').val() <= 99 && newData.child('lu').isString() && newData.child('lu').val().length <= 4000 && (!newData.child('tn').exists() || (newData.child('tn').isString() && newData.child('tn').val().length >= 1 && newData.child('tn').val().length <= 12))"
     }
   },
   "res": {
@@ -45,7 +45,7 @@
 
 | 位置 | 內容 |
 |---|---|
-| `/deck/teams/<cid>` | 一個人的雲端隊伍。`n` 暱稱（跟直播聊天室同一個）、`k` 這台裝置的鑰匙、`t` 上傳時間、`ovr` 球隊總評、`lu` 打線快照（JSON 字串：9 位打者＋1 位投手的名字和 8 項能力） |
+| `/deck/teams/<cid>` | 一個人的雲端隊伍。`n` 暱稱（跟直播聊天室同一個）、`tn` 隊名（1～12 字）、`k` 這台裝置的鑰匙、`t` 上傳時間、`ovr` 球隊總評、`lu` 打線快照（JSON 字串：9 位打者＋1 位投手的名字和 8 項能力） |
 | `/deck/res/<自動編號>` | 一場比賽結果。`a` 挑戰者、`b` 被挑戰者、`an`/`bn` 雙方暱稱、`w` 誰贏（a／b／d＝平手）、`s` 比分、`t` 時間 |
 
 - `cid` 跟直播頁的線上人數用的是同一個裝置代號（`live_cid`）。
@@ -61,6 +61,6 @@
 
 ## 相關檔案
 
-- `deck.html`：球員卡網頁。線上對戰的程式在「線上對戰（非同步）」那一段，最上面有註解。
+- `deck.html`：球員卡遊戲網頁。線上對戰的程式在「線上對戰（非同步）」那一段，最上面有註解。
 - `deck.json`：卡片和球員能力資料，由 `build_deck.py` 產生（有新比賽時重跑一次）。
 - `crop_regions.json`：每張照片的臉和細節位置，`img_hd/`：AI 放大的球員照片。

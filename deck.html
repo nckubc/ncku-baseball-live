@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>成大球員卡</title>
+<title>成大球員卡遊戲</title>
 <meta name="theme-color" content="#0f0f11">
 <link rel="icon" href="favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -309,7 +309,7 @@ h2{font:700 16px "Space Grotesk","Noto Sans TC";letter-spacing:2px;margin:6px 0 
 </style>
 </head>
 <body>
-<header><h1>NCKU <b>CARDS</b>・成大球員卡</h1><a href="./">回首頁</a></header>
+<header><h1>NCKU <b>CARDS</b>・成大球員卡遊戲</h1><a href="./">回首頁</a></header>
 <div class="wrap" id="app"><div class="sub">載入中…</div></div>
 <nav id="nav">
   <button data-v="home">首頁<i>HOME</i></button>
@@ -835,7 +835,7 @@ var MODES=[
   {v:'quick', t:'快速對戰', e:'EXHIBITION', d:'隨機一隊跟你差不多強的對手，打一場就好。', help:'battle'},
   {v:'online', t:'線上對戰', e:'ONLINE', d:'把打線上傳到雲端，挑戰別人的打線，爭排行榜。', help:'online'}];
 function homeView(){ var c=D.cards.length, own=ST.owned.length;
-  var h='<div class="hero"><div class="hl mono">NCKU BASEBALL · 2026</div><div class="ht">成大<br>球員卡</div><div class="hs">收集隊上每一位球員「每一場」的表現，<br>組成你的打線，一球一球打贏各校。</div>'+
+  var h='<div class="hero"><div class="hl mono">NCKU BASEBALL · 2026</div><div class="ht">成大<br>球員卡遊戲</div><div class="hs">收集隊上每一位球員「每一場」的表現，<br>組成你的打線，一球一球打贏各校。</div>'+
     '<div class="hst mono"><span>收集 <b>'+own+'</b>/'+c+'</span><span>戰績 <b>'+ST.rec.w+'</b> 勝 '+ST.rec.l+' 敗</span><span>總評 <b>'+teamOvr()+'</b></span>'+(canDraw()?'<span class="hot">今天還沒抽卡</span>':'')+'</div></div>';
   h+='<div class="modes">'+MODES.map(function(m,i){ return '<div class="mode'+(m.off?' off':'')+'"><span class="mn mono">0'+(i+1)+'</span><span class="me mono">'+m.e+'</span><b>'+m.t+'</b><p>'+m.d+'</p><div class="row"><button class="btn'+(m.off?'':' pri')+'" data-a="mode" data-v="'+m.v+'" '+(m.off?'disabled':'')+'>'+(m.off?'準備中':'進入')+'</button><button class="btn" data-a="help" data-v="'+m.help+'">說明</button></div></div>'; }).join('')+'</div>';
   return h; }

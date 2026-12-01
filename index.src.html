@@ -87,6 +87,7 @@ input,select{font:inherit;}
 .vphbird{position:absolute;left:70%;top:60%;width:40px;height:40px;image-rendering:pixelated;pointer-events:none;transform:scaleX(var(--dir,1));filter:drop-shadow(0 3px 3px #000a);}
 .pill.onl{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--muted);background:transparent;border:1px solid #ffffff22;}
 .pill.onl i{width:6px;height:6px;border-radius:50%;background:#3fbf6a;box-shadow:0 0 6px #3fbf6a;}
+.pill.onl i.lw{background:#fff;box-shadow:0 0 6px #fff;margin-left:4px;}
 .camlayer{position:absolute;inset:0;z-index:1;pointer-events:none;}
 .camv{position:absolute;inset:0;transition:opacity .15s;background:#000;}
 .camv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
@@ -688,7 +689,7 @@ function renderLanding(){
       '</div><button class="lglink" data-act="landMain">‹ 返回</button></div>';
   } else {
     el.innerHTML='<div class="lgbox">'+head+
-      '<button class="lgbtn pri" data-act="goLive"><b>觀看直播</b><span>'+(liveOn?'<i class="dot"></i>直播進行中':'比分、聊天、火箭')+(S.online>0?'・<em class="onl-n">'+S.online+'</em> 人在線上':'')+'</span></button>'+
+      '<button class="lgbtn pri" data-act="goLive"><b>觀看直播</b><span>'+(liveOn?'<i class="dot"></i>直播進行中':'比分、聊天、火箭')+(S.online>0?'・<em class="onl-n">'+S.online+'</em> 人在線上'+(S.lounge>0?'（交誼廳 '+S.lounge+'）':''):'')+'</span></button>'+
       '<button class="lgbtn" data-act="goHistory"><b>歷次比賽</b><span>重播當時的影片、紀錄和聊天</span></button>'+
       '<a class="lgbtn" href="room.html"><b>球員角落</b><span>每位球員的小空間，留個小禮物給他</span></a>'+
       '<button class="lglink" data-act="sponsor">支持我們</button>'+
@@ -1418,14 +1419,16 @@ function presUrl(){ return fbBase()+'/presence/site'; }
 function presBeat(){ if(!fbOn()||document.hidden) return; var b={t:{'.sv':'timestamp'}}, d=PRES.noDept?'':(myDept()&&myDept().d?(myDeptName()||'其他'):''); if(d) b.d=d;
   fetch(presUrl()+'/'+presCid()+'.json',{method:'PUT',body:JSON.stringify(b)}).then(function(r){ if(!r.ok&&d){ PRES.noDept=true; presBeat(); } }).catch(function(){}); }
 function presCount(){ if(!fbOn()) return;
+  fetch(fbBase()+'/presence/lounge.json').then(function(r){ return r.ok?r.json():null; }).then(function(o){ var now=Date.now(), n=0; Object.keys(o||{}).forEach(function(k){ if((+((o[k]||{}).t)||0)>now-75000) n++; }); if(n!==S.lounge){ S.lounge=n; renderOnline(); } }).catch(function(){});
   fetch(presUrl()+'.json?orderBy=%22t%22&startAt='+(Date.now()-75000)).then(function(r){ return r.ok?r.json():null; }).then(function(o){ if(!o||typeof o!=='object') return; var n=Object.keys(o).length; if(!document.hidden&&!o[presCid()]) n++; var dc={}; Object.keys(o).forEach(function(k){ var d=o[k]&&o[k].d; if(typeof d==='string'&&d&&d.length<=8) dc[d]=(dc[d]||0)+1; }); S.deptOnline=dc; S.online=Math.max(1,n); renderOnline(); }).catch(function(){});
   if(!PRES.pruned){ PRES.pruned=true; fetch(presUrl()+'.json?orderBy=%22t%22&endAt='+(Date.now()-3600000)+'&limitToFirst=50').then(function(r){ return r.ok?r.json():null; }).then(function(o){ Object.keys(o||{}).forEach(function(k){ fetch(presUrl()+'/'+k+'.json',{method:'DELETE'}).catch(function(){}); }); }).catch(function(){}); }
 }
 function presStart(){ if(PRES.timer||!fbOn()) return; presBeat(); setTimeout(presCount,1500); PRES.timer=setInterval(presBeat,30000); PRES.ctimer=setInterval(presCount,20000);
   document.addEventListener('visibilitychange',function(){ if(!document.hidden){ presBeat(); setTimeout(presCount,1000); } });
   window.addEventListener('pagehide',function(){ try{ fetch(presUrl()+'/'+presCid()+'.json',{method:'DELETE',keepalive:true}); }catch(e){} }); }
-function onlineHTML(){ return S.online>0?'<span class="pill onl" id="onl" data-act="online" title="現在開著這個頁面的人數（點開看各系所）"><i></i>'+S.online+'<span class="ot"> 人在線上</span></span>':''; }
-function renderOnline(){ var e=document.getElementById('onl'); if(e) e.innerHTML='<i></i>'+S.online+'<span class="ot"> 人在線上</span>'; else { var sb=document.getElementById('sb'); if(sb&&S.online>0) sb.innerHTML=scorebar(); }
+function onlInner(){ return '<i></i>'+S.online+'<span class="ot"> 人在線上</span>'+(S.lounge>0?'<i class="lw"></i>'+S.lounge+'<span class="ot"> 人在交誼廳</span>':''); }
+function onlineHTML(){ return S.online>0?'<span class="pill onl" id="onl" data-act="online" title="綠點：現在開著直播頁的人數（點開看各系所）；白點：在球員角落交誼廳的人數">'+onlInner()+'</span>':''; }
+function renderOnline(){ var e=document.getElementById('onl'); if(e) e.innerHTML=onlInner(); else { var sb=document.getElementById('sb'); if(sb&&S.online>0) sb.innerHTML=scorebar(); }
   var ns=document.querySelectorAll('.onl-n'); if(ns.length) ns.forEach(function(x){ x.textContent=S.online; }); else if(S.mode==='home'&&S.landView!=='history'&&document.getElementById('lgcontent')) renderLanding(); }
 function scorebar(){
   var x=situation();

@@ -18,6 +18,7 @@ AB_BAT = ['打擊', '力量', '選球', '上壘', '關鍵', '抗三振', '跑壘
 AB_PIT = ['控球', '三振', '壓制', '防禦', '耐力', '好球', '關鍵', '穩定']
 
 def clamp(v, lo=40, hi=95): return max(lo, min(hi, v))
+def floor60(v): return 60 + (max(40, v) - 40) * 35.0 / 55   # 能力值最差 60，上不封頂：40 以上等比例往上換，高低順序不變
 def shrink(v, n, full):   # 樣本少的往 62 靠，避免 1 打數 1 安就變神
     w = min(1.0, n / float(full)); return 62 + (v - 62) * w
 def f3(x):
@@ -120,11 +121,47 @@ SKILL = {'hr': ['一棒定江山', '一場一次：這個打席必定是長打�
          'k': ['火消', '一場一次：這個打者必定三振'],
          'save': ['關門', '一場一次：這半局對手打擊大幅下降']}
 
+# 整季數據：從球隊數據網站（player hub）匯出的每場個人成績 hub_season.json。
+# 只算正式比賽：排除 10/03 隊內賽（成大藍 vs 成大白）。大專盃那幾場另外加總，拿來算近況 ▲▼。
+EXCLUDE_DATES = {'2026-10-03'}
+ALIAS = {'謝安倫': '謝安綸'}   # 網站上同一人的不同寫法
+def hub_season():
+    d = json.load(open(os.path.join(HERE, 'hub_season.json'), encoding='utf-8'))
+    ok = {g['id'] for g in d['games'] if g['date'] not in EXCLUDE_DATES}
+    uc = {g['id'] for g in d['games'] if g.get('u') and g['id'] in ok}
+    out = {'bat': {}, 'pit': {}, 'ubat': {}, 'upit': {}, 'n_games': len(ok)}
+    for kind in ('bat', 'pit'):
+        for n0, per in d[kind].items():
+            n = ALIAS.get(n0, n0)
+            for gid, x in per.items():
+                if gid not in ok: continue
+                for key, ids in ((kind, ok), ('u' + kind, uc)):
+                    if gid not in ids: continue
+                    c = out[key].setdefault(n, collections.Counter())
+                    c.update({k: v for k, v in x.items()}); c['G'] += 1
+                    if kind == 'bat' and x.get('H'): c['GH'] += 1
+    return out
+def ops_of(c):
+    ab = c['AB']; den = ab + c['BB'] + c['HBP'] + c['SF']
+    avg = c['H'] / float(ab) if ab else 0.0; obp = (c['H'] + c['BB'] + c['HBP']) / float(den) if den else 0.0; slg = c['TB'] / float(ab) if ab else 0.0
+    return avg, obp, slg
+def f3s(x): return ('%.3f' % x)[1:] if x < 1 else '%.3f' % x
+def sb_of(c):
+    if not c or not c['PA']: return {}
+    avg, obp, slg = ops_of(c)
+    return {'出賽': c['G'], '打擊率': f3s(avg), '上壘率': f3s(obp), '長打率': f3s(slg), 'OPS': f3s(obp + slg), '安打': c['H'], '打點': c['RBI'], '保送': c['BB'], '全壘打': c['HR']}
+def spt_of(c):
+    if not c or not (c['outs'] or c['BF']): return {}
+    ip = c['outs'] / 3.0
+    return {'出賽': c['G'], '局數': '%d.%d' % (c['outs'] // 3, c['outs'] % 3), '每九局失分': '%.2f' % (c['R'] * 9 / ip) if ip else '99.00',
+            '三振': c['K'], '保送': c['BB'], '好球率': '%.1f%%' % (c['strikes'] * 100.0 / c['pitches']) if c['pitches'] else '—'}
+
 def main():
     players = json.load(open(os.path.join(HERE, 'players.json'), encoding='utf-8'))
     regions = {}
     rp = os.path.join(HERE, 'crop_regions.json')
     if os.path.exists(rp): regions = json.load(open(rp, encoding='utf-8'))
+    HS = hub_season()
     lst = bc.get({'action': 'list'}).get('games') or []
     games = [g for g in lst if str(g.get('date') or '') >= SINCE]
     tot_bat = collections.defaultdict(collections.Counter); tot_pit = collections.defaultdict(collections.Counter)
@@ -183,7 +220,8 @@ def main():
     out_players = {}
     for n, v in players.items():
         if n.startswith('_'): continue
-        st = v.get('stats') or {}; sb = st.get('bat') or {}; spt = st.get('pit') or {}
+        hb = HS['bat'].get(n) or collections.Counter(); hp = HS['pit'].get(n) or collections.Counter()
+        sb = sb_of(hb); spt = spt_of(hp)
         tb = tot_bat[n]; tp = tot_pit[n]
         roles = []; base = {}
         if sb or tb['PA']:
@@ -193,9 +231,10 @@ def main():
             slg = f3(sb.get('長打率')) or avg
             g_ = int(sb.get('出賽') or games_played[n] or 1)
             rbi = int(sb.get('打點') or tb['RBI'] or 0); hr = int(sb.get('全壘打') or 0)
-            pa_est = max(tb['PA'], int(round(g_ * 2.6)))
-            kp = (tb['K'] + 1.6) / (tb['PA'] + 8.0)   # 被三振率：樣本少時往 20% 靠
-            kp_raw = tb['K'] / float(tb['PA']) if tb['PA'] else None
+            src = hb if hb['PA'] else tb
+            pa_est = max(src['PA'], int(round(g_ * 2.6)))
+            kp = (src['K'] + 1.6) / (src['PA'] + 8.0)   # 被三振率：整季，樣本少時往 20% 靠
+            kp_raw = src['K'] / float(src['PA']) if src['PA'] else None
             risp = (tb['RISP_H'] + 1) / (tb['RISP'] + 4.0)
             raw = [45 + (avg - .2) / .3 * 45,
                    45 + (slg - avg) / .4 * 48 + hr * 3,
@@ -204,20 +243,20 @@ def main():
                    48 + rbi / float(g_) / 1.4 * 40 + (risp - .25) * 40,
                    92 - kp * 140,
                    60 + tb['SB'] * 6 - tb['CS'] * 5,
-                   50 + (games_hit[n] / float(games_played[n]) if games_played[n] else .5) * 40]
-            base['bat'] = [int(round(clamp(shrink(r, pa_est, 22)))) for r in raw]
+                   50 + ((hb['GH'] / float(hb['G'])) if hb['G'] else ((games_hit[n] / float(games_played[n])) if games_played[n] else .5)) * 40]
+            base['bat'] = [int(round(floor60(shrink(r, pa_est, 22)))) for r in raw]
             # 打者 OVR：OPS、純長打率、打擊率、被三振率 綜合加權（卡片上只標項目，不寫公式）
             ops = f3(sb.get('OPS')) or (obp + slg); iso = max(0.0, slg - avg)
             s_ops = 40 + (ops - 0.55) / 0.90 * 55; s_iso = 40 + iso / 0.5 * 55; s_avg = 40 + (avg - 0.18) / 0.27 * 55; s_k = 40 + (0.35 - kp) / 0.33 * 55
-            bat_ovr = int(round(clamp(shrink(0.45 * s_ops + 0.20 * s_iso + 0.20 * s_avg + 0.15 * s_k, pa_est, 22))))
+            bat_ovr = int(round(floor60(shrink(0.45 * s_ops + 0.20 * s_iso + 0.20 * s_avg + 0.15 * s_k, pa_est, 22))))
             bat_meta = {'ops': ops, 'iso': iso, 'avg': avg, 'kp': kp_raw}
         if spt or tp['outs']:
             roles.append('pit')
-            outs = ip_outs(spt.get('局數')) or tp['outs']; ipf = max(outs / 3.0, .34)
+            outs = hp['outs'] or tp['outs']; ipf = max(outs / 3.0, .34)
             bb = int(spt.get('保送') or tp['BB'] or 0); k = int(spt.get('三振') or tp['K'] or 0)
             ra9 = f3(spt.get('每九局失分')); ra9 = ra9 if ra9 is not None else (tp['R'] * 9 / ipf)
-            app = int(spt.get('出賽') or 1); strp = f3(spt.get('好球率')) or (tp['STR'] * 100.0 / tp['NP'] if tp['NP'] else 60)
-            h9 = tp['H'] * 9 / (tp['outs'] / 3.0) if tp['outs'] else 9
+            app = int(spt.get('出賽') or 1); strp = (hp['strikes'] * 100.0 / hp['pitches'] if hp['pitches'] else None) or (tp['STR'] * 100.0 / tp['NP'] if tp['NP'] else 60)
+            h9 = (hp['H'] * 9 / (hp['outs'] / 3.0)) if hp['outs'] else (tp['H'] * 9 / (tp['outs'] / 3.0) if tp['outs'] else 9)
             rok = (tp['RISP_OK'] + 1) / (tp['RISP'] + 2.0)
             raw = [95 - bb * 9 / ipf * 4.5,
                    45 + k * 9 / ipf * 4,
@@ -227,7 +266,7 @@ def main():
                    45 + (strp - 48) * 2.2,
                    45 + rok * 45,
                    55 + (1 - min(1, ra9 / 15.0)) * 35]
-            base['pit'] = [int(round(clamp(shrink(r, outs, 30)))) for r in raw]
+            base['pit'] = [int(round(floor60(shrink(r, outs, 30)))) for r in raw]
         pos = (posc[n].most_common(1)[0][0] if posc[n] else ('P' if roles == ['pit'] else ''))
         ph = (v.get('photo') or '').replace('img/', '')
         season = {}
@@ -236,11 +275,11 @@ def main():
             season['bat'] = {'big': fx(m['ops']), 'txt': 'OPS・打擊率 %s・純長打 %s・被三振 %s' % (fx(m['avg']), fx(m['iso']), ('%d%%' % round(m['kp'] * 100)) if m['kp'] is not None else '—')}
         if 'pit' in base:
             season['pit'] = {'big': str(spt.get('每九局失分') or '—'), 'txt': '每九局失分・%s 局・%d 三振' % (spt.get('局數') or '0', k)}
-        # 近一個月狀態：最近 30 天的表現 vs 整季（賽前）數據，−4～+4
+        # 近況：大專盃的表現 vs 整季（排除 10/03 隊內賽），−4～+4
         trend = {}
-        rb = rec_bat[n]; rp = rec_pit[n]
+        rb = HS['ubat'].get(n) or collections.Counter(); rp = HS['upit'].get(n) or collections.Counter()
         if 'bat' in base and rb['PA']:
-            r_ops = (rb['H'] + rb['BB']) / float(rb['PA']) + ((rb['H'] + rb['2B'] + 2 * rb['3B'] + 3 * rb['HR']) / float(rb['AB']) if rb['AB'] else 0)
+            a_, o_, s_ = ops_of(rb); r_ops = o_ + s_
             s_ops = f3(sb.get('OPS')) or r_ops
             trend['bat'] = int(max(-4, min(4, round((r_ops - s_ops) * 6 * min(1.0, rb['PA'] / 12.0)))))
         if 'pit' in base and rp['outs']:

@@ -417,11 +417,11 @@ function oppTeam(o){ var seed=hash(o.n+today()+o.r), r=function(){ seed=(Math.im
   var bat=[]; for(var k=0;k<9;k++){ var c=o.r+Math.round((r()-0.5)*12)+(k<5?2:-2); bat.push({n:o.n+' 第 '+(k+1)+' 棒', ab:[0,1,2,3,4,5,6,7].map(function(){ return Math.round(c+(r()-0.5)*10); })}); }
   return {name:o.n, bat:bat, pit:{n:o.n+' 投手', ab:[0,1,2,3,4,5,6,7].map(function(){ return Math.round(o.r+(r()-0.5)*8); })}}; }
 function mySkills(){ var sk={}; ST.owned.forEach(function(id){ var c=cardById(id); if(c&&c.t==='s'&&c.sk){ (sk[c.p]=sk[c.p]||{})[c.sk]=c.skill[0]; } }); return sk; }
-function startGame(i,quick){ ensureLineup(); var o=quick?{n:['屏大','中正','高醫','崑科','義守','輔大','台體','北市大'][Math.floor(rnd()*8)],r:teamOvr()+Math.round((rnd()-0.5)*10)}:LADDER[i];
-  G={i:i, quick:!!quick, opp:oppTeam(o), inn:1, half:'top', outs:0, bases:[null,null,null], score:{us:[],them:[0]}, idx:{us:0,them:0}, bf:{us:0,them:0}, log:[], over:false, ask:null, used:{},
+function startGame(i,quick,onl){ ensureLineup(); var o=onl?{n:onl.opp.name,r:onl.r}:quick?{n:['屏大','中正','高醫','崑科','義守','輔大','台體','北市大'][Math.floor(rnd()*8)],r:teamOvr()+Math.round((rnd()-0.5)*10)}:LADDER[i];
+  G={i:i, quick:!!quick, online:onl?{cid:onl.cid}:null, opp:onl?onl.opp:oppTeam(o), inn:1, half:'top', outs:0, bases:[null,null,null], score:{us:[],them:[0]}, idx:{us:0,them:0}, bf:{us:0,them:0}, log:[], over:false, ask:null, used:{},
     saveHalf:false, speed:1, auto:false, sk:mySkills(), off:'normal', def:'normal', pa:null, last:null, force:null, steal:false};
   addLog('<b>'+esc(o.n)+'</b>（'+o.r+'）先攻，成大在主場。','');
-  VIEW='play'; render(); TT=setTimeout(tick,900); }
+  VIEW=onl?'online':'play'; render(); TT=setTimeout(tick,900); }
 function addLog(t,cls){ G.log.unshift({h:G.inn+(G.half==='top'?'上':'下'),t:t,c:cls||''}); }
 function sum(a){ return a.reduce(function(x,y){ return x+(y||0); },0); }
 function bAbil(side){ if(side==='us'){ var p=ST.lineup[G.idx.us%9]; return {n:p,ab:abil(p,'bat').map(function(v){ return v+form(p); })}; } var o=G.opp.bat[G.idx.them%9]; return {n:o.n,ab:o.ab}; }
@@ -448,7 +448,8 @@ function endHalf(){ if(G.half==='top'){ if(G.inn>=INN&&sum(G.score.us)>sum(G.sco
   else { if(G.inn>=INN&&sum(G.score.us)!==sum(G.score.them)) return finish(); if(G.inn>=INN+3) return finish(); G.inn++; G.half='top'; G.score.them[G.inn-1]=0; }
   G.outs=0; G.bases=[null,null,null]; G.saveHalf=false; G.pa=null; addLog('—— '+G.inn+' 局'+(G.half==='top'?'上・成大守備':'下・成大進攻')+' ——',''); }
 function finish(){ G.over=true; var u=sum(G.score.us), t=sum(G.score.them), win=u>t;
-  if(win){ ST.rec.w++; if(!G.quick&&G.i===ST.ladder&&ST.ladder<LADDER.length) ST.ladder++; } else if(u<t) ST.rec.l++;
+  if(win){ ST.rec.w++; if(!G.quick&&!G.online&&G.i===ST.ladder&&ST.ladder<LADDER.length) ST.ladder++; } else if(u<t) ST.rec.l++;
+  if(G.online) postResult();
   save(); addLog(win?'<b>比賽結束，成大贏了！</b>':(u===t?'<b>延長到最後還是平手</b>':'<b>比賽結束，這場輸了</b>'),''); }
 function walkoff(){ return G.half==='bottom'&&G.inn>=INN&&sum(G.score.us)>sum(G.score.them); }
 /* 關鍵時刻停下來問 */
@@ -543,7 +544,7 @@ function gameView(){ var n=Math.max(INN,G.inn), u=sum(G.score.us), t=sum(G.score
   h+='<div class="sbd" style="--n:'+n+'"><div class="h t">TEAM</div>'; for(var i=1;i<=n;i++) h+='<div class="h">'+i+'</div>'; h+='<div class="h">R</div>';
   h+='<div class="t">'+esc(G.opp.name)+'</div>'; for(i=1;i<=n;i++) h+='<div class="'+(G.inn===i&&G.half==='top'&&!G.over?'cur':'')+'">'+(G.score.them[i-1]!=null?G.score.them[i-1]:'')+'</div>'; h+='<div class="R">'+t+'</div>';
   h+='<div class="t">成大</div>'; for(i=1;i<=n;i++) h+='<div class="'+(G.inn===i&&G.half==='bottom'&&!G.over?'cur':'')+'">'+(G.score.us[i-1]!=null?G.score.us[i-1]:(G.over&&i===G.inn&&G.half==='top'?'X':''))+'</div>'; h+='<div class="R">'+u+'</div></div>';
-  if(G.over){ var win=u>t; h+='<div class="banner '+(win?'win':'')+'"><b>'+(win?'WIN':(u===t?'DRAW':'LOSE'))+'</b>'+(win?(!G.quick&&G.i===ST.ladder-1&&G.i<LADDER.length-1?'解鎖下一隊：'+esc(LADDER[G.i+1].n):(!G.quick&&G.i===LADDER.length-1?'你打贏了全國冠軍！':'')):'調整打線、多抽幾張卡再來')+'</div><div class="ctrl"><button class="btn pri" data-a="back">回對戰列表</button>'+(G.quick?'<button class="btn" data-a="quick">再一場快速對戰</button>':'<button class="btn" data-a="start" data-i="'+G.i+'">再打一次</button>')+'</div>'; }
+  if(G.over){ var win=u>t; h+='<div class="banner '+(win?'win':'')+'"><b>'+(win?'WIN':(u===t?'DRAW':'LOSE'))+'</b>'+(win?(G.online?'戰績已記到排行榜':!G.quick&&G.i===ST.ladder-1&&G.i<LADDER.length-1?'解鎖下一隊：'+esc(LADDER[G.i+1].n):(!G.quick&&G.i===LADDER.length-1?'你打贏了全國冠軍！':'')):'調整打線、多抽幾張卡再來')+'</div><div class="ctrl"><button class="btn pri" data-a="'+(G.online?'backon':'back')+'">'+(G.online?'回線上對戰':'回對戰列表')+'</button>'+(G.online?'':G.quick?'<button class="btn" data-a="quick">再一場快速對戰</button>':'<button class="btn" data-a="start" data-i="'+G.i+'">再打一次</button>')+'</div>'; }
   else {
     var side=batSide(), pa=G.pa, show=pa||G.last, B=pa?pa.B:bAbil(side), P=pa?pa.P:pAbil(side==='us'?'them':'us'), cnt=pa?pa:{b:0,s:0};
     var fresh=pa&&pa.pitches.length, ps=fresh?pa.pitches:(G.last?G.last.pitches:[]);
@@ -562,6 +563,53 @@ function gameView(){ var n=Math.max(INN,G.inn), u=sum(G.score.us), t=sum(G.score
   h+='<div class="sub" style="margin-top:10px">球種、球速、進壘點和擊球方向是遊戲依能力值擲骰子產生的，不是真實比賽資料。</div></div>';
   return h; }
 
+/* ---------- 線上對戰（非同步） ----------
+   做法：每個人把自己的打線「快照」上傳到雲端 /deck/teams/<cid>，別人隨時可以拿自己的打線來挑戰；
+   比賽在挑戰者的手機上跑，結果寫到 /deck/res，排行榜從結果算。
+   ※ 需要球隊帳號在 Firebase 資料庫規則加上「deck」那一段（見 DECK_ONLINE.md）。沒加之前讀寫都會被拒絕，畫面會顯示「雲端還沒開」。
+   ※ 每台裝置有一把自己的鑰匙（localStorage 的 deck_k），只有拿同一把鑰匙才能更新同一支隊伍；這只能擋一般誤改，不是嚴格的帳號驗證。 */
+var FB='', ON={state:'idle', teams:null, res:null, err:''};
+function myCid(){ var c=''; try{ c=localStorage.getItem('live_cid')||''; }catch(e){} if(!/^[a-z0-9]{8,20}$/.test(c)){ c=(Date.now().toString(36)+Math.random().toString(36).slice(2,8)).slice(0,16); try{ localStorage.setItem('live_cid',c); }catch(e){} } return c; }
+function myKey(){ var k=''; try{ k=localStorage.getItem('deck_k')||''; }catch(e){} if(k.length<16){ k=''; for(var i=0;i<3;i++) k+=Math.random().toString(36).slice(2,10); try{ localStorage.setItem('deck_k',k); }catch(e){} } return k; }
+function myNick(){ var c={}; try{ c=JSON.parse(localStorage.getItem('live_cfg_v1')||'{}')||{}; }catch(e){} return String(c.nick||c.anon||'').slice(0,12); }
+function setNick(v){ var c={}; try{ c=JSON.parse(localStorage.getItem('live_cfg_v1')||'{}')||{}; }catch(e){} c.nick=v; try{ localStorage.setItem('live_cfg_v1',JSON.stringify(c)); }catch(e){} }
+function snapTeam(){ ensureLineup(); return {lu:ST.lineup.map(function(p){ return {n:p, ab:abil(p,'bat')}; }), p:{n:ST.pitcher, ab:abil(ST.pitcher,'pit')}}; }
+function onLoad(){ if(!FB){ ON.state='nofb'; render(); return; } ON.state='loading'; render();
+  Promise.all([
+    fetch(FB+'/deck/teams.json?orderBy=%22t%22&limitToLast=60',{cache:'no-store'}),
+    fetch(FB+'/deck/res.json?orderBy=%22t%22&limitToLast=400',{cache:'no-store'})
+  ]).then(function(rs){ if(rs[0].status===401||rs[0].status===403){ ON.state='closed'; render(); return; }
+    return Promise.all([rs[0].json(),rs[1].ok?rs[1].json():{}]).then(function(a){ ON.teams=a[0]||{}; ON.res=a[1]||{}; ON.state='ok'; if(VIEW==='online') render(); }); })
+  .catch(function(){ ON.state='err'; render(); }); }
+function upload(){ var n=myNick(); if(!n){ n=(prompt('你的暱稱（12 字內，別人挑戰你時會看到）','')||'').trim().slice(0,12); if(!n) return; setNick(n); }
+  var sn=snapTeam(), body={n:n, k:myKey(), t:{'.sv':'timestamp'}, ovr:teamOvr(), lu:JSON.stringify(sn)};
+  fetch(FB+'/deck/teams/'+myCid()+'.json',{method:'PUT',body:JSON.stringify(body)}).then(function(r){
+    if(r.ok){ toast('已上傳你的打線，別人現在可以挑戰你了'); ST.upAt=Date.now(); save(); onLoad(); }
+    else if(r.status===401||r.status===403){ ON.state='closed'; render(); toast('雲端還沒開，請球隊先設定'); }
+    else toast('上傳失敗，請稍後再試'); }).catch(function(){ toast('網路不穩，上傳失敗'); }); }
+function recordOf(cid){ var w=0,l=0; Object.keys(ON.res||{}).forEach(function(k){ var r=ON.res[k]; if(!r) return;
+  if(r.a===cid){ if(r.w==='a') w++; else if(r.w==='b') l++; } else if(r.b===cid){ if(r.w==='b') w++; else if(r.w==='a') l++; } }); return {w:w,l:l}; }
+function onlineView(){ if(ON.state==='idle'){ setTimeout(onLoad,0); }
+  var h='<h2>線上對戰</h2><div class="sub">把你的打線上傳到雲端，別人隨時可以拿他的打線來挑戰你；你也可以挑戰別人上傳的打線。比賽在挑戰的人手機上進行，結果記在排行榜。 <a href="#" data-a="help" data-v="online" style="color:#fff">完整說明 ›</a></div>';
+  if(ON.state==='closed'||ON.state==='nofb') return h+'<div class="banner"><b style="font-size:20px;letter-spacing:2px">雲端還沒開</b>線上對戰需要球隊先在雲端開好資料位置，開好之後這裡就能用了。<br>先去「挑戰各校」或「快速對戰」練兵吧！</div>';
+  if(ON.state==='loading'||ON.state==='idle') return h+'<div class="sub">讀取中…</div>';
+  if(ON.state==='err') return h+'<div class="sub">讀不到雲端資料，請稍後再試。</div><button class="btn" data-a="onreload">重新整理</button>';
+  var me=myCid(), mine=ON.teams[me], rec=recordOf(me);
+  h+='<div class="ld" style="max-width:560px;margin-bottom:14px;border-color:#ffffff40"><span class="nmx"><b>'+esc(myNick()||'（還沒取暱稱）')+'</b><small>'+(mine?'已上傳・雲端總評 '+mine.ovr+'・線上戰績 '+rec.w+' 勝 '+rec.l+' 敗':'還沒上傳打線')+'</small></span><span class="rt">'+teamOvr()+'</span><button class="btn pri" data-a="upload">'+(mine?'更新打線':'上傳打線')+'</button></div>';
+  var L=Object.keys(ON.teams).filter(function(k){ return k!==me&&ON.teams[k]; }).map(function(k){ var t=ON.teams[k]; return {cid:k,n:t.n,ovr:t.ovr,t:t.t}; }).sort(function(a,b){ return b.t-a.t; });
+  h+='<h2 style="margin-top:18px">可以挑戰的對手</h2>'+(L.length?'<div class="ladder">'+L.slice(0,30).map(function(t){ var r=recordOf(t.cid); return '<div class="ld"><span class="nmx"><b>'+esc(t.n)+'</b><small>'+r.w+' 勝 '+r.l+' 敗</small></span><span class="rt">'+t.ovr+'</span><button class="btn pri" data-a="challenge" data-c="'+esc(t.cid)+'">挑戰</button></div>'; }).join('')+'</div>':'<div class="sub">還沒有其他人上傳打線，先把你的傳上去，等別人來挑戰！</div>');
+  var tally={}; Object.keys(ON.res).forEach(function(k){ var r=ON.res[k]; if(!r) return; var win=r.w==='a'?r.a:(r.w==='b'?r.b:null); if(!win) return; var nm=r.w==='a'?r.an:r.bn; tally[win]=tally[win]||{n:nm||'匿名',w:0}; tally[win].w++; if(nm) tally[win].n=nm; });
+  var top=Object.keys(tally).map(function(k){ return tally[k]; }).sort(function(a,b){ return b.w-a.w; }).slice(0,10);
+  h+='<h2 style="margin-top:18px">勝場排行榜</h2>'+(top.length?'<div class="lu">'+top.map(function(t,i){ return '<div class="lr" style="cursor:default"><span class="o">'+(i+1)+'</span><span class="n"><b>'+esc(t.n)+'</b></span><span class="v">'+t.w+'</span></div>'; }).join('')+'</div>':'<div class="sub">還沒有比賽紀錄。</div>');
+  return h; }
+function challenge(cid){ var t=ON.teams[cid]; if(!t) return; var sn; try{ sn=JSON.parse(t.lu); }catch(e){ toast('這支隊伍的資料壞了'); return; }
+  if(!sn||!sn.lu||sn.lu.length!==9||!sn.p) { toast('這支隊伍的資料不完整'); return; }
+  var opp={name:String(t.n||'對手').slice(0,12), bat:sn.lu.map(function(x){ return {n:'對手・'+String(x.n).slice(0,8), ab:(x.ab||[]).slice(0,8).map(function(v){ return Math.max(30,Math.min(99,+v||60)); })}; }), pit:{n:'對手・'+String(sn.p.n).slice(0,8), ab:(sn.p.ab||[]).slice(0,8).map(function(v){ return Math.max(30,Math.min(99,+v||60)); })}};
+  startGame(-1,false,{opp:opp, cid:cid, r:t.ovr}); }
+function postResult(){ if(!G||!G.online) return; var u=sum(G.score.us), t=sum(G.score.them);
+  var body={a:myCid(), an:myNick()||'匿名', b:G.online.cid, bn:G.opp.name, w:u>t?'a':(u<t?'b':'d'), s:u+':'+t, t:{'.sv':'timestamp'}};
+  fetch(FB+'/deck/res.json',{method:'POST',body:JSON.stringify(body)}).then(function(r){ if(r.ok){ ON.state='idle'; } }).catch(function(){}); }
+
 /* ---------- 主頁面：選模式＋說明 ---------- */
 var MODES=[
   {v:'draw', t:'每日抽卡', e:'DAILY DRAW', d:'每天抽 3 張「某一場」的球員卡，收集越多，球員越強。', help:'draw'},
@@ -569,7 +617,7 @@ var MODES=[
   {v:'lineup', t:'排打線', e:'LINEUP', d:'選 9 位打者和 1 位先發投手，每天狀態都不一樣。', help:'ability'},
   {v:'play', t:'挑戰各校', e:'CAMPAIGN', d:'一路打屏大、中正、高醫、崑科、義守，最後挑戰全國冠軍。', help:'battle'},
   {v:'quick', t:'快速對戰', e:'EXHIBITION', d:'隨機一隊跟你差不多強的對手，打一場就好。', help:'battle'},
-  {v:'online', t:'線上對戰', e:'ONLINE · 準備中', d:'跟其他人的打線對戰。需要球隊先在雲端開好資料位置。', help:'online', off:1}];
+  {v:'online', t:'線上對戰', e:'ONLINE', d:'把打線上傳到雲端，挑戰別人的打線，爭排行榜。', help:'online'}];
 function homeView(){ var c=D.cards.length, own=ST.owned.length;
   var h='<div class="hero"><div class="hl mono">NCKU BASEBALL · 2026</div><div class="ht">成大<br>球員卡</div><div class="hs">收集隊上每一位球員「每一場」的表現，<br>組成你的打線，一球一球打贏各校。</div>'+
     '<div class="hst mono"><span>收集 <b>'+own+'</b>/'+c+'</span><span>戰績 <b>'+ST.rec.w+'</b> 勝 '+ST.rec.l+' 敗</span><span>總評 <b>'+teamOvr()+'</b></span>'+(canDraw()?'<span class="hot">今天還沒抽卡</span>':'')+'</div></div>';
@@ -605,14 +653,14 @@ function helpSheet(k){ var h='<button class="x" data-a="close">×</button>';
       '<rect x="245" y="40" width="150" height="60" fill="none" stroke="#ff3d1f"/><text x="320" y="68" text-anchor="middle" class="dt">雲端</text><text x="320" y="88" text-anchor="middle" class="dl">（球隊要先開權限）</text>'+
       '<rect x="480" y="40" width="150" height="60" fill="none" stroke="#ffffff60"/><text x="555" y="76" text-anchor="middle" class="dt">別人來挑戰</text>'+
       '<path d="M162 70 L240 70" stroke="#fff" marker-end="url(#ar2)"/><path d="M398 70 L476 70" stroke="#fff" marker-end="url(#ar2)"/><defs><marker id="ar2" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#fff"/></marker></defs></svg>'+
-    '<div class="hb">做法是「非同步對戰」：你把打線上傳，別人隨時可以拿他的打線來挑戰你，結果記在排行榜上。需要球隊帳號在 Firebase 加一段資料規則，開好之後這個模式就會打開。</div>';
+    '<div class="hb"><b>怎麼玩</b>按「上傳打線」把你現在的 9 棒和先發投手（含能力值）存到雲端；之後換了打線或抽到新卡，再按一次「更新打線」。<br><b>挑戰別人</b>在對手列表按「挑戰」，就像一般比賽一樣一球一球打，對方的打線由電腦操作。<br><b>排行榜</b>挑戰贏了算挑戰者的勝場；被挑戰時如果對方輸了，算你的勝場。<br><b>暱稱</b>跟直播聊天室用同一個名字。</div>';
   openSheet(h); }
 
 /* ---------- 共用 ---------- */
 function openSheet(h){ closeSheet(); var b=document.createElement('div'); b.className='sheetBack'; b.id='sb'; b.innerHTML='<div class="sheet">'+h+'</div>'; b.addEventListener('click',function(e){ if(e.target===b) closeSheet(); }); document.body.appendChild(b); }
 function closeSheet(){ var o=document.getElementById('sb'); if(o) o.remove(); }
 function render(){ var app=document.getElementById('app');
-  app.innerHTML=VIEW==='home'?homeView():(VIEW==='draw'?drawView():(VIEW==='coll'?collView():(VIEW==='lineup'?lineupView():playView())));
+  app.innerHTML=VIEW==='online'?(G?gameView():onlineView()):VIEW==='home'?homeView():(VIEW==='draw'?drawView():(VIEW==='coll'?collView():(VIEW==='lineup'?lineupView():playView())));
   document.querySelectorAll('#nav button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===VIEW); b.innerHTML=b.innerHTML.replace(/<span class="dot"><\/span>/,''); if(b.dataset.v==='draw'&&canDraw()&&VIEW!=='draw') b.insertAdjacentHTML('afterbegin','<span class="dot"></span>'); }); }
 document.addEventListener('click',function(ev){ var f=ev.target.closest('[data-flip]'); var t=ev.target.closest('[data-a],#nav button');
   if(t&&t.parentNode&&t.parentNode.id==='nav'){ VIEW=t.dataset.v; closeSheet(); render(); window.scrollTo(0,0); return; }
@@ -630,6 +678,10 @@ document.addEventListener('click',function(ev){ var f=ev.target.closest('[data-f
   else if(a==='autolu'){ ST.lineup=null; ST.pitcher=null; ensureLineup(); save(); render(); toast('已排好目前最強的打線'); }
   else if(a==='start'){ startGame(+t.dataset.i); }
   else if(a==='quick'){ G=null; startGame(0,true); }
+  else if(a==='upload'){ upload(); }
+  else if(a==='onreload'){ onLoad(); }
+  else if(a==='challenge'){ challenge(t.dataset.c); }
+  else if(a==='backon'){ G=null; VIEW='online'; ON.state='idle'; render(); }
   else if(a==='ch'){ choose(t.dataset.v); }
   else if(a==='tac'){ if(batSide()==='us') G.off=t.dataset.v; else G.def=t.dataset.v; render(); }
   else if(a==='mode'){ if(t.dataset.v==='quick'){ startGame(0,true); } else { VIEW=t.dataset.v; render(); window.scrollTo(0,0); } }
@@ -639,6 +691,7 @@ document.addEventListener('click',function(ev){ var f=ev.target.closest('[data-f
   else if(a==='quit'){ clearTimeout(TT); G=null; render(); }
   else if(a==='back'){ G=null; render(); }
 });
+fetch('config.json?x='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(c){ if(c&&c.fb) FB=String(c.fb).replace(/\/+$/,''); }).catch(function(){});
 fetch('deck.json?x='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){ D=d; D.byId={}; D.pool={y:[],r:[],p:[],b:[],s:[]};
   d.cards.forEach(function(c){ D.byId[c.id]=c; if(D.pool[c.t]) D.pool[c.t].push(c); });
   ST=load(); ST.owned=(ST.owned||[]).filter(function(id){ return D.byId[id]; }); ST.rec=ST.rec||{w:0,l:0}; ST.ladder=ST.ladder||0;

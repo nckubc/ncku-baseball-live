@@ -246,7 +246,7 @@ def main():
         if 'pit' in base and rp['outs']:
             r_ra9 = rp['R'] * 9 / (rp['outs'] / 3.0); s_ra9 = f3(spt.get('每九局失分')); s_ra9 = r_ra9 if s_ra9 is None else s_ra9
             trend['pit'] = int(max(-4, min(4, round((s_ra9 - r_ra9) / 2.0 * min(1.0, rp['outs'] / 9.0)))))
-        out_players[n] = {'ovr': ({'bat': bat_ovr} if 'bat' in base else {}), 'trend': trend, 'season': season, 'num': str(v.get('num') or ''), 'dept': v.get('dept') or '', 'ph': ph, 'pos': pos, 'roles': roles, 'base': base,
+        out_players[n] = {'school': v.get('school') or '', 'ovr': ({'bat': bat_ovr} if 'bat' in base else {}), 'trend': trend, 'season': season, 'num': str(v.get('num') or ''), 'dept': v.get('dept') or '', 'ph': ph, 'pos': pos, 'roles': roles, 'base': base,
                           'crop': regions.get(ph)}
     for c in cards: c['skill'] = c.get('skill')
     data = {'built': datetime.datetime.now().isoformat(timespec='seconds'), 'since': SINCE, 'ab': {'bat': AB_BAT, 'pit': AB_PIT},

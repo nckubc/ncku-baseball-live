@@ -650,13 +650,15 @@ LADDER=[{n:'中正',r:58,real:'實戰 26:3 勝'},{n:'屏大',r:61,real:'實戰 1
   {n:'?? 築波大學',r:toSim(99),real:'隱藏頭目',ace:'余書農',aceR:toSim(80)}];   /* 第 11 戰：隊名就叫「?? 築波大學」。投手一定是余書農完投，體力幾乎無限 */   /* r 是比賽模擬用的刻度；畫面上顯示 toDisp(r)：海大 86、逢甲 90、北市大 91、北科 93、冠軍 95 */
 /* 冠軍之路：依序打，輸一場就從頭來；投手體力會帶到下一場，每打完一場恢復「目前體力的 50%」（40% → 60%，最少回 10%） */
 function roadSt(p){ var r=ST.road&&ST.road.st; return (r&&r[p]!=null)?r[p]:1; }
-function roadReset(){ ST.ladder=0; ST.road={st:{}}; }
+function roadReset(){ ST.ladder=0; ST.road={st:{},ser:{g:[],bat:{},pit:{}}}; }
 
 function playView(){ if(G) return gameView(); ensureLineup();
   var h='<h2 data-a="roadtap" style="-webkit-user-select:none;user-select:none">冠軍之路</h2><div class="sub">從中正一路打到全國冠軍，<b>輸一場就從頭開始</b>。投手體力會帶到下一場：每打完一場只恢復目前體力的一半（例如剩 40%，下一場是 60%），先發要輪著用。 <a href="#" data-a="help" data-v="battle" style="color:#fff">完整說明 ›</a></div>';
   var tired=pitchers().filter(function(p){ return roadSt(p)<1; });
   if(tired.length) h+='<div class="hb" style="margin-bottom:12px"><b>投手體力</b>'+tired.map(function(p){ var v=Math.round(roadSt(p)*100); return esc(p)+' <span class="mono" style="color:'+(v>50?'#7ee08a':(v>30?'#ffc21a':'#ff3d1f'))+'">'+v+'%</span>'; }).join('　')+'</div>';
   h+='<div class="row" style="margin-bottom:12px"><span class="teamovr">'+teamOvr()+'</span><span class="sub" style="margin:0">你的球隊總評<br>戰績 '+ST.rec.w+' 勝 '+ST.rec.l+' 敗</span><button class="btn" data-a="quick" style="margin-left:auto">快速對戰（隨機對手）</button></div>';
+  var hasNow=ST.road&&ST.road.ser&&ST.road.ser.g&&ST.road.ser.g.length&&ST.ladder<LADDER.length;
+  if(hasNow||ST.lastSeries) h+='<div class="row" style="gap:6px;margin-bottom:12px">'+(hasNow?'<button class="btn" data-a="series" data-v="now">這一輪成績（'+ST.road.ser.g.length+' 場）</button>':'')+(ST.lastSeries?'<button class="btn" data-a="series" data-v="last">上一輪系列賽總結</button>':'')+'</div>';
   if(ST.ladder>=LADDER.length) h+='<div class="banner win" style="margin-bottom:12px"><b>CHAMPION</b>你走完了冠軍之路！（第 '+(ST.titles||1)+' 次）<button class="btn pri" data-a="roadnew" style="margin-left:auto">重新挑戰</button></div>';
   h+='<div class="ladder">'+LADDER.map(function(o,i){ var cl=i<ST.ladder, lk=i>ST.ladder;
     return '<div class="ld '+(cl?'cl':'')+(lk?' lk':'')+'"><span class="nmx"><b>'+(i+1)+'．'+(o.hidden&&lk?'??':esc(o.n))+'</b><small>'+(o.real&&!(o.hidden&&lk)?esc(o.real)+'・':'')+(cl?'已擊敗':(lk?'還沒到':'下一個對手'))+'</small></span><span class="rt">'+(o.hidden&&lk?'??':toDisp(o.r))+'</span>'+(i===ST.ladder?'<button class="btn pri" data-a="start" data-i="'+i+'">開打</button>':(ST.allTeams?'<button class="btn" data-a="start" data-i="'+i+'">開打</button>':''))+'</div>'; }).join('')+'</div>';
@@ -668,6 +670,29 @@ function oppTeam(o){ var seed=hash(o.n+today()+o.r), r=function(){ seed=(Math.im
   return {name:o.n, bat:bat, pit:{n:o.n+' 投手', ab:mk(0)}, pens:[{n:o.n+' 中繼 A', ab:mk(-3)},{n:o.n+' 中繼 B', ab:mk(-2)},{n:o.n+' 終結者', cl:1, ab:mk(1)}]}; }
 /* 傳說卡：打線和投手群裡的球員，他的特殊卡（不用先抽到）遇到相似情境就觸發。一場最多 3 次、每半局最多 1 次 */
 function myLegends(){ var who={}; ST.lineup.concat(pitchers()).forEach(function(p){ who[p]=1; }); return D.cards.filter(function(c){ return c.t==='s'&&c.cond&&who[c.p]; }); }
+
+
+/* ---------- 冠軍之路：系列賽球員數據總結 ----------
+   每打完一場把我方成績加進 ST.road.ser；這一輪結束（輸掉或走完）時存成 ST.lastSeries 並跳出總結 */
+function serAdd(u,t){ ST.road=ST.road||{st:{}}; var S=ST.road.ser=ST.road.ser||{g:[],bat:{},pit:{}};
+  S.g.push([G.opp.name,u,t]);
+  G.box.us.forEach(function(slot){ slot.forEach(function(e){ if(!e.pa) return; var a=S.bat[e.n]=S.bat[e.n]||[0,0,0,0,0,0,0,0]; a[0]++; a[1]+=e.pa; a[2]+=e.ab; a[3]+=e.h; a[4]+=e.hr; a[5]+=e.bb||0; a[6]+=e.k||0; a[7]+=e.rbi||0; }); });
+  G.pbx.us.forEach(function(P){ if(!P.bf) return; var a=S.pit[P.n]=S.pit[P.n]||[0,0,0,0,0,0,0]; a[0]++; a[1]+=P.outs; a[2]+=P.bf; a[3]+=P.h; a[4]+=P.bb+P.hbp; a[5]+=P.k; a[6]+=P.r; }); }
+function f3x(x){ return (x>=1?x.toFixed(3):x.toFixed(3).slice(1)); }
+function seriesHTML(S,title){ if(!S||!S.g||!S.g.length) return '<div class="sub">這一輪還沒有比賽。</div>';
+  var w=S.g.filter(function(x){ return x[1]>x[2]; }).length;
+  var h='<h2>'+esc(title||'系列賽總結')+'</h2><div class="sub">'+S.g.length+' 場・'+w+' 勝 '+(S.g.length-w)+' 敗'+(S.end?'・'+esc(S.end):'')+'</div>';
+  h+='<div class="shcb" style="margin-bottom:10px">'+S.g.map(function(x,i){ return '<span>'+(i+1)+'．'+esc(x[0])+' '+x[1]+':'+x[2]+'</span>'; }).join('')+'</div>';
+  var B=Object.keys(S.bat).map(function(n){ var a=S.bat[n]; return {n:n,a:a,avg:a[2]?a[3]/a[2]:0}; }).sort(function(x,y){ return y.a[1]-x.a[1]||y.avg-x.avg; });
+  var best=B.filter(function(x){ return x.a[1]>=Math.max(3,S.g.length*1.5); }).sort(function(x,y){ return (y.avg+y.a[4]*0.05)-(x.avg+x.a[4]*0.05); })[0];
+  if(best) h+='<div class="hb" style="margin-bottom:10px"><b>系列賽 MVP</b>'+esc(best.n)+'　打擊率 '+f3x(best.avg)+'・'+best.a[3]+' 安・'+best.a[4]+' 轟・'+best.a[7]+' 打點</div>';
+  h+='<div class="bxw"><table class="bxt" style="min-width:0"><thead><tr><th class="bn">打者</th><th>出賽</th><th>打席</th><th>打數</th><th>安打</th><th>打擊率</th><th>全壘打</th><th>四死</th><th>三振</th><th>打點</th></tr></thead><tbody>'+
+    B.map(function(x){ var a=x.a; return '<tr><td class="bn">'+esc(x.n)+'</td><td class="num">'+a[0]+'</td><td class="num">'+a[1]+'</td><td class="num">'+a[2]+'</td><td class="num">'+a[3]+'</td><td class="num">'+f3x(x.avg)+'</td><td class="num">'+a[4]+'</td><td class="num">'+a[5]+'</td><td class="num">'+a[6]+'</td><td class="num">'+a[7]+'</td></tr>'; }).join('')+'</tbody></table></div>';
+  var P=Object.keys(S.pit).map(function(n){ return {n:n,a:S.pit[n]}; }).sort(function(x,y){ return y.a[1]-x.a[1]; });
+  h+='<div class="bxw" style="margin-top:10px"><table class="bxt" style="min-width:0"><thead><tr><th class="bn">投手</th><th>出賽</th><th>局數</th><th>打席</th><th>安打</th><th>四死</th><th>三振</th><th>失分</th><th>每九局失分</th></tr></thead><tbody>'+
+    P.map(function(x){ var a=x.a; return '<tr><td class="bn">'+esc(x.n)+'</td><td class="num">'+a[0]+'</td><td class="num">'+ipTxt(a[1])+'</td><td class="num">'+a[2]+'</td><td class="num">'+a[3]+'</td><td class="num">'+a[4]+'</td><td class="num">'+a[5]+'</td><td class="num">'+a[6]+'</td><td class="num">'+(a[1]?(a[6]*27/a[1]).toFixed(2):'—')+'</td></tr>'; }).join('')+'</tbody></table></div>';
+  return h; }
+function openSeries(which){ var S=which==='last'?ST.lastSeries:(ST.road&&ST.road.ser); openSheet('<button class="x" data-a="close">×</button>'+seriesHTML(S,which==='last'?'上一輪系列賽總結':'這一輪系列賽（進行中）')); }
 
 /* ---------- 載入畫面（進入對戰前先把照片、資料準備好） ---------- */
 function preload(list,done){ var n=list.length, k=0, bar=document.getElementById('ldbar'), tx=document.getElementById('ldtx'), t0=Date.now();
@@ -725,7 +750,9 @@ function finish(){ G.over=true; var u=sum(G.score.us), t=sum(G.score.them), win=
   if(win) ST.rec.w++; else if(u<t) ST.rec.l++;
   if(G.road){ G.sEnd[G.pit]=staminaOf(pAbil('us'),'them'); ST.road=ST.road||{st:{}}; var nst={};
     pitchers().forEach(function(p){ var cur=G.sEnd[p]!=null?G.sEnd[p]:roadSt(p), nx=Math.min(1,Math.max(cur*1.5,cur+0.1)); if(nx<0.999) nst[p]=Math.round(nx*100)/100; });
-    ST.road.st=nst;
+    ST.road.st=nst; serAdd(u,t);
+    var ended=(u<t)||(win&&G.i===ST.ladder&&ST.ladder+1>=LADDER.length);
+    if(ended){ var S=ST.road.ser; S.end=u<t?'第 '+(ST.ladder+1)+' 戰（'+G.opp.name+'）中斷':'走完冠軍之路！'; ST.lastSeries=S; G.serEnd=1; setTimeout(function(){ if(G&&G.serEnd) openSeries('last'); },1600); }
     if(win&&G.i===ST.ladder){ ST.ladder++; if(ST.ladder>=LADDER.length) ST.titles=(ST.titles||0)+1; }
     else if(u<t){ G.roadLost=ST.ladder+1; roadReset(); } }
   if(G.online) postResult();
@@ -762,7 +789,7 @@ function legendPhase(){ var L=G.leg; if(!L) return; var ov=document.getElementBy
     setTimeout(function(){ L.phase='tap'; L.t0=Date.now(); legendPhase(); },2000); return; }
   if(L.phase==='tap'){ ov.classList.add('tapping'); ov.innerHTML='<div class="lgx2" id="tapz"><div class="lgk mono">TAP! TAP! TAP!</div><div class="lgc small">'+front(v)+'</div><div class="meter"><i id="lgm" style="width:'+Math.round(L.p*100)+'%"></i></div><div class="lgpct mono" id="lgp">'+Math.round(L.p*100)+'%</div></div>';
     var z=document.getElementById('tapz');
-    ov.onpointerdown=function(e){ e.preventDefault(); L.taps++; L.p=Math.min(L.cap,L.p+0.012+rnd()*0.008); var m=document.getElementById('lgm'), pp=document.getElementById('lgp'); if(m) m.style.width=Math.round(L.p*100)+'%'; if(pp) pp.textContent=Math.round(L.p*100)+'%'; z.classList.remove('hit'); void z.offsetWidth; z.classList.add('hit'); };
+    ov.onpointerdown=function(e){ e.preventDefault(); L.taps++; L.p=Math.min(L.cap,L.p+0.01/3); var m=document.getElementById('lgm'), pp=document.getElementById('lgp'); if(m) m.style.width=Math.round(L.p*100)+'%'; if(pp) pp.textContent=Math.round(L.p*100)+'%'; z.classList.remove('hit'); void z.offsetWidth; z.classList.add('hit'); };
     setTimeout(function(){ ov.onpointerdown=null; ov.classList.remove('tapping'); L.phase='glow'; legendPhase(); },4500); return; }
   if(L.phase==='glow'){ ov.innerHTML='<div class="lgx2"><div class="lgc glow">'+front(v)+'</div></div>';
     setTimeout(function(){ ov.remove(); legendResolve(); },1400); }
@@ -824,12 +851,15 @@ var DIRS={GO:['投手前','一壘方向','二壘方向','游擊方向','三壘�
   '1B':['左外野前','中外野前','右外野前','二遊之間','一二壘之間','三游之間'],'2B':['左外野邊線','右外野邊線','左中外野','右中外野'],'3B':['右中外野','左中外野','右外野邊線'],HR:['左外野全壘打牆外','中外野全壘打牆外','右外野全壘打牆外']};
 var TRAJ={GO:'滾地球',FO:'高飛球',LO:'平飛球','1B':'安打','2B':'強勁平飛','3B':'深遠飛球',HR:'大號飛球'};
 function trigTrait(tr,t,z){ if(!tr) return false; if(tr.z&&tr.z.indexOf(z)<0) return false; if(tr.pt&&tr.pt!==t) return false; return rnd()<0.18; }
+/* 真實比率（build_deck.py 從整季結果算的）：打者保送率、被三振率，投手好球率。只用結果，不含球種、進壘位置 */
+function realOf(X){ return (X&&X.me&&D.players[X.n]&&D.players[X.n].real)||null; }
 function pitchOnce(){ var side=batSide(), pa=G.pa, B=pa.B, P=pa.P, b=B.ab, p=P.ab, us=side==='us';
   var off=us?G.off:'normal', def=us?'normal':G.def, f=G.force, risp=!!(G.bases[1]||G.bases[2]);
   if(G.steal&&G.bases[0]&&!G.bases[1]){ G.steal=false; var ok=rnd()<0.6+(runnerSpeed(G.bases[0])-60)*0.012;
     if(ok){ G.bases=[null,G.bases[0],G.bases[2]]; addLog(esc(G.bases[1])+' 盜上二壘！','sc'); } else { G.outs++; G.bases=[null,G.bases[1],G.bases[2]]; addLog('盜壘失敗，跑者出局',''); if(G.pbx){ var PL0=G.pbx[side==='us'?'them':'us']; PL0[PL0.length-1].outs++; } if(G.outs>=3){ G.pa=null; return 1400; } } }
   var t=pickType(), sp=pitchSpeed(P,t.n,side), v=sp.v, tired=1-staminaOf(P,side);
-  var inZ=rnd()<cl(0.5-tired*0.15+(p[0]-60)*0.004+(def==='corner'?-0.12:0)+(def==='kball'?0.04:0)+(pa.s===2&&def==='kball'?-0.15:0),0.2,0.8);
+  var RP=realOf(P), RB=realOf(B);
+  var inZ=rnd()<cl(0.5-tired*0.15+(RP&&RP.str!=null?(RP.str-0.60)*1.2:0)+(p[0]-60)*0.004+(def==='corner'?-0.12:0)+(def==='kball'?0.04:0)+(pa.s===2&&def==='kball'?-0.15:0),0.2,0.8);
   if(f==='k'||f==='leg') inZ=true; if(G.ibb) inZ=false;
   var row, col; if(inZ){ row=1+Math.floor(rnd()*3); col=1+Math.floor(rnd()*3); } else { do{ row=Math.floor(rnd()*5); col=Math.floor(rnd()*5); }while(row>=1&&row<=3&&col>=1&&col<=3); }
   var z=row*5+col, pitch={n:pa.pitches.length+1,t:t.n,v:v,mx:sp.max,z:z,r:'',glow:!!G.glow};
@@ -844,9 +874,11 @@ function pitchOnce(){ var side=batSide(), pa=G.pa, B=pa.B, P=pa.P, b=B.ab, p=P.a
     if(fx==='gb'){ pitch.r='打進場內'; pa.pitches.push(pitch); return endPA('GO',B,side,true); }
     if(fx==='hit'||fx==='xbh'){ pitch.r='打進場內'; pa.pitches.push(pitch); var x=rnd(); return endPA(fx==='xbh'?(x<0.25?'HR':(x<0.85?'2B':'3B')):(x<0.75?'1B':'2B'),B,side,true); } }
   var swZ=0.68+(off==='power'?0.08:0)+(off==='wait'&&pa.s<2?-0.25:0), swO=cl(0.30-(b[2]-60)*0.005+(off==='power'?0.08:0)+(off==='wait'?-0.15:0)+(pa.s===2?0.12:0),0.05,0.6);
+  if(RB&&RB.bb!=null) swO=cl(swO*(1-(RB.bb-0.15)*1.6),0.04,0.65);   /* 保送率高的打者比較不追壞球 */
   var swing=f==='leg'||rnd()<(inZ?swZ:swO); if(f==='k') swing=rnd()<0.6;
   if(!swing){ if(inZ){ pa.s++; pitch.r='好球（看）'; } else { if(rnd()<0.015){ pitch.r='觸身球'; pa.pitches.push(pitch); return endPA('HBP',B,side); } pa.b++; pitch.r='壞球'; } }
   else { var con=(inZ?0.80:0.52)+(b[0]-60)*0.004-(p[1]-60)*0.004+(off==='contact'?0.07:0)+(off==='power'?-0.07:0)+(def==='kball'?-0.06:0)+(t.n==='直球'?0.03:-0.02)+tired*0.08;
+    if(RB&&RB.k!=null) con-=(RB.k-0.17)*0.5;   /* 被三振率高的打者比較容易揮空 */
     if(f==='k') con=0; if(f==='leg') con=1;
     if(rnd()<cl(con,0.15,0.97)){ if(f!=='leg'&&rnd()<0.42){ pitch.r='界外'; if(pa.s<2) pa.s++; }
       else { pitch.r='打進場內'; pa.pitches.push(pitch); return endPA(f==='leg'?G.forceRes:battedBall(B,P,{off:off,def:def,risp:risp,inZ:inZ}),B,side,true); } }
@@ -857,7 +889,7 @@ function pitchOnce(){ var side=batSide(), pa=G.pa, B=pa.B, P=pa.P, b=B.ab, p=P.a
   return 1000; }
 function battedBall(B,P,o){ var b=B.ab, p=P.ab, side=batSide(), fat=(1-staminaOf(P,side))*0.12;
   if(side==='us'&&B.n==='柯宜甄'&&G.cb&&G.cb.flags&&G.cb.flags.kowin&&sum(G.score.us)<sum(G.score.them)&&rnd()<0.2){ var kx=rnd(); return kx<0.15?'HR':(kx<0.8?'2B':'3B'); }
-  var hp=0.31+(b[0]-60)*0.0035-(p[2]-60)*0.0035+fat+(o.risp?((b[4]-60)-(p[6]-60))*0.002:0)+(o.off==='contact'?0.03:0)+(o.off==='power'?-0.02:0)+(o.inZ?0.02:-0.06)+(side==='them'&&G.saveHalf?-0.15:0)+(o.def==='corner'?-0.02:0);
+  var hp=0.31+(b[0]-60)*0.0035-(p[2]-60)*0.0035+fat+Math.max(0,b[2]-60)*Math.max(0,60-p[0])*0.00012+(o.risp?((b[4]-60)-(p[6]-60))*0.002:0)+(o.off==='contact'?0.03:0)+(o.off==='power'?-0.02:0)+(o.inZ?0.02:-0.06)+(side==='them'&&G.saveHalf?-0.15:0)+(o.def==='corner'?-0.02:0);
   if(rnd()<cl(hp,0.08,0.7)){ var hr=cl(0.03+(b[1]-60)*0.0015+(o.off==='power'?0.03:0)+(o.off==='contact'?-0.02:0)+(o.def==='corner'?-0.015:0)+(o.def==='kball'?0.015:0),0.005,0.12), d2=0.18+(b[1]-60)*0.002, x=rnd();
     return x<hr?'HR':(x<hr+d2?'2B':(x<hr+d2+0.025?'3B':'1B')); }
   var y=rnd(); return y<0.5?'GO':(y<0.85?'FO':'LO'); }
@@ -878,6 +910,7 @@ function bxTxt(o,dir){ var c=PCH[dir]||'';
 function boxRecord(side,slot,o,dir,runs,outsDelta,pitches){ if(!G.box) return;
   var L=G.box[side][slot], e=L[L.length-1]; (e.c[G.inn]=e.c[G.inn]||[]).push(bxTxt(o,dir));
   if(['BB','IBB','HBP','SH','SF'].indexOf(o)<0) e.ab++; if(/^(1B|2B|3B|HR)$/.test(o)) e.h++; if(o==='HR') e.hr++;
+  if(o==='BB'||o==='IBB'||o==='HBP') e.bb=(e.bb||0)+1; if(o==='K') e.k=(e.k||0)+1; e.rbi=(e.rbi||0)+(side==='us'?runs:0); e.pa=(e.pa||0)+1;
   var ps=side==='us'?'them':'us', PL=G.pbx[ps], P=PL[PL.length-1]; P.bf++; P.outs+=outsDelta; P.r+=runs;
   P.np+=Math.max(1,pitches.length); P.str+=pitches.length?pitches.filter(function(x){ return x.r!=='壞球'&&x.r!=='敬遠'&&x.r!=='觸身球'; }).length:1;
   if(/^(1B|2B|3B|HR)$/.test(o)) P.h++; if(o==='HR') P.hr++; if(o==='BB') P.bb++; if(o==='IBB'){ P.bb++; P.ibb++; } if(o==='HBP') P.hbp++; if(o==='K') P.k++; }
@@ -943,7 +976,7 @@ function gameView(){ var n=Math.max(INN,G.inn), u=sum(G.score.us), t=sum(G.score
   h+='<div class="t">'+esc(G.opp.name)+'</div>'; for(i=1;i<=n;i++) h+='<div class="'+(G.inn===i&&G.half==='top'&&!G.over?'cur':'')+'">'+(G.score.them[i-1]!=null?G.score.them[i-1]:'')+'</div>'; h+='<div class="R">'+t+'</div>';
   h+='<div class="t">成大</div>'; for(i=1;i<=n;i++) h+='<div class="'+(G.inn===i&&G.half==='bottom'&&!G.over?'cur':'')+'">'+(G.score.us[i-1]!=null?G.score.us[i-1]:(G.over&&i===G.inn&&G.half==='top'?'X':''))+'</div>'; h+='<div class="R">'+u+'</div></div>';
   if(G.paused&&!G.over) h+='<div class="pausebar"><b>暫停中</b><span>比賽停在這裡，按「繼續」接著打</span><button class="btn pri" data-a="pause">▶ 繼續</button></div>';
-  if(G.over){ var win=u>t; h+='<div class="banner '+(win?'win':'')+'"><b>'+(win?'WIN':(u===t?'DRAW':'LOSE'))+'</b>'+(win?(G.online?'戰績已記到排行榜':G.road&&G.i<LADDER.length-1?'下一戰：'+esc(LADDER[G.i+1].n):(G.road&&G.i===LADDER.length-1?'你打贏了'+esc(LADDER[G.i].n)+'，走完冠軍之路！':'')):(G.road&&G.roadLost?'冠軍之路在第 '+G.roadLost+' 戰中斷，要從中正重新開始':(G.road&&u===t?'平手，這一戰要重打':'調整打線、多抽幾張卡再來')))+'</div><div class="ctrl"><button class="btn" data-a="share" '+(G.shared?'disabled':'')+'>'+(G.shared===1?'已分享':(G.shared?'分享中…':'分享這場'))+'</button><button class="btn pri" data-a="'+(G.online?'backon':'back')+'">'+(G.online?'回線上對戰':'回對戰列表')+'</button>'+(G.online?'':G.quick?'<button class="btn" data-a="quick">再一場快速對戰</button>':(G.road&&ST.ladder<LADDER.length?'<button class="btn" data-a="start" data-i="'+ST.ladder+'">'+(win?'下一戰':(G.roadLost?'從頭開始':'再打一次'))+'</button>':''))+'</div>'; }
+  if(G.over){ var win=u>t; h+='<div class="banner '+(win?'win':'')+'"><b>'+(win?'WIN':(u===t?'DRAW':'LOSE'))+'</b>'+(win?(G.online?'戰績已記到排行榜':G.road&&G.i<LADDER.length-1?'下一戰：'+esc(LADDER[G.i+1].n):(G.road&&G.i===LADDER.length-1?'你打贏了'+esc(LADDER[G.i].n)+'，走完冠軍之路！':'')):(G.road&&G.roadLost?'冠軍之路在第 '+G.roadLost+' 戰中斷，要從中正重新開始':(G.road&&u===t?'平手，這一戰要重打':'調整打線、多抽幾張卡再來')))+'</div><div class="ctrl"><button class="btn" data-a="share" '+(G.shared?'disabled':'')+'>'+(G.shared===1?'已分享':(G.shared?'分享中…':'分享這場'))+'</button>'+(G.serEnd?'<button class="btn" data-a="series" data-v="last">系列賽總結</button>':(G.road?'<button class="btn" data-a="series" data-v="now">這一輪成績</button>':''))+'<button class="btn pri" data-a="'+(G.online?'backon':'back')+'">'+(G.online?'回線上對戰':'回對戰列表')+'</button>'+(G.online?'':G.quick?'<button class="btn" data-a="quick">再一場快速對戰</button>':(G.road&&ST.ladder<LADDER.length?'<button class="btn" data-a="start" data-i="'+ST.ladder+'">'+(win?'下一戰':(G.roadLost?'從頭開始':'再打一次'))+'</button>':''))+'</div>'; }
   else {
     var side=batSide(), pa=G.pa, B=pa?pa.B:bAbil(side), P=pa?pa.P:pAbil(side==='us'?'them':'us'), cnt=pa?pa:{b:0,s:0};
     var fresh=pa&&pa.pitches.length, ps=fresh?pa.pitches:(G.last?G.last.pitches:[]), slow=G.slow>1||(!fresh&&G.last&&G.last.slow);
@@ -1169,6 +1202,7 @@ document.addEventListener('click',function(ev){ if(window.__dgJust&&Date.now()-w
   else if(a==='quick'){ G=null; startGame(0,true); }
   else if(a==='roadtap'){ var nw=Date.now(); if(!window.__rt||nw-window.__rt.t>2500) window.__rt={n:0}; window.__rt.n++; window.__rt.t=nw;
     if(window.__rt.n>=5){ window.__rt=null; var v=prompt(''); if(v!=null&&hash('ncku|'+String(v).trim())===3944066307){ ST.allTeams=true; save(); render(); } } }
+  else if(a==='series'){ openSeries(t.dataset.v); }
   else if(a==='roadnew'){ roadReset(); save(); render(); }
   else if(a==='sub'){ subSheet(); }
   else if(a==='pause'){ if(!G||G.over) return; G.paused=!G.paused; clearTimeout(TT); if(!G.paused) TT=setTimeout(tick,400); render(); }

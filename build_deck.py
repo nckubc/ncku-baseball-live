@@ -338,6 +338,17 @@ def main():
             trend['pit'] = int(max(-4, min(4, round((s_ra9 - r_ra9) / 2.0 * min(1.0, rp['outs'] / 9.0)))))
         out_players[n] = {'school': v.get('school') or '', 'ovr': ({'bat': bat_ovr} if 'bat' in base else {}), 'trend': trend, 'season': season, 'num': str(v.get('num') or ''), 'dept': v.get('dept') or '', 'ph': ph, 'pos': pos, 'roles': roles, 'base': base,
                           'crop': regions.get(ph)}
+    # ---- 比賽模擬用的真實比率（只用結果：保送、三振、好球率；不含球種、進壘位置）。樣本少的往全隊平均靠 ----
+    for n, v in out_players.items():
+        rb = HS['bat'].get(n); rp = HS['pit'].get(n); real = {}
+        if rb and rb['PA']:
+            pa = float(rb['PA']); w = min(1.0, pa / 40.0)
+            real['bb'] = round((rb['BB'] + rb['HBP']) / pa * w + 0.13 * (1 - w), 3)
+            real['k'] = round(rb['K'] / pa * w + 0.18 * (1 - w), 3)
+        if rp and rp['pitches']:
+            np_ = float(rp['pitches']); w = min(1.0, np_ / 250.0)
+            real['str'] = round(rp['strikes'] / np_ * w + 0.60 * (1 - w), 3)
+        if real: v['real'] = real
     # ---- 學妹（柯宜甄、蘇于倢、王羿萱、陶佑怡、林芝葶）：還沒有正式比賽數據，能力值固定在 50～60（依名字產生、每次一樣），只有基本卡 ----
     import random
     GIRLS = [('柯宜甄', '32', 'p27.jpg', 'bat'), ('蘇于倢', '17', 'p25.jpg', 'bat'), ('王羿萱', '97', 'p26.jpg', 'pit'), ('陶佑怡', '0', 'p28.jpg', 'bat'), ('林芝葶', '', '', 'bat')]

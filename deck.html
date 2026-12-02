@@ -350,6 +350,40 @@ body.dragging{touch-action:none;overflow:hidden}
 .pausebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid #ffc21a;background:#ffc21a14;padding:10px 12px;margin:10px 0}
 .pausebar b{color:#ffc21a;letter-spacing:3px}
 .pausebar span{color:#ffffffb0;font-size:12.5px;flex:1}
+
+/* 賽後分享 */
+.shr{font:700 13px "Space Grotesk";padding:2px 8px;border:1px solid #ffffff40}
+.shr.w{background:var(--red);border-color:var(--red);color:#fff}
+.shr.l{color:#ffffff90}
+.shc{max-width:520px;margin:0 auto;font-size:13px}
+.shh{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:1.5px;color:var(--mut);margin-bottom:8px}
+.shs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;border:1px solid var(--line);background:#141417;padding:10px 12px}
+.shs b{display:block;font-size:15px}
+.shs small{color:var(--mut);font-size:11px}
+.shsc{font:500 30px "Space Grotesk";color:var(--red)}
+.shsc i{color:#ffffff60;font-style:normal}
+.shl{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:12px;text-align:center}
+.shl th,.shl td{border-bottom:1px solid var(--line);padding:3px 2px}
+.shl th{color:var(--mut);font-weight:400}
+.shl td.tn{text-align:left;color:#fff}
+.shsub{margin:10px 0 4px;font-weight:700;letter-spacing:2px;font-size:12px}
+.shsub small{font-weight:400;letter-spacing:0;color:var(--mut);margin-left:6px}
+.shb>div{display:grid;grid-template-columns:18px 1fr auto auto;column-gap:6px;align-items:baseline;padding:3px 0;border-bottom:1px dashed #ffffff18}
+.shb>div i{color:var(--mut);font-style:normal;font-size:11px}
+.shb>div em{color:var(--mut);font-style:normal;font-size:11px}
+.shb>div span u,.shp u{text-decoration:none;color:#ffc21a}
+.shb>div small{grid-column:2/5;color:#ffffffa0;font-size:11px}
+.shb>div small:empty{display:none}
+.shb>div.hot b{color:#fff}
+.shp>div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed #ffffff18}
+.shp span{color:#ffffffc0;font-size:12px}
+.shcb{display:flex;flex-wrap:wrap;gap:5px}
+.shcb span{font-size:11px;border:1px solid #ff3d1f80;padding:1px 7px}
+
+/* 收藏：沒抽到的卡 */
+.minibox.unown{position:relative}
+.minibox.unown .mini{opacity:.4}
+.minibox.unown .nolbl{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:3;font-size:10px;letter-spacing:2px;background:#0f0f11e6;border:1px solid #ffffff40;padding:1px 8px;white-space:nowrap;pointer-events:none}
 </style>
 </head>
 <body>
@@ -479,12 +513,12 @@ function collView(){ var own=ST.owned.length, tot=D.cards.length;
     var mine=D.cards.filter(function(c){ return c.p===e.p&&c.kind===e.kind; }), got=mine.filter(function(c){ return ST.owned.indexOf(c.id)>=0; }).length;
     return '<div class="ci" data-a="player" data-p="'+esc(e.p)+'" data-k="'+e.kind+'"><div class="minibox"><div class="mini">'+front(v)+'</div></div><div class="cnt"><b>'+got+'</b> / '+mine.length+' 張・'+(e.kind==='pit'?'投手':'打者')+'</div></div>'; }).join('')+'</div>';
   return h; }
-function playerSheet(p,kind){ var P=D.players[p], ab=abil(p,kind), L=levelOf(p,kind), mine=D.cards.filter(function(c){ return c.p===p&&c.kind===kind; });
+function playerSheet(p,kind){ var P=D.players[p], ab=abil(p,kind), L=levelOf(p,kind), mine=D.cards.filter(function(c){ return c.p===p&&c.kind===kind&&c.t!=='base'; });
   var order={s:0,p:1,r:2,y:3,b:4}; mine.sort(function(a,b){ return order[a.t]-order[b.t]||String(b.date).localeCompare(a.date); });
   var h='<button class="x" data-a="close">×</button><h2>'+esc(p)+'・'+(kind==='pit'?'投手':'打者')+'</h2>'+
     '<div class="lvl"><span>目前 OVR <b>'+ovrP(p,kind)+'</b></span><span>基本 '+(kind==='bat'&&P.ovr&&P.ovr.bat!=null?P.ovr.bat:ovrOf(P.base[kind]))+'</span><span>卡片加成 '+(L>=0?'+':'')+L+'</span><span>上限：黃 +4・紅 +8・紫 +12・特殊 +15</span></div>';
   h+='<div class="cards-row">'+flipHTML(view(baseCard(p,kind)))+'</div>';
-  h+='<div class="cards-row">'+mine.map(function(c){ if(ST.owned.indexOf(c.id)<0) return '<div class="lock '+c.t+'"><i class="'+(c.t==='s'?'tb-s':'')+'" style="'+(c.t==='s'?'':'background:var(--tc)')+'"></i>'+TIER[c.t]+'<br>vs '+esc(c.opp)+' '+shortDate(c.date)+'<br>還沒抽到</div>';
+  h+='<div class="cards-row">'+mine.map(function(c){ if(ST.owned.indexOf(c.id)<0) return '<div class="minibox unown"><div class="mini">'+flipHTML(view(c))+'</div><span class="nolbl mono">還沒抽到</span></div>';   /* 沒抽到的卡也看得到，但只有 40% 不透明度 */
     return '<div class="minibox"><div class="mini">'+flipHTML(view(c))+'</div></div>'; }).join('')+'</div>';
   openSheet(h); }
 
@@ -611,7 +645,8 @@ function traitOf(p,kind){ var L=TRAITS[kind]; return L[hash(p+'|trait|'+kind)%L.
 
 /* 對手強度：照實際交手結果。r 是對手球隊能力（我們全隊基本約 74） */
 LADDER=[{n:'中正',r:58,real:'實戰 26:3 勝'},{n:'屏大',r:61,real:'實戰 17:0 勝'},{n:'高醫',r:70,real:'實戰 6:3 勝'},{n:'義守',r:72,real:'實戰 7:4 勝'},{n:'崑科',r:78,real:'實戰 6:8 敗'},
-  {n:'海大',r:toSim(86),real:''},{n:'逢甲',r:toSim(90),real:''},{n:'北市大',r:toSim(91),real:''},{n:'北科',r:toSim(93),real:''},{n:'全國冠軍',r:toSim(95),champ:1,real:'最終頭目'}];   /* r 是比賽模擬用的刻度；畫面上顯示 toDisp(r)：海大 86、逢甲 90、北市大 91、北科 93、冠軍 95 */
+  {n:'海大',r:toSim(86),real:''},{n:'逢甲',r:toSim(90),real:''},{n:'北市大',r:toSim(91),real:''},{n:'北科',r:toSim(93),real:''},{n:'全國冠軍',r:toSim(95),champ:1,real:'最終頭目'},
+  {n:'築波大學',r:toSim(99),hidden:1,real:'隱藏頭目',ace:'余書農',aceR:toSim(80)}];   /* 第 11 戰：打贏全國冠軍才現身。投手一定是余書農完投，體力幾乎無限 */   /* r 是比賽模擬用的刻度；畫面上顯示 toDisp(r)：海大 86、逢甲 90、北市大 91、北科 93、冠軍 95 */
 /* 冠軍之路：依序打，輸一場就從頭來；投手體力會帶到下一場，每打完一場恢復「目前體力的 50%」（40% → 60%，最少回 10%） */
 function roadSt(p){ var r=ST.road&&ST.road.st; return (r&&r[p]!=null)?r[p]:1; }
 function roadReset(){ ST.ladder=0; ST.road={st:{}}; }
@@ -623,11 +658,12 @@ function playView(){ if(G) return gameView(); ensureLineup();
   h+='<div class="row" style="margin-bottom:12px"><span class="teamovr">'+teamOvr()+'</span><span class="sub" style="margin:0">你的球隊總評<br>戰績 '+ST.rec.w+' 勝 '+ST.rec.l+' 敗</span><button class="btn" data-a="quick" style="margin-left:auto">快速對戰（隨機對手）</button></div>';
   if(ST.ladder>=LADDER.length) h+='<div class="banner win" style="margin-bottom:12px"><b>CHAMPION</b>你走完了冠軍之路！（第 '+(ST.titles||1)+' 次）<button class="btn pri" data-a="roadnew" style="margin-left:auto">重新挑戰</button></div>';
   h+='<div class="ladder">'+LADDER.map(function(o,i){ var cl=i<ST.ladder, lk=i>ST.ladder;
-    return '<div class="ld '+(cl?'cl':'')+(lk?' lk':'')+'"><span class="nmx"><b>'+(i+1)+'．'+esc(o.n)+'</b><small>'+(o.real?esc(o.real)+'・':'')+(cl?'已擊敗':(lk?'還沒到':'下一個對手'))+'</small></span><span class="rt">'+toDisp(o.r)+'</span>'+(i===ST.ladder?'<button class="btn pri" data-a="start" data-i="'+i+'">開打</button>':'')+'</div>'; }).join('')+'</div>';
+    return '<div class="ld '+(cl?'cl':'')+(lk?' lk':'')+'"><span class="nmx"><b>'+(i+1)+'．'+(o.hidden&&lk?'??':esc(o.n))+'</b><small>'+(o.real&&!(o.hidden&&lk)?esc(o.real)+'・':'')+(cl?'已擊敗':(lk?'還沒到':'下一個對手'))+'</small></span><span class="rt">'+(o.hidden&&lk?'??':toDisp(o.r))+'</span>'+(i===ST.ladder?'<button class="btn pri" data-a="start" data-i="'+i+'">開打</button>':'')+'</div>'; }).join('')+'</div>';
   return h; }
 function oppTeam(o){ var seed=hash(o.n+today()+o.r), r=function(){ seed=(Math.imul(seed,1103515245)+12345)>>>0; return (seed>>>8)/16777216; };
   var bat=[]; for(var k=0;k<9;k++){ var c=o.r+Math.round((r()-0.5)*10)+(k<5?2:-2); bat.push({n:o.n+' 第 '+(k+1)+' 棒', ab:[0,1,2,3,4,5,6,7].map(function(){ return Math.round(c+(r()-0.5)*8); })}); }
   var mk=function(d){ return [0,1,2,3,4,5,6,7].map(function(){ return Math.round(o.r+d+(r()-0.5)*6); }); };
+  if(o.ace) return {name:o.n, bat:bat, pit:{n:o.ace, inf:1, ab:[0,1,2,3,4,5,6,7].map(function(){ return Math.round(o.aceR+(r()-0.5)*4); })}, pens:[]};
   return {name:o.n, bat:bat, pit:{n:o.n+' 投手', ab:mk(0)}, pens:[{n:o.n+' 中繼 A', ab:mk(-3)},{n:o.n+' 中繼 B', ab:mk(-2)},{n:o.n+' 終結者', cl:1, ab:mk(1)}]}; }
 /* 傳說卡：打線和投手群裡的球員，他的特殊卡（不用先抽到）遇到相似情境就觸發。一場最多 3 次、每半局最多 1 次 */
 function myLegends(){ var who={}; ST.lineup.concat(pitchers()).forEach(function(p){ who[p]=1; }); return D.cards.filter(function(c){ return c.t==='s'&&c.cond&&who[c.p]; }); }
@@ -662,7 +698,7 @@ function addLog(t,cls){ G.log.unshift({h:G.inn+(G.half==='top'?'上':'下'),t:t,
 function sum(a){ return a.reduce(function(x,y){ return x+(y||0); },0); }
 function curBatter(){ return G.lu[G.idx.us%9]; }
 function bAbil(side){ if(side==='us'){ var p=curBatter(); var ab=comboAdd(G.cb,'bat',p,abil(p,'bat').map(function(v){ return Math.max(flo(p),v+form(p,'bat')); })).map(toSim), ca=(G.cb&&G.cb.add.bat[p])||[0], cav=Math.round(ca.reduce(function(a,b){ return a+b; },0)/8); return {n:p,me:1,ov:ovrP(p,'bat')+form(p,'bat')+cav,ab:ab,tr:traitOf(p,'bat')}; } var o=G.opp.bat[G.idx.them%9]; return {n:o.n,ab:o.ab}; }
-function pAbil(side){ if(side==='us'){ var p=G.pit; return {n:p,me:1,ab:comboAdd(G.cb,'pit',p,abil(p,'pit').map(function(v){ return Math.max(flo(p),v+form(p,'pit')); })).map(toSim),tr:traitOf(p,'pit')}; } return {n:G.opp.pit.n,ab:G.opp.pit.ab}; }
+function pAbil(side){ if(side==='us'){ var p=G.pit; return {n:p,me:1,ab:comboAdd(G.cb,'pit',p,abil(p,'pit').map(function(v){ return Math.max(flo(p),v+form(p,'pit')); })).map(toSim),tr:traitOf(p,'pit')}; } return {n:G.opp.pit.n,ab:G.opp.pit.ab,inf:G.opp.pit.inf}; }
 function batSide(){ return G.half==='top'?'them':'us'; }
 function cl(x,a,b){ return Math.max(a,Math.min(b,x)); }
 var OUTTXT={BB:'保送',HBP:'觸身球',K:'三振',HR:'全壘打！','1B':'一壘安打','2B':'二壘安打','3B':'三壘安打',GO:'滾地出局',FO:'飛球接殺',LO:'平飛球被接殺',DP:'雙殺打',SF:'高飛犧牲打',SH:'犧牲觸擊',IBB:'故意四壞'};
@@ -757,7 +793,7 @@ function vmaxOf(P){ if(P.me) return VMAX[P.n]||(120+hash(P.n+'|vmax')%4); return
    體力低於 40%／這位投手失 4 分以上／這局已失 3 分以上／四壞＋死球 4 個以上／投超過 25 球且壞球超過一半。
    終結者留到最後一局、領先 1～3 分才派；其他狀況派中繼 */
 function oppPitchCheck(){ var pens=G.opp.pens; if(!pens||!pens.length||G.over) return false;
-  var cur=G.opp.pit, L=G.pbx.them, x=L[L.length-1], st=staminaOf({ab:cur.ab},'us'), why='';
+  var cur=G.opp.pit, L=G.pbx.them, x=L[L.length-1], st=staminaOf({ab:cur.ab,inf:cur.inf},'us'), why='';
   var lead=sum(G.score.them)-sum(G.score.us), innR=G.score.us[G.inn-1]||0;
   if(st<0.4) why='體力剩 '+Math.round(st*100)+'%';
   else if(x.r>=4) why='已經失 '+x.r+' 分';
@@ -770,7 +806,7 @@ function oppPitchCheck(){ var pens=G.opp.pens; if(!pens||!pens.length||G.over) r
   var i=((last&&closer.cl)||pens.length===1)?pens.length-1:0, nx=pens.splice(i,1)[0];   /* 平常派中繼；最後一局小幅領先派終結者 */
   G.opp.pit=nx; G.pbf.us=0; L.push(pxNew(nx.n));
   addLog('<b>'+esc(G.opp.name)+' 換投</b>：'+esc(nx.n)+' 接替 '+esc(cur.n)+'（'+why+'）','lsk'); return true; }
-function staminaOf(P,side){ var p=P.ab, cap=(12+(p[4]-60)/4)*1.3*(P.me&&G&&G.cb?G.cb.stam:1), s0=(P.me&&G&&G.s0&&G.s0[P.n]!=null)?G.s0[P.n]:1; return Math.max(0,Math.min(1,s0-(G?G.pbf[side]:0)/Math.max(6,cap))); }
+function staminaOf(P,side){ if(P.inf) return 1; var p=P.ab, cap=(12+(p[4]-60)/4)*1.3*(P.me&&G&&G.cb?G.cb.stam:1), s0=(P.me&&G&&G.s0&&G.s0[P.n]!=null)?G.s0[P.n]:1; return Math.max(0,Math.min(1,s0-(G?G.pbf[side]:0)/Math.max(6,cap))); }
 /* 直球：體力 50% 以上時約 1/10 投到最快（MAX）；50% 以下投不到最快；30% 以下最快只剩「最快 −10」。變化球跟著當下的最快往下算 */
 function pitchSpeed(P,type,side){ var m=vmaxOf(P), st=staminaOf(P,side), top=st<=0.3?m-10:(st<=0.5?m-1:m), v;
   if(type==='直球'){ if(top===m&&rnd()<0.1) v=m; else v=(top===m?m-1:top)-Math.floor(rnd()*8); }
@@ -906,7 +942,7 @@ function gameView(){ var n=Math.max(INN,G.inn), u=sum(G.score.us), t=sum(G.score
   h+='<div class="t">'+esc(G.opp.name)+'</div>'; for(i=1;i<=n;i++) h+='<div class="'+(G.inn===i&&G.half==='top'&&!G.over?'cur':'')+'">'+(G.score.them[i-1]!=null?G.score.them[i-1]:'')+'</div>'; h+='<div class="R">'+t+'</div>';
   h+='<div class="t">成大</div>'; for(i=1;i<=n;i++) h+='<div class="'+(G.inn===i&&G.half==='bottom'&&!G.over?'cur':'')+'">'+(G.score.us[i-1]!=null?G.score.us[i-1]:(G.over&&i===G.inn&&G.half==='top'?'X':''))+'</div>'; h+='<div class="R">'+u+'</div></div>';
   if(G.paused&&!G.over) h+='<div class="pausebar"><b>暫停中</b><span>比賽停在這裡，按「繼續」接著打</span><button class="btn pri" data-a="pause">▶ 繼續</button></div>';
-  if(G.over){ var win=u>t; h+='<div class="banner '+(win?'win':'')+'"><b>'+(win?'WIN':(u===t?'DRAW':'LOSE'))+'</b>'+(win?(G.online?'戰績已記到排行榜':G.road&&G.i<LADDER.length-1?'下一戰：'+esc(LADDER[G.i+1].n):(G.road&&G.i===LADDER.length-1?'你打贏了全國冠軍，走完冠軍之路！':'')):(G.road&&G.roadLost?'冠軍之路在第 '+G.roadLost+' 戰中斷，要從中正重新開始':(G.road&&u===t?'平手，這一戰要重打':'調整打線、多抽幾張卡再來')))+'</div><div class="ctrl"><button class="btn pri" data-a="'+(G.online?'backon':'back')+'">'+(G.online?'回線上對戰':'回對戰列表')+'</button>'+(G.online?'':G.quick?'<button class="btn" data-a="quick">再一場快速對戰</button>':(G.road&&ST.ladder<LADDER.length?'<button class="btn" data-a="start" data-i="'+ST.ladder+'">'+(win?'下一戰':(G.roadLost?'從頭開始':'再打一次'))+'</button>':''))+'</div>'; }
+  if(G.over){ var win=u>t; h+='<div class="banner '+(win?'win':'')+'"><b>'+(win?'WIN':(u===t?'DRAW':'LOSE'))+'</b>'+(win?(G.online?'戰績已記到排行榜':G.road&&G.i<LADDER.length-1?'下一戰：'+esc(LADDER[G.i+1].n):(G.road&&G.i===LADDER.length-1?'你打贏了'+esc(LADDER[G.i].n)+'，走完冠軍之路！':'')):(G.road&&G.roadLost?'冠軍之路在第 '+G.roadLost+' 戰中斷，要從中正重新開始':(G.road&&u===t?'平手，這一戰要重打':'調整打線、多抽幾張卡再來')))+'</div><div class="ctrl"><button class="btn" data-a="share" '+(G.shared?'disabled':'')+'>'+(G.shared===1?'已分享':(G.shared?'分享中…':'分享這場'))+'</button><button class="btn pri" data-a="'+(G.online?'backon':'back')+'">'+(G.online?'回線上對戰':'回對戰列表')+'</button>'+(G.online?'':G.quick?'<button class="btn" data-a="quick">再一場快速對戰</button>':(G.road&&ST.ladder<LADDER.length?'<button class="btn" data-a="start" data-i="'+ST.ladder+'">'+(win?'下一戰':(G.roadLost?'從頭開始':'再打一次'))+'</button>':''))+'</div>'; }
   else {
     var side=batSide(), pa=G.pa, B=pa?pa.B:bAbil(side), P=pa?pa.P:pAbil(side==='us'?'them':'us'), cnt=pa?pa:{b:0,s:0};
     var fresh=pa&&pa.pitches.length, ps=fresh?pa.pitches:(G.last?G.last.pitches:[]), slow=G.slow>1||(!fresh&&G.last&&G.last.slow);
@@ -955,8 +991,10 @@ function upload(){ var n=myNick(); if(!n){ n=(prompt('你的暱稱（12 字內�
     else toast('上傳失敗，請稍後再試'); }).catch(function(){ toast('網路不穩，上傳失敗'); }); }
 function recordOf(cid){ var w=0,l=0; Object.keys(ON.res||{}).forEach(function(k){ var r=ON.res[k]; if(!r) return;
   if(r.a===cid){ if(r.w==='a') w++; else if(r.w==='b') l++; } else if(r.b===cid){ if(r.w==='b') w++; else if(r.w==='a') l++; } }); return {w:w,l:l}; }
-function onlineView(){ if(ON.state==='idle'){ setTimeout(onLoad,0); }
-  var h='<h2>線上對戰</h2><div class="sub">把你的打線上傳到雲端，別人隨時可以拿他的打線來挑戰你；你也可以挑戰別人上傳的打線。比賽在挑戰的人手機上進行，結果記在排行榜。 <a href="#" data-a="help" data-v="online" style="color:#fff">完整說明 ›</a></div>';
+function onlineView(){ var tabs='<h2>線上模式</h2><div class="row" style="gap:6px;margin-bottom:14px"><button class="btn'+(ON.tab!=='share'?' pri':'')+'" data-a="ontab" data-v="vs">線上對戰</button><button class="btn'+(ON.tab==='share'?' pri':'')+'" data-a="ontab" data-v="share">賽後分享</button></div>';
+  if(ON.tab==='share') return tabs+shareList();
+  if(ON.state==='idle'){ setTimeout(onLoad,0); }
+  var h=tabs+'<h2 style="font-size:16px">線上對戰</h2><div class="sub">把你的打線上傳到雲端，別人隨時可以拿他的打線來挑戰你；你也可以挑戰別人上傳的打線。比賽在挑戰的人手機上進行，結果記在排行榜。 <a href="#" data-a="help" data-v="online" style="color:#fff">完整說明 ›</a></div>';
   if(ON.state==='closed'||ON.state==='nofb') return h+'<div class="banner"><b style="font-size:20px;letter-spacing:2px">雲端還沒開</b>線上對戰需要球隊先在雲端開好資料位置，開好之後這裡就能用了。<br>先去「挑戰各校」或「快速對戰」練兵吧！</div>';
   if(ON.state==='loading'||ON.state==='idle') return h+'<div class="sub">讀取中…</div>';
   if(ON.state==='err') return h+'<div class="sub">讀不到雲端資料，請稍後再試。</div><button class="btn" data-a="onreload">重新整理</button>';
@@ -980,14 +1018,66 @@ function postResult(){ if(!G||!G.online) return; var u=sum(G.score.us), t=sum(G.
   var body={a:myCid(), an:myNick()||'匿名', b:G.online.cid, bn:G.opp.name, w:u>t?'a':(u<t?'b':'d'), s:u+':'+t, t:{'.sv':'timestamp'}};
   fetch(FB+'/deck/res.json',{method:'POST',body:JSON.stringify(body)}).then(function(r){ if(r.ok){ ON.state='idle'; } }).catch(function(){}); }
 
+
+/* ---------- 賽後分享 ----------
+   比完賽可以把「賽後總結」縮成一張卡上傳到 /deck/share（只能新增、不能改），線上模式的「賽後分享」分頁大家互相看。
+   內容只有這場遊戲裡的比分、打擊和投球成績（遊戲模擬出來的），沒有任何真實比賽的球種、落點。 */
+var SH={state:'idle', list:null, filt:'all'};
+var MODEN={road:'冠軍之路', quick:'快速對戰', online:'線上對戰'};
+function shareData(){ var u=sum(G.score.us), t=sum(G.score.them), n=Math.max(INN,G.inn);
+  function hits(e){ var L=[]; Object.keys(e.c).forEach(function(k){ (e.c[k]||[]).forEach(function(x){ if(/安|全打/.test(x)) L.push(x); }); }); return L.slice(0,4); }
+  var d={n:n, ln:[G.score.us.slice(0,n), G.score.them.slice(0,n)],
+    bat:G.box.us.map(function(slot){ return slot.map(function(e){ return [String(e.n).slice(0,8), e.ph?'PH':String(e.pos||''), e.ab, e.h, e.hr, hits(e)]; }); }),
+    pit:G.pbx.us.map(function(P){ return [String(P.n).slice(0,8), ipTxt(P.outs), P.bf, P.np, P.h, P.bb+P.hbp, P.k, P.r]; }),
+    op:G.pbx.them.map(function(P){ return [String(P.n).replace(/^對手・/,'').slice(0,10), ipTxt(P.outs), P.k, P.r]; }),
+    st:G.road?(G.i+1)+'/'+LADDER.length:'', cb:(G.cb&&G.cb.act||[]).map(function(x){ return x.c.n; }).slice(0,6)};
+  return {m:G.online?'online':(G.road?'road':'quick'), o:String(G.opp.name).slice(0,16), s:u+':'+t, w:u>t?'w':(u<t?'l':'d'), d:JSON.stringify(d)}; }
+function doShare(){ if(!G||!G.over||G.shared) return; if(!FB){ toast('雲端還沒開，暫時不能分享'); return; }
+  var n=myNick(); if(!n){ n=(prompt('你的暱稱（12 字內，大家會看到）','')||'').trim().slice(0,12); if(!n) return; setNick(n); }
+  var x=shareData(); x.n=n; if(ST.tn) x.tn=String(ST.tn).slice(0,12); x.c=myCid(); x.t={'.sv':'timestamp'};
+  if(x.d.length>6000){ toast('這場資料太長，分享失敗'); return; }
+  G.shared='…'; render();
+  fetch(FB+'/deck/share.json',{method:'POST',body:JSON.stringify(x)}).then(function(r){
+    if(r.ok){ G.shared=1; SH.state='idle'; toast('已分享！到「線上模式 → 賽後分享」可以看到'); }
+    else { G.shared=0; toast(r.status===401||r.status===403?'雲端還沒開分享，請球隊先設定':'分享失敗，請稍後再試'); }
+    render(); }).catch(function(){ G.shared=0; toast('網路不穩，分享失敗'); render(); }); }
+function shLoad(){ if(!FB){ SH.state='closed'; render(); return; } SH.state='loading'; render();
+  fetch(FB+'/deck/share.json?orderBy=%22t%22&limitToLast=60',{cache:'no-store'}).then(function(r){
+    if(r.status===401||r.status===403){ SH.state='closed'; render(); return; }
+    return r.json().then(function(o){ o=o||{}; SH.list=Object.keys(o).map(function(k){ var x=o[k]; x.id=k; return x; }).filter(function(x){ return x&&x.d; }).sort(function(a,b){ return (b.t||0)-(a.t||0); }); SH.state='ok'; render(); }); })
+  .catch(function(){ SH.state='err'; render(); }); }
+function agoTxt(t){ var m=Math.max(0,Math.round((Date.now()-(+t||0))/60000)); return m<1?'剛剛':m<60?m+' 分鐘前':m<1440?Math.round(m/60)+' 小時前':Math.round(m/1440)+' 天前'; }
+function shareList(){ if(SH.state==='idle') setTimeout(shLoad,0);
+  var h='<div class="sub">大家比完賽分享出來的賽後總結。點一張可以看整場的成績。比完賽在結算畫面按「分享這場」，就會出現在這裡。</div>';
+  h+='<div class="row" style="gap:6px;margin-bottom:12px">'+[['all','全部'],['solo','單機（冠軍之路・快速對戰）'],['online','線上對戰']].map(function(f){ return '<button class="btn'+(SH.filt===f[0]?' pri':'')+'" data-a="shfilt" data-v="'+f[0]+'">'+f[1]+'</button>'; }).join('')+'</div>';
+  if(SH.state==='closed') return h+'<div class="banner"><b style="font-size:18px;letter-spacing:2px">分享還沒開</b>需要球隊先在雲端開好「賽後分享」的位置。</div>';
+  if(SH.state!=='ok') return h+(SH.state==='err'?'<div class="sub">讀不到雲端資料。</div><button class="btn" data-a="shreload">重新整理</button>':'<div class="sub">讀取中…</div>');
+  var L=SH.list.filter(function(x){ return SH.filt==='all'||(SH.filt==='online'?x.m==='online':x.m!=='online'); });
+  if(!L.length) return h+'<div class="sub">還沒有人分享，比完一場來當第一個吧！</div>';
+  return h+'<div class="ladder">'+L.map(function(x){ var sc=String(x.s||'').split(':');
+    return '<div class="ld shi" data-a="shopen" data-id="'+esc(x.id)+'" style="cursor:pointer"><span class="nmx"><b>'+esc(x.tn||x.n)+' <span style="color:var(--mut);font-weight:400">vs</span> '+esc(x.o)+'</b><small>'+esc(MODEN[x.m]||'')+'・'+esc(x.n)+'・'+agoTxt(x.t)+'</small></span><span class="shr '+esc(x.w)+'">'+(x.w==='w'?'W':(x.w==='l'?'L':'D'))+'</span><span class="rt">'+esc(sc[0]||'')+':'+esc(sc[1]||'')+'</span></div>'; }).join('')+'</div>'; }
+/* 一張賽後總結：一個畫面看完 */
+function shareCard(x){ var d={}; try{ d=JSON.parse(x.d)||{}; }catch(e){}
+  var n=Math.max(1,Math.min(12,+d.n||5)), ln=d.ln||[[],[]], sc=String(x.s||'').split(':');
+  var h='<div class="shc"><div class="shh"><span class="mono">'+esc(MODEN[x.m]||'')+(d.st?'・第 '+esc(d.st)+' 戰':'')+'</span><span class="mono">'+agoTxt(x.t)+'</span></div>'+
+    '<div class="shs"><div><b>'+esc(x.tn||x.n)+'</b><small>'+esc(x.n)+'</small></div><div class="shsc mono">'+esc(sc[0]||'')+' <i>:</i> '+esc(sc[1]||'')+'</div><div style="text-align:right"><b>'+esc(x.o)+'</b><small>'+(x.w==='w'?'勝':(x.w==='l'?'敗':'和'))+'</small></div></div>';
+  h+='<table class="shl mono"><tr><th></th>'; for(var i=0;i<n;i++) h+='<th>'+(i+1)+'</th>'; h+='<th>R</th></tr>';
+  [[x.o,ln[1]],[x.tn||'成大',ln[0]]].forEach(function(r){ h+='<tr><td class="tn">'+esc(String(r[0]).slice(0,6))+'</td>'; var tt=0; for(var i=0;i<n;i++){ var v=(r[1]||[])[i]; tt+=+v||0; h+='<td>'+(v==null?'':esc(v))+'</td>'; } h+='<td><b>'+tt+'</b></td></tr>'; });
+  h+='</table>';
+  h+='<div class="shsub">打擊</div><div class="shb">'+(d.bat||[]).map(function(slot,si){ return slot.map(function(e,ei){ return '<div class="'+(e[3]?'hot':'')+'"><i>'+(ei?'':(si+1))+'</i><b>'+esc(e[0])+'</b><em>'+esc(e[1]||'')+'</em><span class="mono">'+(+e[3]||0)+'/'+(+e[2]||0)+(e[4]?' <u>'+e[4]+'轟</u>':'')+'</span><small>'+esc((e[5]||[]).join('・'))+'</small></div>'; }).join(''); }).join('')+'</div>';
+  h+='<div class="shsub">投球 <small>局數・打席・球數・安打・四死・三振・失分</small></div><div class="shp">'+(d.pit||[]).map(function(P){ return '<div><b>'+esc(P[0])+'</b><span class="mono">'+esc(P[1])+'・'+P[2]+'・'+P[3]+'・'+P[4]+'・'+P[5]+'・<u>'+P[6]+'K</u>・'+P[7]+'失</span></div>'; }).join('')+'</div>';
+  if(d.op&&d.op.length) h+='<div class="shsub">對手投手</div><div class="shp">'+d.op.map(function(P){ return '<div><b>'+esc(P[0])+'</b><span class="mono">'+esc(P[1])+' 局・'+P[2]+'K・'+P[3]+' 失</span></div>'; }).join('')+'</div>';
+  if(d.cb&&d.cb.length) h+='<div class="shsub">陣容組合</div><div class="shcb">'+d.cb.map(function(c){ return '<span>'+esc(c)+'</span>'; }).join('')+'</div>';
+  return h+'</div>'; }
+
 /* ---------- 主頁面：選模式＋說明 ---------- */
 var MODES=[
   {v:'draw', t:'每日抽卡', e:'DAILY DRAW', d:'每天抽 3 張「某一場」的球員卡，收集越多，球員越強。', help:'draw'},
   {v:'coll', t:'我的收藏', e:'COLLECTION', d:'看每位球員目前的能力，和你已經收集到哪幾場。', help:'ability'},
   {v:'lineup', t:'排打線', e:'LINEUP', d:'選 9 位打者和 1 位先發投手。點一下換人，長按拖曳調整棒次，湊齊組合還有加成。', help:'lineup'},
-  {v:'play', t:'冠軍之路', e:'ROAD TO CHAMPION', d:'從中正一路打到全國冠軍，共 10 戰，輸一場就從頭來；投手體力會延續到下一場。', help:'battle'},
+  {v:'play', t:'冠軍之路', e:'ROAD TO CHAMPION', d:'從中正一路打到全國冠軍，輸一場就從頭來；投手體力會延續到下一場。打贏冠軍之後，還有一個「??」。', help:'battle'},
   {v:'quick', t:'快速對戰', e:'EXHIBITION', d:'隨機一隊跟你差不多強的對手，打一場就好。', help:'battle'},
-  {v:'online', t:'線上對戰', e:'ONLINE', d:'把打線上傳到雲端，挑戰別人的打線，爭排行榜。', help:'online'}];
+  {v:'online', t:'線上模式', e:'ONLINE', d:'線上對戰：挑戰別人上傳的打線、爭排行榜。賽後分享：看大家分享的賽後總結。', help:'online'}];
 function homeView(){ var c=D.cards.length, own=ST.owned.length;
   var h='<div class="hero"><div class="hl mono">NCKU BASEBALL · 2026</div><div class="ht">成大<br>球員卡遊戲</div><div class="hs">收集隊上每一位球員「每一場」的表現，<br>組成你的打線，一球一球打贏各校。</div>'+
     '<div class="hst mono"><span>收集 <b>'+own+'</b>/'+c+'</span><span>戰績 <b>'+ST.rec.w+'</b> 勝 '+ST.rec.l+' 敗</span><span>總評 <b>'+teamOvr()+'</b></span>'+(canDraw()?'<span class="hot">今天還沒抽卡</span>':'')+'</div></div>';
@@ -1019,19 +1109,19 @@ function helpSheet(k){ var h='<button class="x" data-a="close">×</button>';
       var E=[['打擊','打擊率 → 碰到球後變安打'],['力量','長打率、全壘打 → 長打機率'],['選球','保送 → 不亂揮壞球'],['上壘','上壘率'],['關鍵','打點、得點圈表現'],['抗三振','三振率越低越高'],['跑壘','盜壘 → 跑者多跑一個壘'],['穩定','每場都有安打的比例']];
       s+=E.map(function(e,i){ return '<text x="300" y="'+(40+i*26)+'" class="dl" style="fill:#fff">'+e[0]+'</text><text x="352" y="'+(40+i*26)+'" class="dl">'+e[1]+'</text>'; }).join(''); return s; })()+'</svg>'+
     '<div class="hb"><b>投手的 8 項</b>控球（保送少）、三振、壓制（被安打少）、防禦（失分少）、耐力（每場投得久）、好球（好球率）、關鍵（得點圈壓制）、穩定。<br><b>樣本少的人</b>會往平均值靠，不會 1 打數 1 安就變神。<br><b>OVR</b>＝8 項平均；收藏的卡會把 8 項一起往上推。</div>';
-  else if(k==='battle') h+='<h2>對戰怎麼打</h2><div class="sub">5 局制，成大在主場（後攻）。每一個打席都是一球一球打。<b>冠軍之路</b>要依序打 10 隊，輸一場就從頭開始；投手體力會帶到下一場，每打完一場恢復目前體力的 50%（最少 10%）。快速對戰和線上對戰不受影響，體力每場都是滿的。</div>'+
+  else if(k==='battle') h+='<h2>對戰怎麼打</h2><div class="sub">5 局制，成大在主場（後攻）。每一個打席都是一球一球打。<b>冠軍之路</b>要依序打下去，輸一場就從頭開始（打贏全國冠軍後還有一場隱藏戰）；投手體力會帶到下一場，每打完一場恢復目前體力的 50%（最少 10%）。快速對戰和線上對戰不受影響，體力每場都是滿的。</div>'+
     '<svg class="dg" viewBox="0 0 640 210">'+[['選戰術','正常打／大棒／推打／選球'],['投球','球種・球速・進壘點'],['揮不揮','看能力決定'],['擊球','方向・滾地／飛球'],['結果','安打・出局・得分']].map(function(s,i){ var x=4+i*128; return '<rect x="'+x+'" y="30" width="112" height="70" fill="none" stroke="'+(i===0?'#ff3d1f':'#ffffff50')+'"/><text x="'+(x+56)+'" y="60" text-anchor="middle" class="dt">'+s[0]+'</text><text x="'+(x+56)+'" y="82" text-anchor="middle" class="dl" style="font-size:10px">'+s[1]+'</text>'+(i<4?'<path d="M'+(x+114)+' 65 L'+(x+126)+' 65" stroke="#fff" marker-end="url(#ar)"/>':''); }).join('')+
       '<defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#fff"/></marker></defs>'+
       '<text x="4" y="140" class="dt">進壘點</text>'+(function(){ var s='', x0=4, y0=150; for(var k=0;k<25;k++){ var r=Math.floor(k/5), c=k%5, inz=r>=1&&r<=3&&c>=1&&c<=3; s+='<rect x="'+(x0+c*11)+'" y="'+(y0+r*11)+'" width="10" height="10" fill="'+(inz?'#ffffff30':'#ffffff0d')+'"/>'; } return s; })()+
       '<text x="70" y="166" class="dl">中間 3×3 是好球帶，外圈是壞球</text><text x="70" y="186" class="dl">紅＝好球／揮空／界外　灰＝壞球　黃＝打進場內</text>'+
       '<text x="360" y="140" class="dt">誰比較厲害</text><text x="360" y="162" class="dl">打者「打擊、力量、選球、關鍵」</text><text x="360" y="180" class="dl">對上 投手「控球、三振、壓制、關鍵」</text><text x="360" y="198" class="dl">再加上今日狀態和一點運氣</text></svg>'+
     '<div class="hb"><b>進攻戰術</b>正常打、大棒揮擊（長打↑三振↑）、推打（安打↑長打↓）、選球（保送↑但容易被三振）。跑者在壘時還能犧牲觸擊、盜壘。<br><b>投球策略</b>正面對決、攻邊角（被長打↓保送↑）、決勝三振（三振↑被轟↑）、故意四壞。<br><b>關鍵時刻</b>得點圈有人或比賽後段，比賽會停下來讓你選。<br><b>換人</b>進攻時可以派代打、守備時可以換投手，被換下的人這場不能再上。<br><b>投手體力</b>體力越低壓制力越差：好球變少、比較容易被打中、被打出去也比較容易變安打。<br><b>對手換投</b>對手也有牛棚：體力低於 40%、失分太多、壞球或四死球太多就會換人；最後一局小幅領先會派終結者。<br><b>傳說卡</b>收集到的特殊卡，遇到跟當年那一刻相似的情境（例如後半段落後 1～3 分、輪到那位打者）會自動觸發：先介紹當年那一刻，再狂點螢幕把機率往上拉，成功就重現那一刻。<br><b>球員傾向</b>每位球員有一個打擊或投球傾向（例如外角球容易揮空），對上了就會出現 ⚡ 和慢動作。傾向是遊戲設定，不是真實資料。<br><b>狀態 ▲▼</b>大專盃的表現跟整季比，表現變好或變差。</div>';
-  else if(k==='online') h+='<h2>線上對戰（準備中）</h2><div class="sub">現在的進度只存在自己的手機或電腦上。要跟別人對戰，需要把每個人的打線存到雲端。</div>'+
+  else if(k==='online') h+='<h2>線上模式</h2><div class="sub">分兩個分頁：「線上對戰」挑戰別人上傳的打線；「賽後分享」看大家分享的賽後總結。抽到的卡和打線還是存在自己的手機上。</div>'+
     '<svg class="dg" viewBox="0 0 640 150"><rect x="10" y="40" width="150" height="60" fill="none" stroke="#ffffff60"/><text x="85" y="76" text-anchor="middle" class="dt">你的打線</text>'+
       '<rect x="245" y="40" width="150" height="60" fill="none" stroke="#ff3d1f"/><text x="320" y="68" text-anchor="middle" class="dt">雲端</text><text x="320" y="88" text-anchor="middle" class="dl">（球隊要先開權限）</text>'+
       '<rect x="480" y="40" width="150" height="60" fill="none" stroke="#ffffff60"/><text x="555" y="76" text-anchor="middle" class="dt">別人來挑戰</text>'+
       '<path d="M162 70 L240 70" stroke="#fff" marker-end="url(#ar2)"/><path d="M398 70 L476 70" stroke="#fff" marker-end="url(#ar2)"/><defs><marker id="ar2" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#fff"/></marker></defs></svg>'+
-    '<div class="hb"><b>怎麼玩</b>按「上傳打線」把你現在的 9 棒和先發投手（含能力值）存到雲端；之後換了打線或抽到新卡，再按一次「更新打線」。<br><b>挑戰別人</b>在對手列表按「挑戰」，就像一般比賽一樣一球一球打，對方的打線由電腦操作。<br><b>排行榜</b>挑戰贏了算挑戰者的勝場；被挑戰時如果對方輸了，算你的勝場。<br><b>暱稱</b>跟直播聊天室用同一個名字。</div>';
+    '<div class="hb"><b>怎麼玩</b>按「上傳打線」把你現在的 9 棒和先發投手（含能力值）存到雲端；之後換了打線或抽到新卡，再按一次「更新打線」。<br><b>挑戰別人</b>在對手列表按「挑戰」，就像一般比賽一樣一球一球打，對方的打線由電腦操作。<br><b>排行榜</b>挑戰贏了算挑戰者的勝場；被挑戰時如果對方輸了，算你的勝場。<br><b>賽後分享</b>任何一場比完（冠軍之路、快速對戰、線上對戰），在結算畫面按「分享這場」，就會把比分、每一局得分、打擊和投球成績縮成一張卡上傳。分享頁可以篩選單機或線上。<br><b>暱稱</b>跟直播聊天室用同一個名字。</div>';
   openSheet(h); }
 
 /* ---------- 共用 ---------- */
@@ -1081,6 +1171,11 @@ document.addEventListener('click',function(ev){ if(window.__dgJust&&Date.now()-w
   else if(a==='pause'){ if(!G||G.over) return; G.paused=!G.paused; clearTimeout(TT); if(!G.paused) TT=setTimeout(tick,400); render(); }
   else if(a==='dosub'){ doSub(t.dataset.p); }
   else if(a==='upload'){ upload(); }
+  else if(a==='share'){ doShare(); }
+  else if(a==='ontab'){ ON.tab=t.dataset.v; render(); }
+  else if(a==='shfilt'){ SH.filt=t.dataset.v; render(); }
+  else if(a==='shreload'){ shLoad(); }
+  else if(a==='shopen'){ var x=(SH.list||[]).filter(function(y){ return y.id===t.dataset.id; })[0]; if(x) openSheet('<button class="x" data-a="close">×</button>'+shareCard(x)); }
   else if(a==='rename'){ ev.preventDefault(); if(teamName(true)){ render(); if(ON.teams&&ON.teams[myCid()]) upload(); } }
   else if(a==='onreload'){ onLoad(); }
   else if(a==='challenge'){ challenge(t.dataset.c); }

@@ -59,6 +59,24 @@
 - **換裝置不會跟著走**：抽到的卡和打線存在那台手機的瀏覽器裡（localStorage）。
 - **清資料**：要清掉所有線上隊伍或戰績，到 Firebase 主控台直接刪 `/deck/teams` 或 `/deck/res` 就好，不會影響直播、球員角落和比賽紀錄。
 
+## 賽後分享（/deck/share）
+
+比完賽在結算畫面按「分享這場」，會把比分、每局得分、打擊和投球成績縮成一筆存到 `/deck/share/<自動編號>`（只能新增、不能修改），線上模式的「賽後分享」分頁讀最新 60 筆。
+規則已經加在 `deck` 裡、跟 `res` 同一層：
+
+```json
+"share": {
+  ".read": true,
+  ".indexOn": ["t"],
+  "$id": {
+    ".write": "!data.exists() && newData.exists()",
+    ".validate": "newData.hasChildren(['n','m','o','s','w','d','t']) && newData.child('n').isString() && newData.child('n').val().length >= 1 && newData.child('n').val().length <= 12 && newData.child('m').isString() && newData.child('m').val().matches(/^(road|quick|online)$/) && newData.child('o').isString() && newData.child('o').val().length <= 16 && newData.child('s').isString() && newData.child('s').val().length <= 8 && newData.child('w').isString() && newData.child('w').val().matches(/^(w|l|d)$/) && newData.child('d').isString() && newData.child('d').val().length <= 6000 && newData.child('t').val() === now && (!newData.child('tn').exists() || (newData.child('tn').isString() && newData.child('tn').val().length <= 12)) && (!newData.child('c').exists() || (newData.child('c').isString() && newData.child('c').val().length <= 24))"
+  }
+}
+```
+
+欄位：`n` 暱稱、`tn` 隊名、`c` 裝置代號、`m` 模式（road 冠軍之路／quick 快速對戰／online 線上對戰）、`o` 對手、`s` 比分、`w` 勝敗和（w／l／d）、`d` 賽後總結（JSON 字串：每局得分、打擊、投球、陣容組合）、`t` 時間。內容都是遊戲模擬出來的成績，沒有真實比賽的球種、落點。要清掉就直接刪 `/deck/share`。
+
 ## 相關檔案
 
 - `deck.html`：球員卡遊戲網頁。線上對戰的程式在「線上對戰（非同步）」那一段，最上面有註解。

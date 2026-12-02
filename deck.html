@@ -658,7 +658,7 @@ function roadSt(p){ var r=ST.road&&ST.road.st; return (r&&r[p]!=null)?r[p]:1; }
 function roadReset(){ ST.ladder=0; ST.road={st:{},ser:{g:[],bat:{},pit:{}}}; }
 
 function playView(){ if(G) return gameView(); ensureLineup();
-  var h='<h2 data-a="roadtap" style="-webkit-user-select:none;user-select:none">冠軍之路</h2><div class="sub">從中正一路打到全國冠軍，<b>輸一場就從頭開始</b>。投手體力會帶到下一場：每打完一場只恢復目前體力的一半（例如剩 40%，下一場是 60%），先發要輪著用。 <a href="#" data-a="help" data-v="battle" style="color:#fff">完整說明 ›</a></div>';
+  var h=playTabs('road')+'<h2 data-a="roadtap" style="-webkit-user-select:none;user-select:none">冠軍之路</h2><div class="sub">從中正一路打到全國冠軍，<b>輸一場就從頭開始</b>。投手體力會帶到下一場：每打完一場只恢復目前體力的一半（例如剩 40%，下一場是 60%），先發要輪著用。 <a href="#" data-a="help" data-v="battle" style="color:#fff">完整說明 ›</a></div>';
   var tired=pitchers().filter(function(p){ return roadSt(p)<1; });
   if(tired.length) h+='<div class="hb" style="margin-bottom:12px"><b>投手體力</b>'+tired.map(function(p){ var v=Math.round(roadSt(p)*100); return esc(p)+' <span class="mono" style="color:'+(v>50?'#7ee08a':(v>30?'#ffc21a':'#ff3d1f'))+'">'+v+'%</span>'; }).join('　')+'</div>';
   h+='<div class="row" style="margin-bottom:12px"><span class="teamovr">'+teamOvr()+'</span><span class="sub" style="margin:0">你的球隊總評<br>戰績 '+ST.rec.w+' 勝 '+ST.rec.l+' 敗</span><button class="btn" data-a="quick" style="margin-left:auto">快速對戰（隨機對手）</button></div>';
@@ -1030,7 +1030,9 @@ function upload(){ var n=myNick(); if(!n){ n=(prompt('你的暱稱（12 字內�
     else toast('上傳失敗，請稍後再試'); }).catch(function(){ toast('網路不穩，上傳失敗'); }); }
 function recordOf(cid){ var w=0,l=0; Object.keys(ON.res||{}).forEach(function(k){ var r=ON.res[k]; if(!r) return;
   if(r.a===cid){ if(r.w==='a') w++; else if(r.w==='b') l++; } else if(r.b===cid){ if(r.w==='b') w++; else if(r.w==='a') l++; } }); return {w:w,l:l}; }
-function onlineView(){ var tabs='<h2>線上模式</h2><div class="row" style="gap:6px;margin-bottom:14px"><button class="btn'+(ON.tab!=='share'?' pri':'')+'" data-a="ontab" data-v="vs">線上對戰</button><button class="btn'+(ON.tab==='share'?' pri':'')+'" data-a="ontab" data-v="share">賽後分享</button></div>';
+/* 對戰面板上方的分頁：冠軍之路／線上對戰／賽後分享（底下的「對戰」點進來就看得到） */
+function playTabs(cur){ return '<div class="row" style="gap:6px;margin-bottom:14px">'+[['road','冠軍之路'],['vs','線上對戰'],['share','賽後分享']].map(function(x){ return '<button class="btn'+(cur===x[0]?' pri':'')+'" data-a="ptab" data-v="'+x[0]+'">'+x[1]+'</button>'; }).join('')+'</div>'; }
+function onlineView(){ var tabs=playTabs(ON.tab==='share'?'share':'vs');
   if(ON.tab==='share') return tabs+shareList();
   if(ON.state==='idle'){ setTimeout(onLoad,0); }
   var h=tabs+'<h2 style="font-size:16px">線上對戰</h2><div class="sub">把你的打線上傳到雲端，別人隨時可以拿他的打線來挑戰你；你也可以挑戰別人上傳的打線。比賽在挑戰的人手機上進行，結果記在排行榜。 <a href="#" data-a="help" data-v="online" style="color:#fff">完整說明 ›</a></div>';
@@ -1168,7 +1170,7 @@ function openSheet(h){ closeSheet(); var b=document.createElement('div'); b.clas
 function closeSheet(){ var o=document.getElementById('sb'); if(o) o.remove(); }
 function render(){ var app=document.getElementById('app');
   app.innerHTML=VIEW==='online'?(G?gameView():onlineView()):VIEW==='home'?homeView():(VIEW==='draw'?drawView():(VIEW==='coll'?collView():(VIEW==='lineup'?lineupView():playView())));
-  document.querySelectorAll('#nav button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===VIEW); b.innerHTML=b.innerHTML.replace(/<span class="dot"><\/span>/,''); if(b.dataset.v==='draw'&&canDraw()&&VIEW!=='draw') b.insertAdjacentHTML('afterbegin','<span class="dot"></span>'); }); }
+  document.querySelectorAll('#nav button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===VIEW||(b.dataset.v==='play'&&VIEW==='online')); b.innerHTML=b.innerHTML.replace(/<span class="dot"><\/span>/,''); if(b.dataset.v==='draw'&&canDraw()&&VIEW!=='draw') b.insertAdjacentHTML('afterbegin','<span class="dot"></span>'); }); }
 
 /* 打線：長按拖曳調整棒次（滑鼠、手指都可以）。長按約半秒才會開始拖，短按還是「換人」 */
 var DG=null;
@@ -1216,6 +1218,7 @@ document.addEventListener('click',function(ev){ if(window.__dgJust&&Date.now()-w
   else if(a==='coach'){ ST.coach=!ST.coach; save(); render(); toast(ST.coach?'教練派上場了':'教練撤下來了'); }
   else if(a==='share'){ doShare(); }
   else if(a==='ontab'){ ON.tab=t.dataset.v; render(); }
+  else if(a==='ptab'){ var pv=t.dataset.v; if(pv==='road'){ VIEW='play'; } else { VIEW='online'; ON.tab=pv; } render(); window.scrollTo(0,0); }
   else if(a==='shfilt'){ SH.filt=t.dataset.v; render(); }
   else if(a==='shreload'){ shLoad(); }
   else if(a==='shopen'){ var x=(SH.list||[]).filter(function(y){ return y.id===t.dataset.id; })[0]; if(x) openSheet('<button class="x" data-a="close">×</button>'+shareCard(x)); }

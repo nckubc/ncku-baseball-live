@@ -43,6 +43,8 @@ h2{font:700 16px "Space Grotesk","Noto Sans TC";letter-spacing:2px;margin:6px 0 
 .card{--tc:#8f8a82;position:relative;width:280px;height:350px;overflow:hidden;background:#0f0f11;color:#fff;box-shadow:0 20px 44px #000b;}
 .card::before{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;border:1px solid #ffffff1c;}
 .L0{position:absolute;right:-14px;top:-30px;font:700 196px/0.8 "Space Grotesk";letter-spacing:-12px;color:var(--red);z-index:0;user-select:none}
+/* 有照片的卡：背後的大背號會被照片切成碎塊，改成一塊乾淨的紅色色塊，背號只留照片右上角的白框字 */
+.Lr{position:absolute;left:44px;top:26px;width:222px;height:206px;background:var(--red);z-index:0}
 .L1{position:absolute;left:38px;top:50px;width:222px;height:206px;border:1px solid #ffffff2e;z-index:1}
 .L2{position:absolute;left:28px;top:40px;width:222px;height:206px;z-index:2;background:#1d1d21 no-repeat;box-shadow:0 14px 30px #000c;overflow:hidden}
 .L2::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 55%,#0008)}
@@ -469,7 +471,7 @@ function front(v){ var P=v.P, num=String(P.num||'').padStart(2,'0'), pos=v.kind=
   var bonus=v.bonus!=null?'<em class="'+(v.bonus<0?'dn':(v.bonus===0?'max':''))+'">'+(v.bonus>0?'+':(v.bonus<0?'−':'+'))+Math.abs(v.bonus)+'</em>':'';
   var panel=P.ph&&K?'<div class="L2" style="'+panelBg(P.ph,K.face)+'"></div><div class="L2n">'+num+'</div>':'<div class="L2 none"><b>'+num+'</b></div>';
   var frontEl=v.t==='s'&&v.skill?'<div class="sk"><b>✦ '+esc(v.skill[0])+'</b>'+esc(v.skill[1])+'</div>':(P.ph&&K?'<div class="L3" style="'+zoomBg(P.ph,K.detail)+'"></div><div class="L3t mono">'+esc(K.what||'')+'</div>':'');
-  return '<div class="card '+v.t+'"><div class="L0">'+(v.t==='s'?esc(v.big):num)+'</div><div class="L1"></div>'+panel+frontEl+
+  return '<div class="card '+v.t+'">'+'<div class="Lr"></div>'+'<div class="L1"></div>'+panel+frontEl+
     '<div class="top mono"><span>'+TIER[v.t]+'</span><span style="opacity:.6">'+esc(v.pill)+'</span>'+bonus+'</div>'+
     '<div class="nm"><b>'+esc(v.p)+'</b><span class="mono">#'+num+'　'+pos+'　'+esc(P.dept)+'</span></div>'+
     '<div class="bt"><div class="ovr"><b>'+v.ovr+'</b><small>OVR</small><i class="tbar"></i></div><div class="st"><b>'+esc(v.big)+'</b><span>'+esc(v.line)+'</span></div><div class="oct">'+oct(v.ab)+'</div></div></div>'; }

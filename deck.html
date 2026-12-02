@@ -407,7 +407,10 @@ var D=null, ST=null, VIEW='home', KEY='ncku_deck_v1';
 var TIER={base:'基本卡',y:'黃卡',r:'紅卡',p:'紫卡',b:'藍卡',s:'特殊卡'};
 var INC={y:1,r:2,p:3,s:3,b:-1}, CAP={y:4,r:8,p:12,s:15};
 var W={base:30,y:40,r:17,p:7,b:4.5,s:1.5};   /* 抽到的機率：基本卡（不加不減）30%；其餘 黃 > 紅 > 紫 > 藍 > 特殊 */
-var DAILY=3;                              /* 每天抽幾張 */
+var DAILY=3;                              /* 每次抽幾張 */
+var DRAW_GAP=2*3600*1000;                 /* 每 2 小時可以抽一次 */
+/* 卡片本身的數值：球員基本能力＋這個顏色的加減（紅卡一定比同一人的黃卡高） */
+var CARDV={b:-3, base:0, y:2, r:5, p:8, s:11};
 var LADDER=[{n:'屏大',r:66},{n:'中正',r:70},{n:'高醫',r:74},{n:'崑科',r:77},{n:'義守',r:80},{n:'全國冠軍',r:87,champ:1}];   /* 下面對戰段落會用實戰強度覆蓋 */
 var INN=5;
 var DEV=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/[?&]dev=1/.test(location.search);
@@ -459,8 +462,9 @@ function zoomBg(ph,d){ var ZW=82,ZH=60,z=Math.min(ZW/d[2],ZH/d[3]);
   return 'background-image:url(img_hd/'+ph+');background-size:'+z.toFixed(0)+'px '+z.toFixed(0)+'px;background-position:'+(ZW/2-d[0]*z).toFixed(1)+'px '+(ZH/2-d[1]*z).toFixed(1)+'px'; }
 function shortDate(d){ var m=/\d{4}-(\d{2})-(\d{2})/.exec(d||''); return m?m[1]+'.'+m[2]:''; }
 /* v：{p, kind, t, big, line, pill, bonus, ab, ovr, skill} */
-function view(c,opt){ opt=opt||{}; var P=D.players[c.p], ab=opt.ab||abil(c.p,c.kind)||[60,60,60,60,60,60,60,60];
-  return {p:c.p, kind:c.kind, t:c.t||'base', big:c.big, line:c.line, pill:c.span?('STREAK · '+c.span):(c.gid?('VS '+c.opp+' · '+shortDate(c.date)):'2026 SEASON'), skill:c.skill, ab:ab, ovr:(c.kind==='bat'&&P.ovr&&P.ovr.bat!=null&&!opt.ab)?ovrP(c.p,'bat'):ovrOf(ab), bonus:opt.bonus, P:P}; }
+function view(c,opt){ opt=opt||{}; var P=D.players[c.p], ab=opt.ab||abil(c.p,c.kind)||[60,60,60,60,60,60,60,60], cv=null;
+  if(c.id&&!opt.ab&&P.base&&P.base[c.kind]){ cv=CARDV[c.t]||0; ab=P.base[c.kind].map(function(x){ return Math.max(flo(c.p),x+cv); }); }   /* 某一張卡：顯示這張卡自己的數值 */
+  return {p:c.p, kind:c.kind, t:c.t||'base', big:c.big, line:c.line, pill:c.span?('STREAK · '+c.span):(c.gid?('VS '+c.opp+' · '+shortDate(c.date)):'2026 SEASON'), skill:c.skill, ab:ab, ovr:cv!=null?((c.kind==='bat'&&P.ovr&&P.ovr.bat!=null)?Math.max(flo(c.p),P.ovr.bat+cv):ovrOf(ab)):((c.kind==='bat'&&P.ovr&&P.ovr.bat!=null&&!opt.ab)?ovrP(c.p,'bat'):ovrOf(ab)), bonus:opt.bonus, P:P}; }
 function front(v){ var P=v.P, num=String(P.num||'').padStart(2,'0'), pos=v.kind==='pit'?'P':(P.pos&&P.pos!=='P'?P.pos:'DH'), K=P.crop;
   var bonus=v.bonus!=null?'<em class="'+(v.bonus<0?'dn':(v.bonus===0?'max':''))+'">'+(v.bonus>0?'+':(v.bonus<0?'−':'+'))+Math.abs(v.bonus)+'</em>':'';
   var panel=P.ph&&K?'<div class="L2" style="'+panelBg(P.ph,K.face)+'"></div><div class="L2n">'+num+'</div>':'<div class="L2 none"><b>'+num+'</b></div>';
@@ -479,26 +483,27 @@ function flipHTML(v,cls){ return '<div class="flip '+(cls||'')+'" data-flip="1">
 function baseCard(p,kind){ var P=D.players[p], s=(P.season||{})[kind]||{big:'—',txt:''}; return {p:p,kind:kind,t:'base',big:s.big,line:s.txt}; }
 
 /* ---------- 抽卡 ---------- */
-function canDraw(){ return DEV||ST.day!==today(); }
+function canDraw(){ return DEV||!ST.lastDraw||Date.now()-ST.lastDraw>=DRAW_GAP; }
+function nextDrawTxt(){ var ms=Math.max(0,(ST.lastDraw||0)+DRAW_GAP-Date.now()), m=Math.ceil(ms/60000); return m>=60?Math.floor(m/60)+' 小時 '+(m%60)+' 分':m+' 分鐘'; }
 function pickCard(){ var tiers=Object.keys(W), tot=0; tiers.forEach(function(t){ if(D.pool[t].length) tot+=W[t]; });
   var r=rnd()*tot, t='y'; for(var i=0;i<tiers.length;i++){ var k=tiers[i]; if(!D.pool[k].length) continue; r-=W[k]; if(r<=0){ t=k; break; } }
   var pool=D.pool[t], fresh=pool.filter(function(c){ return ST.owned.indexOf(c.id)<0; });
   var src=(fresh.length&&rnd()<0.8)?fresh:pool; return src[Math.floor(rnd()*src.length)]; }
 function doDraw(){ if(!canDraw()) return; var got=[];
   for(var i=0;i<DAILY;i++){ var c=pickCard(); var ef=effectOf(c); got.push({id:c.id,d:ef.d,why:ef.why,open:false}); if(ST.owned.indexOf(c.id)<0) ST.owned.push(c.id); }
-  ST.day=today(); ST.today=got; save(); render(); }
-function drawView(){ var h='<h2>每日抽卡</h2><div class="sub">每天可以抽 '+DAILY+' 張。抽到的是某位球員「某一場」的卡，那場打得越好顏色越高：灰色基本卡（整季數據，不加不減）和黃卡最常見，再來是紅、紫，偶爾會抽到那場很差的藍卡（扣能力），特殊卡最稀有。每種顏色的卡只能把能力推到那個顏色的上限。</div>';
-  var T=ST.day===today()?ST.today||[]:[];
-  if(!T.length){
+  ST.day=today(); ST.lastDraw=Date.now(); ST.today=got; save(); render(); }
+function drawView(){ var h='<h2>抽卡</h2><div class="sub">每 2 小時可以抽 '+DAILY+' 張。抽到的是某位球員「某一場」的卡，那場打得越好顏色越高：灰色基本卡（整季數據，不加不減）和黃卡最常見，再來是紅、紫，偶爾會抽到那場很差的藍卡（扣能力），特殊卡最稀有。每種顏色的卡只能把能力推到那個顏色的上限。</div>';
+  var T=ST.today||[], opened=T.every(function(x){ return x.open; });
+  if(!T.length||(canDraw()&&opened)){
     h+='<div class="big-cta"><div class="draw">'+[0,1,2].map(function(){ return '<div class="cback"><b>26</b><span>NCKU CARDS</span></div>'; }).join('')+'</div>'+
-      '<button class="btn pri" data-a="draw" '+(canDraw()?'':'disabled')+'>'+(canDraw()?'抽今天的 '+DAILY+' 張':'今天抽過了')+'</button></div>';
+      '<button class="btn pri" data-a="draw" '+(canDraw()?'':'disabled')+'>'+(canDraw()?'抽 '+DAILY+' 張':'還要 '+nextDrawTxt()+' 才能再抽')+'</button></div>';
     return h; }
   h+='<div class="draw">'+T.map(function(x,i){ var c=cardById(x.id); if(!c) return '';
     if(!x.open) return '<div class="slot"><div class="cback" data-a="open" data-i="'+i+'" style="cursor:pointer"><b>?</b><span>點一下翻開</span></div><div class="res"></div></div>';
     var v=view(c,{bonus:x.d}); var res=x.d>0?'<span class="up">'+esc(c.p)+' 能力 +'+x.d+'</span>':(x.d<0?'<span class="dn">'+esc(c.p)+' 能力 −'+(-x.d)+'</span>':'<span class="mx">'+esc(x.why||'不加分')+'</span>');
     return '<div class="slot reveal">'+flipHTML(v)+'<div class="res"><b>'+TIER[c.t]+'</b>・'+res+'</div></div>'; }).join('')+'</div>';
   var all=T.every(function(x){ return x.open; });
-  h+='<div class="big-cta">'+(all?'<div class="cd">明天再來抽 · 還有 '+cdText()+'</div>':'<button class="btn" data-a="openall">全部翻開</button>')+(DEV?'<button class="btn" data-a="devdraw">（測試）再抽一次</button>':'')+'</div>';
+  h+='<div class="big-cta">'+(all?(canDraw()?'<button class="btn pri" data-a="draw">再抽 '+DAILY+' 張</button>':'<div class="cd">下次抽卡 · 還有 '+nextDrawTxt()+'</div>'):'<button class="btn" data-a="openall">全部翻開</button>')+(DEV?'<button class="btn" data-a="devdraw">（測試）再抽一次</button>':'')+'</div>';
   return h; }
 function cdText(){ var now=Date.now()+8*3600000, nx=Math.ceil(now/86400000)*86400000, m=Math.floor((nx-now)/60000); return Math.floor(m/60)+' 小時 '+(m%60)+' 分'; }
 
@@ -1106,7 +1111,7 @@ function shareCard(x){ var d={}; try{ d=JSON.parse(x.d)||{}; }catch(e){}
 
 /* ---------- 主頁面：選模式＋說明 ---------- */
 var MODES=[
-  {v:'draw', t:'每日抽卡', e:'DAILY DRAW', d:'每天抽 3 張「某一場」的球員卡，收集越多，球員越強。', help:'draw'},
+  {v:'draw', t:'抽卡', e:'DRAW', d:'每 2 小時抽 3 張「某一場」的球員卡，收集越多，球員越強。', help:'draw'},
   {v:'coll', t:'我的收藏', e:'COLLECTION', d:'看每位球員目前的能力，和你已經收集到哪幾場。', help:'ability'},
   {v:'lineup', t:'排打線', e:'LINEUP', d:'選 9 位打者和 1 位先發投手。點一下換人，長按拖曳調整棒次，湊齊組合還有加成。', help:'lineup'},
   {v:'play', t:'冠軍之路', e:'ROAD TO CHAMPION', d:'從中正一路打到全國冠軍，輸一場就從頭來；投手體力會延續到下一場。打贏冠軍之後，還有一個「??」。', help:'battle'},
@@ -1114,11 +1119,11 @@ var MODES=[
   {v:'online', t:'線上模式', e:'ONLINE', d:'線上對戰：挑戰別人上傳的打線、爭排行榜。賽後分享：看大家分享的賽後總結。', help:'online'}];
 function homeView(){ var c=D.cards.length, own=ST.owned.length;
   var h='<div class="hero"><div class="hl mono">NCKU BASEBALL · 2026</div><div class="ht">成大<br>球員卡遊戲</div><div class="hs">收集隊上每一位球員「每一場」的表現，<br>組成你的打線，一球一球打贏各校。</div>'+
-    '<div class="hst mono"><span>收集 <b>'+own+'</b>/'+c+'</span><span>戰績 <b>'+ST.rec.w+'</b> 勝 '+ST.rec.l+' 敗</span><span>總評 <b>'+teamOvr()+'</b></span>'+(canDraw()?'<span class="hot">今天還沒抽卡</span>':'')+'</div></div>';
+    '<div class="hst mono"><span>收集 <b>'+own+'</b>/'+c+'</span><span>戰績 <b>'+ST.rec.w+'</b> 勝 '+ST.rec.l+' 敗</span><span>總評 <b>'+teamOvr()+'</b></span>'+(canDraw()?'<span class="hot">可以抽卡了</span>':'')+'</div></div>';
   h+='<div class="modes">'+MODES.map(function(m,i){ return '<div class="mode'+(m.off?' off':'')+'"><span class="mn mono">0'+(i+1)+'</span><span class="me mono">'+m.e+'</span><b>'+m.t+'</b><p>'+m.d+'</p><div class="row"><button class="btn'+(m.off?'':' pri')+'" data-a="mode" data-v="'+m.v+'" '+(m.off?'disabled':'')+'>'+(m.off?'準備中':'進入')+'</button><button class="btn" data-a="help" data-v="'+m.help+'">說明</button></div></div>'; }).join('')+'</div>';
   return h; }
 function helpSheet(k){ var h='<button class="x" data-a="close">×</button>';
-  if(k==='draw') h+='<h2>每日抽卡怎麼玩</h2><div class="sub">每天第一次進來可以抽 3 張。每張卡是「某位球員在某一場」的表現，那場打得越好，顏色越高。</div>'+
+  if(k==='draw') h+='<h2>抽卡怎麼玩</h2><div class="sub">每 2 小時可以抽一次，每次 3 張。同一位球員，顏色越高的卡數值越高（藍 −3、基本 ±0、黃 +2、紅 +5、紫 +8、特殊 +11）。每張卡是「某位球員在某一場」的表現，那場打得越好，顏色越高。</div>'+
     '<svg class="dg" viewBox="0 0 640 230">'+
       '<text x="0" y="16" class="dt">抽到的機率</text>'+
       [['黃',55,'#ffc21a'],['紅',25,'#ff3d1f'],['紫',11,'#8a5cff'],['藍',7,'#2b6bff'],['特殊',2,'#ffffff']].map(function(r,i){ var y=30+i*26; return '<text x="0" y="'+(y+14)+'" class="dl">'+r[0]+'</text><rect x="44" y="'+y+'" width="'+(r[1]*4)+'" height="16" fill="'+r[2]+'"/><text x="'+(52+r[1]*4)+'" y="'+(y+13)+'" class="dv">'+r[1]+'%</text>'; }).join('')+
@@ -1189,7 +1194,7 @@ document.addEventListener('click',function(ev){ if(window.__dgJust&&Date.now()-w
   if(!t&&f){ if(f.classList.contains('turn')) return; f.classList.add('turn'); setTimeout(function(){ f.classList.toggle('on'); f.classList.remove('turn'); },160); return; }
   if(!t) return; var a=t.dataset.a;
   if(a==='draw') doDraw();
-  else if(a==='devdraw'){ ST.day=''; ST.today=[]; save(); render(); }
+  else if(a==='devdraw'){ ST.day=''; ST.lastDraw=0; ST.today=[]; save(); render(); }
   else if(a==='open'){ ST.today[+t.dataset.i].open=true; save(); render(); }
   else if(a==='openall'){ ST.today.forEach(function(x){ x.open=true; }); save(); render(); }
   else if(a==='cf'){ CF=t.dataset.v; render(); }

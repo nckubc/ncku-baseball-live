@@ -647,7 +647,7 @@ function traitOf(p,kind){ var L=TRAITS[kind]; return L[hash(p+'|trait|'+kind)%L.
 /* 對手強度：照實際交手結果。r 是對手球隊能力（我們全隊基本約 74） */
 LADDER=[{n:'中正',r:58,real:'實戰 26:3 勝'},{n:'屏大',r:61,real:'實戰 17:0 勝'},{n:'高醫',r:70,real:'實戰 6:3 勝'},{n:'義守',r:72,real:'實戰 7:4 勝'},{n:'崑科',r:78,real:'實戰 6:8 敗'},
   {n:'海大',r:toSim(86),real:''},{n:'逢甲',r:toSim(90),real:''},{n:'北市大',r:toSim(91),real:''},{n:'北科',r:toSim(93),real:''},{n:'全國冠軍',r:toSim(95),champ:1,real:'最終頭目'},
-  {n:'築波大學',r:toSim(99),hidden:1,real:'隱藏頭目',ace:'余書農',aceR:toSim(80)}];   /* 第 11 戰：打贏全國冠軍才現身。投手一定是余書農完投，體力幾乎無限 */   /* r 是比賽模擬用的刻度；畫面上顯示 toDisp(r)：海大 86、逢甲 90、北市大 91、北科 93、冠軍 95 */
+  {n:'?? 築波大學',r:toSim(99),real:'隱藏頭目',ace:'余書農',aceR:toSim(80)}];   /* 第 11 戰：隊名就叫「?? 築波大學」。投手一定是余書農完投，體力幾乎無限 */   /* r 是比賽模擬用的刻度；畫面上顯示 toDisp(r)：海大 86、逢甲 90、北市大 91、北科 93、冠軍 95 */
 /* 冠軍之路：依序打，輸一場就從頭來；投手體力會帶到下一場，每打完一場恢復「目前體力的 50%」（40% → 60%，最少回 10%） */
 function roadSt(p){ var r=ST.road&&ST.road.st; return (r&&r[p]!=null)?r[p]:1; }
 function roadReset(){ ST.ladder=0; ST.road={st:{}}; }

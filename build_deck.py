@@ -338,9 +338,9 @@ def main():
             trend['pit'] = int(max(-4, min(4, round((s_ra9 - r_ra9) / 2.0 * min(1.0, rp['outs'] / 9.0)))))
         out_players[n] = {'school': v.get('school') or '', 'ovr': ({'bat': bat_ovr} if 'bat' in base else {}), 'trend': trend, 'season': season, 'num': str(v.get('num') or ''), 'dept': v.get('dept') or '', 'ph': ph, 'pos': pos, 'roles': roles, 'base': base,
                           'crop': regions.get(ph)}
-    # ---- 四位學妹：還沒有正式比賽數據，能力值固定在 50～60（依名字產生、每次一樣），只有基本卡 ----
+    # ---- 學妹（柯宜甄、蘇于倢、王羿萱、陶佑怡、林芝葶）：還沒有正式比賽數據，能力值固定在 50～60（依名字產生、每次一樣），只有基本卡 ----
     import random
-    GIRLS = [('柯宜甄', '32', 'p27.jpg', 'bat'), ('蘇于倢', '17', 'p25.jpg', 'bat'), ('王羿萱', '97', 'p26.jpg', 'pit'), ('陶佑怡', '0', 'p28.jpg', 'bat')]
+    GIRLS = [('柯宜甄', '32', 'p27.jpg', 'bat'), ('蘇于倢', '17', 'p25.jpg', 'bat'), ('王羿萱', '97', 'p26.jpg', 'pit'), ('陶佑怡', '0', 'p28.jpg', 'bat'), ('林芝葶', '', '', 'bat')]
     for n, num, ph, kind in GIRLS:
         rr = random.Random(n); ab = [rr.randint(50, 60) for _ in range(8)]
         out_players[n] = {'school': '', 'ovr': ({'bat': int(round(sum(ab) / 8.0))} if kind == 'bat' else {}), 'trend': {}, 'floor': 45,

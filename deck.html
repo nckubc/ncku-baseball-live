@@ -556,7 +556,7 @@ function together(idx){ var n=idx.length; if(n<2) return true; var a=idx.slice()
 /* 這些人都有上場（在打線或是先發投手）；回傳加成用的 {bat,pit} */
 function inGame(lu,pit,L){ return L.every(function(p){ return lu.indexOf(p)>=0||p===pit; }); }
 function addGroup(lu,pit,L,v){ var o={bat:{},pit:{}}; L.forEach(function(p){ if(lu.indexOf(p)>=0) o.bat[p]=v.slice(); if(p===pit) o.pit[p]=v.slice(); }); return o; }
-var GIRLS=['柯宜甄','蘇于倢','王羿萱','陶佑怡'];
+var GIRLS=['柯宜甄','蘇于倢','王羿萱','陶佑怡','林芝葶'];
 var KONGHU=['羅博强','黃子承','林正展','高子淳'];
 var COMBOS=[
   {id:'secret', n:'不方便解釋', basis:'背景', who:'張晉緁・黃中彥・羅博强', cond:'三人連續棒次（順序不拘）', fx:'三人 力量 +3，但投手體力 −10%',
@@ -582,7 +582,7 @@ var COMBOS=[
   {id:'fuzhong', n:'附中幫', basis:'背景', who:'師大附中', cond:'3 名以上師大附中球員一起出賽（含先發投手）', fx:'全隊能力 +2，但投手體力 −20%',
    test:function(lu,pit){ var L=lu.concat([pit]).filter(function(p){ return /師大附中/.test(schoolOf(p)); }); return L.length>=3?L:[]; },
    eff:function(lu,pit){ return {bat:addAll(lu,[2,2,2,2,2,2,2,2]), pit:addAll([pit],[2,2,2,2,2,2,2,2]), stamina:0.8}; }},
-  {id:'girls', n:'乙棒主力', basis:'背景', who:'柯宜甄・蘇于倢・王羿萱・陶佑怡', cond:'四人同時上場（王羿萱先發投手，其他三人在打線）', fx:'四人能力全部 +20',
+  {id:'girls', n:'乙棒主力', basis:'背景', who:'柯宜甄・蘇于倢・王羿萱・陶佑怡・林芝葶', cond:'五人同時上場（王羿萱先發投手，其他四人在打線）', fx:'五人能力全部 +20',
    test:function(lu,pit){ return inGame(lu,pit,GIRLS)?GIRLS.slice():[]; },
    eff:function(lu,pit){ return addGroup(lu,pit,GIRLS,[20,20,20,20,20,20,20,20]); }},
   {id:'kowin', n:'這柯會贏', basis:'背景', who:'柯宜甄', cond:'柯宜甄在打線', fx:'比數落後時，柯宜甄打出長打的機率 +20%',
@@ -653,13 +653,13 @@ function roadSt(p){ var r=ST.road&&ST.road.st; return (r&&r[p]!=null)?r[p]:1; }
 function roadReset(){ ST.ladder=0; ST.road={st:{}}; }
 
 function playView(){ if(G) return gameView(); ensureLineup();
-  var h='<h2>冠軍之路</h2><div class="sub">從中正一路打到全國冠軍，<b>輸一場就從頭開始</b>。投手體力會帶到下一場：每打完一場只恢復目前體力的一半（例如剩 40%，下一場是 60%），先發要輪著用。 <a href="#" data-a="help" data-v="battle" style="color:#fff">完整說明 ›</a></div>';
+  var h='<h2 data-a="roadtap" style="-webkit-user-select:none;user-select:none">冠軍之路</h2><div class="sub">從中正一路打到全國冠軍，<b>輸一場就從頭開始</b>。投手體力會帶到下一場：每打完一場只恢復目前體力的一半（例如剩 40%，下一場是 60%），先發要輪著用。 <a href="#" data-a="help" data-v="battle" style="color:#fff">完整說明 ›</a></div>';
   var tired=pitchers().filter(function(p){ return roadSt(p)<1; });
   if(tired.length) h+='<div class="hb" style="margin-bottom:12px"><b>投手體力</b>'+tired.map(function(p){ var v=Math.round(roadSt(p)*100); return esc(p)+' <span class="mono" style="color:'+(v>50?'#7ee08a':(v>30?'#ffc21a':'#ff3d1f'))+'">'+v+'%</span>'; }).join('　')+'</div>';
   h+='<div class="row" style="margin-bottom:12px"><span class="teamovr">'+teamOvr()+'</span><span class="sub" style="margin:0">你的球隊總評<br>戰績 '+ST.rec.w+' 勝 '+ST.rec.l+' 敗</span><button class="btn" data-a="quick" style="margin-left:auto">快速對戰（隨機對手）</button></div>';
   if(ST.ladder>=LADDER.length) h+='<div class="banner win" style="margin-bottom:12px"><b>CHAMPION</b>你走完了冠軍之路！（第 '+(ST.titles||1)+' 次）<button class="btn pri" data-a="roadnew" style="margin-left:auto">重新挑戰</button></div>';
   h+='<div class="ladder">'+LADDER.map(function(o,i){ var cl=i<ST.ladder, lk=i>ST.ladder;
-    return '<div class="ld '+(cl?'cl':'')+(lk?' lk':'')+'"><span class="nmx"><b>'+(i+1)+'．'+(o.hidden&&lk?'??':esc(o.n))+'</b><small>'+(o.real&&!(o.hidden&&lk)?esc(o.real)+'・':'')+(cl?'已擊敗':(lk?'還沒到':'下一個對手'))+'</small></span><span class="rt">'+(o.hidden&&lk?'??':toDisp(o.r))+'</span>'+(i===ST.ladder?'<button class="btn pri" data-a="start" data-i="'+i+'">開打</button>':'')+'</div>'; }).join('')+'</div>';
+    return '<div class="ld '+(cl?'cl':'')+(lk?' lk':'')+'"><span class="nmx"><b>'+(i+1)+'．'+(o.hidden&&lk?'??':esc(o.n))+'</b><small>'+(o.real&&!(o.hidden&&lk)?esc(o.real)+'・':'')+(cl?'已擊敗':(lk?'還沒到':'下一個對手'))+'</small></span><span class="rt">'+(o.hidden&&lk?'??':toDisp(o.r))+'</span>'+(i===ST.ladder?'<button class="btn pri" data-a="start" data-i="'+i+'">開打</button>':(ST.allTeams?'<button class="btn" data-a="start" data-i="'+i+'">開打</button>':''))+'</div>'; }).join('')+'</div>';
   return h; }
 function oppTeam(o){ var seed=hash(o.n+today()+o.r), r=function(){ seed=(Math.imul(seed,1103515245)+12345)>>>0; return (seed>>>8)/16777216; };
   var bat=[]; for(var k=0;k<9;k++){ var c=o.r+Math.round((r()-0.5)*10)+(k<5?2:-2); bat.push({n:o.n+' 第 '+(k+1)+' 棒', ab:[0,1,2,3,4,5,6,7].map(function(){ return Math.round(c+(r()-0.5)*8); })}); }
@@ -688,7 +688,7 @@ function realStart(i,quick,onl){ var o=onl?{n:onl.opp.name,r:onl.r}:quick?LADDER
     lu:ST.lineup.slice(), pit:ST.pitcher, gone:{}, legs:myLegends(), leg:null,
     off:'normal', def:'normal', pa:null, last:null, force:null, steal:false, slow:0};
   G.gone[G.pit]=0; G.cb=comboCalc(G.lu,G.pit); G.champ=!onl&&!!o.champ; G.cx=null; G.lgn=0; G.lgh=''; G.coachB=(ST.coach&&rnd()<0.8)?(Math.floor(rnd()*7)-3):0;   /* 教練：有派的話，這場 80% 會來，全隊能力 −3～+3 隨機；不顯示、不寫進紀錄 */
-  G.road=!onl&&!quick; G.s0=null; G.sEnd={}; if(G.road){ G.s0={}; pitchers().forEach(function(p){ G.s0[p]=roadSt(p); }); }
+  G.road=!onl&&!quick&&i===ST.ladder;   /* 解鎖後打不是「下一個對手」的隊，不算冠軍之路進度、也不會中斷 */ G.s0=null; G.sEnd={}; if(G.road){ G.s0={}; pitchers().forEach(function(p){ G.s0[p]=roadSt(p); }); }
   G.box={us:G.lu.map(function(p){ return [bxNew(p,(D.players[p]||{}).pos||'DH',0)]; }), them:G.opp.bat.map(function(o){ return [bxNew(o.n,'',0)]; })};
   G.pbx={us:[pxNew(G.pit)], them:[pxNew(G.opp.pit.n)]};
   addLog('<b>'+esc(o.n)+'</b>（'+(onl?o.r:toDisp(o.r))+(o.real?'・'+esc(o.real):'')+'）先攻，成大在主場。','');
@@ -1167,6 +1167,8 @@ document.addEventListener('click',function(ev){ if(window.__dgJust&&Date.now()-w
   else if(a==='autolu'){ ST.lineup=null; ST.pitcher=null; ensureLineup(); save(); render(); toast('已排好目前最強的打線'); }
   else if(a==='start'){ startGame(+t.dataset.i); }
   else if(a==='quick'){ G=null; startGame(0,true); }
+  else if(a==='roadtap'){ var nw=Date.now(); if(!window.__rt||nw-window.__rt.t>2500) window.__rt={n:0}; window.__rt.n++; window.__rt.t=nw;
+    if(window.__rt.n>=5){ window.__rt=null; var v=prompt(''); if(v!=null&&hash('ncku|'+String(v).trim())===3944066307){ ST.allTeams=true; save(); render(); } } }
   else if(a==='roadnew'){ roadReset(); save(); render(); }
   else if(a==='sub'){ subSheet(); }
   else if(a==='pause'){ if(!G||G.over) return; G.paused=!G.paused; clearTimeout(TT); if(!G.paused) TT=setTimeout(tick,400); render(); }

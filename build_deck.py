@@ -119,7 +119,8 @@ def pit_tier(x):
 SKILL = {'hr': ['一棒定江山', '一場一次：這個打席必定是長打以上'],
          'clutch': ['逆轉之心', '一場一次：落後或平手時，這個打席安打機率大增'],
          'k': ['火消', '一場一次：這個打者必定三振'],
-         'save': ['關門', '一場一次：這半局對手打擊大幅下降']}
+         'save': ['關門', '一場一次：這半局對手打擊大幅下降'],
+         'streak': ['手感發燙', '一場一次：這個打席必定安打']}
 
 # 整季數據：從球隊數據網站（player hub）匯出的每場個人成績 hub_season.json。
 # 只算正式比賽：排除隊內賽 9/19（白隊 vs 我方）、10/03（成大藍 vs 成大白）。大專盃那幾場另外加總，拿來算近況 ▲▼。
@@ -217,6 +218,56 @@ def main():
                 cards.append({'id': 's_%s_%s_%d' % (gid, n, c['ei']), 'p': n, 'kind': kind, 't': 's', 'gid': gid, 'date': date, 'opp': opp,
                               'big': 'HR' if sk == 'hr' else ('K' if sk == 'k' else ('SV' if sk == 'save' else '!')),
                               'line': '%s・%s' % (inn_t, main_lb), 'skill': SKILL[sk], 'sk': sk, 'res': res, 'cond': cond, 'desc': desc, 'inn': c['inn']})
+    # ---- 大專盃以外的正式比賽：用數據網站的每場成績做場次卡（大專盃那幾場上面已經用逐球紀錄做過） ----
+    hub = json.load(open(os.path.join(HERE, 'hub_season.json'), encoding='utf-8'))
+    have = {x['gid'] for x in gl}
+    OURS = ('成大', '我方', '成功大學')
+    def opp_of(t):
+        a = [x for x in str(t).split('@') if x not in OURS]
+        o = bc.short(a[0]) if a else ''
+        return {'雲林科大': '雲科'}.get(o, o)
+    order = [g for g in hub['games'] if g['date'] not in EXCLUDE_DATES]
+    def hb_bat(x):
+        c = collections.Counter({k: int(v or 0) for k, v in x.items()}); c['BB'] = c['BB'] + c['HBP']; return c
+    def hb_pit(x):
+        c = collections.Counter({k: int(v or 0) for k, v in x.items()}); c['BB'] = c['BB'] + c['HBP']; return c
+    for g in order:
+        if g['id'] in have: continue
+        opp = opp_of(g['t']); gl.append({'gid': g['id'], 'date': g['date'], 'opp': opp})
+        for n0, per in hub['bat'].items():
+            n = ALIAS.get(n0, n0); x = per.get(g['id'])
+            if n not in players or not x or not x.get('PA'): continue
+            x = hb_bat(x)
+            cards.append({'id': 'b_%s_%s' % (g['id'], n), 'p': n, 'kind': 'bat', 't': bat_tier(x), 'gid': g['id'], 'date': g['date'], 'opp': opp,
+                          'big': '%d/%d' % (x['H'], x['AB']), 'line': bat_line(x)})
+        for n0, per in hub['pit'].items():
+            n = ALIAS.get(n0, n0); x = per.get(g['id'])
+            if n not in players or not x or not (x.get('outs') or x.get('BF')): continue
+            x = hb_pit(x); ip = '%d.%d' % (x['outs'] // 3, x['outs'] % 3) if x['outs'] % 3 else str(x['outs'] // 3)
+            cards.append({'id': 'p_%s_%s' % (g['id'], n), 'p': n, 'kind': 'pit', 't': pit_tier(x), 'gid': g['id'], 'date': g['date'], 'opp': opp,
+                          'big': ip, 'line': pit_line(x)})
+    # ---- 跨場特殊卡：連續 N 場的紀錄（只看這位球員有上場的正式比賽，依日期排） ----
+    def md(d): return '%d/%02d' % (int(d[5:7]), int(d[8:10]))
+    STREAK = [('bat', 'hit', lambda x: x.get('H', 0) >= 1, 5, '連續 %d 場安打', '1B', 'mid', 'streak'),
+              ('bat', 'multi', lambda x: x.get('H', 0) >= 2, 3, '連續 %d 場 2 安以上', '1B', 'mid', 'streak'),
+              ('bat', 'hr', lambda x: x.get('HR', 0) >= 1, 2, '連續 %d 場開轟', 'HR', 'mid', 'hr'),
+              ('bat', 'rbi', lambda x: x.get('RBI', 0) >= 1, 4, '連續 %d 場有打點', '2B', 'risp', 'clutch'),
+              ('pit', 'zero', lambda x: x.get('R', 0) == 0 and x.get('outs', 0) >= 3, 3, '連續 %d 場無失分（每場至少 1 局）', 'K', 'risp', 'k')]
+    for kind, key, ok, mn, txt, res, cond, sk in STREAK:
+        for n0, per in hub[kind].items():
+            n = ALIAS.get(n0, n0)
+            if n not in players: continue
+            seq = [(g, per[g['id']]) for g in order if g['id'] in per and (per[g['id']].get('PA') if kind == 'bat' else (per[g['id']].get('outs') or per[g['id']].get('BF')))]
+            run = []
+            for g, x in seq + [(None, None)]:
+                if g is not None and ok(x): run.append(g); continue
+                if len(run) >= mn:
+                    a, b = run[0], run[-1]; span = '%s–%s' % (md(a['date']), md(b['date']))
+                    who = '%s %s' % (span, txt % len(run))
+                    cards.append({'id': 'x_%s_%s_%s' % (key, n, a['id']), 'p': n, 'kind': kind, 't': 's', 'gid': '', 'date': b['date'], 'opp': '', 'span': span,
+                                  'big': 'x%d' % len(run), 'line': txt % len(run), 'skill': SKILL[sk], 'sk': sk, 'res': res, 'cond': cond,
+                                  'desc': '%s，%s%s。' % (span, n, txt % len(run)), 'inn': ''})
+                run = []
     out_players = {}
     for n, v in players.items():
         if n.startswith('_'): continue
@@ -287,6 +338,19 @@ def main():
             trend['pit'] = int(max(-4, min(4, round((s_ra9 - r_ra9) / 2.0 * min(1.0, rp['outs'] / 9.0)))))
         out_players[n] = {'school': v.get('school') or '', 'ovr': ({'bat': bat_ovr} if 'bat' in base else {}), 'trend': trend, 'season': season, 'num': str(v.get('num') or ''), 'dept': v.get('dept') or '', 'ph': ph, 'pos': pos, 'roles': roles, 'base': base,
                           'crop': regions.get(ph)}
+    # ---- 四位學妹：還沒有正式比賽數據，能力值固定在 50～60（依名字產生、每次一樣），只有基本卡 ----
+    import random
+    GIRLS = [('柯宜甄', '32', 'p27.jpg', 'bat'), ('蘇于倢', '17', 'p25.jpg', 'bat'), ('王羿萱', '97', 'p26.jpg', 'pit'), ('陶佑怡', '0', 'p28.jpg', 'bat')]
+    for n, num, ph, kind in GIRLS:
+        rr = random.Random(n); ab = [rr.randint(50, 60) for _ in range(8)]
+        out_players[n] = {'school': '', 'ovr': ({'bat': int(round(sum(ab) / 8.0))} if kind == 'bat' else {}), 'trend': {}, 'floor': 45,
+                          'season': {kind: {'big': '—', 'txt': '學妹・還沒有正式比賽數據'}}, 'num': num, 'dept': '', 'ph': ph,
+                          'pos': 'P' if kind == 'pit' else '', 'roles': [kind], 'base': {kind: ab}, 'crop': regions.get(ph), 'girl': 1}
+    # ---- 基本卡：每位球員的整季卡，抽到不加不減 ----
+    for n, v in out_players.items():
+        for kind in v['roles']:
+            sz = v['season'].get(kind) or {}
+            cards.append({'id': 'base_%s_%s' % (kind, n), 'p': n, 'kind': kind, 't': 'base', 'gid': '', 'date': '', 'opp': '', 'big': sz.get('big', '—'), 'line': sz.get('txt', '')})
     for c in cards: c['skill'] = c.get('skill')
     data = {'built': datetime.datetime.now().isoformat(timespec='seconds'), 'since': SINCE, 'ab': {'bat': AB_BAT, 'pit': AB_PIT},
             'games': gl, 'players': out_players, 'cards': cards}

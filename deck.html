@@ -485,14 +485,37 @@ function baseCard(p,kind){ var P=D.players[p], s=(P.season||{})[kind]||{big:'—
 /* ---------- 抽卡 ---------- */
 function canDraw(){ return DEV||!ST.lastDraw||Date.now()-ST.lastDraw>=DRAW_GAP; }
 function nextDrawTxt(){ var ms=Math.max(0,(ST.lastDraw||0)+DRAW_GAP-Date.now()), m=Math.ceil(ms/60000); return m>=60?Math.floor(m/60)+' 小時 '+(m%60)+' 分':m+' 分鐘'; }
-function pickCard(){ var tiers=Object.keys(W), tot=0; tiers.forEach(function(t){ if(D.pool[t].length) tot+=W[t]; });
-  var r=rnd()*tot, t='y'; for(var i=0;i<tiers.length;i++){ var k=tiers[i]; if(!D.pool[k].length) continue; r-=W[k]; if(r<=0){ t=k; break; } }
-  var pool=D.pool[t], fresh=pool.filter(function(c){ return ST.owned.indexOf(c.id)<0; });
+/* 抽卡分兩層：
+   1. 先決定這一輪有沒有「特殊卡」的機會（約 5%）。有的話其中一張是特殊卡。
+   2. 特殊卡以外的卡（3 張或 2 張），對球隊能力的影響合計必須是 0：例如有人 +2，就要有別人 −2。
+      只有少數時候（約 6%）允許合計 +1。用重抽的方式找出符合的組合。 */
+var SPECIAL_ROUND=0.05, PLUS_ONE=0.06;
+function pickTier(no){ var tiers=Object.keys(W).filter(function(t){ return t!==no&&D.pool[t].length; }), tot=0; tiers.forEach(function(t){ tot+=W[t]; });
+  var r=rnd()*tot; for(var i=0;i<tiers.length;i++){ r-=W[tiers[i]]; if(r<=0) return tiers[i]; } return tiers[tiers.length-1]; }
+function pickFrom(t){ var pool=D.pool[t], fresh=pool.filter(function(c){ return ST.owned.indexOf(c.id)<0; });
   var src=(fresh.length&&rnd()<0.8)?fresh:pool; return src[Math.floor(rnd()*src.length)]; }
-function doDraw(){ if(!canDraw()) return; var got=[];
-  for(var i=0;i<DAILY;i++){ var c=pickCard(); var ef=effectOf(c); got.push({id:c.id,d:ef.d,why:ef.why,open:false}); if(ST.owned.indexOf(c.id)<0) ST.owned.push(c.id); }
-  ST.day=today(); ST.lastDraw=Date.now(); ST.today=got; save(); render(); }
-function drawView(){ var h='<h2>抽卡</h2><div class="sub">每 2 小時可以抽 '+DAILY+' 張。抽到的是某位球員「某一場」的卡，那場打得越好顏色越高：灰色基本卡（整季數據，不加不減）和黃卡最常見，再來是紅、紫，偶爾會抽到那場很差的藍卡（扣能力），特殊卡最稀有。每種顏色的卡只能把能力推到那個顏色的上限。</div>';
+function pickCard(){ return pickFrom(pickTier()); }
+/* 依序算每張卡的效果（前一張抽到後會影響下一張，例如同一人第二張就是重複） */
+function effectsOf(cards){ var keep=ST.owned.slice(), out=[]; cards.forEach(function(c){ var ef=effectOf(c); out.push(ef); if(ST.owned.indexOf(c.id)<0) ST.owned.push(c.id); }); ST.owned=keep; return out; }
+function balancedSet(n,pre){ var allowOne=rnd()<PLUS_ONE, best=null, bestScore=1e9;
+  for(var k=0;k<600;k++){ var cs=[]; for(var i=0;i<n;i++) cs.push(pickFrom(pickTier('s')));
+    var ef=effectsOf(pre.concat(cs)).slice(pre.length), sum=0, up={}, dn={};
+    ef.forEach(function(e,i){ sum+=e.d; if(e.d>0) up[cs[i].p]=1; if(e.d<0) dn[cs[i].p]=1; });
+    var clash=Object.keys(up).some(function(p){ return dn[p]; });   /* 加分和扣分要是不同人 */
+    var ok=!clash&&(sum===0||(allowOne&&sum===1));
+    if(ok) return cs;
+    var sc=Math.abs(sum)+(clash?5:0); if(sc<bestScore){ bestScore=sc; best=cs; } }
+  return best; }
+function drawRound(forced){ var cs;
+  if(forced){ cs=[pickFrom('s'), pickFrom(rnd()<0.5?'p':'r'), pickFrom(rnd()<0.5?'p':'r')]; }
+  else if(rnd()<SPECIAL_ROUND&&D.pool.s.length){ var sp=pickFrom('s'); cs=[sp].concat(balancedSet(DAILY-1,[sp])); }
+  else cs=balancedSet(DAILY,[]);
+  for(var i=cs.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)), x=cs[i]; cs[i]=cs[j]; cs[j]=x; }   /* 順序打亂，特殊卡不一定在第一張 */
+  return cs; }
+function doDraw(forced){ if(!forced&&!canDraw()) return; var got=[], cs=drawRound(forced);
+  cs.forEach(function(c){ var ef=effectOf(c); got.push({id:c.id,d:ef.d,why:ef.why,open:!!forced}); if(ST.owned.indexOf(c.id)<0) ST.owned.push(c.id); });
+  if(!forced){ ST.day=today(); ST.lastDraw=Date.now(); } ST.today=got; save(); render(); }
+function drawView(){ var h='<h2 data-a="drawtap" style="-webkit-user-select:none;user-select:none">抽卡</h2><div class="sub">每 2 小時可以抽 '+DAILY+' 張。抽到的是某位球員「某一場」的卡，那場打得越好顏色越高：灰色基本卡（整季數據，不加不減）和黃卡最常見，再來是紅、紫，偶爾會抽到那場很差的藍卡（扣能力），特殊卡最稀有。每種顏色的卡只能把能力推到那個顏色的上限。</div>';
   var T=ST.today||[], opened=T.every(function(x){ return x.open; });
   if(!T.length||(canDraw()&&opened)){
     h+='<div class="big-cta"><div class="draw">'+[0,1,2].map(function(){ return '<div class="cback"><b>26</b><span>NCKU CARDS</span></div>'; }).join('')+'</div>'+
@@ -653,6 +676,7 @@ function traitOf(p,kind){ var L=TRAITS[kind]; return L[hash(p+'|trait|'+kind)%L.
 LADDER=[{n:'中正',r:58,real:'實戰 26:3 勝'},{n:'屏大',r:61,real:'實戰 17:0 勝'},{n:'高醫',r:70,real:'實戰 6:3 勝'},{n:'義守',r:72,real:'實戰 7:4 勝'},{n:'崑科',r:78,real:'實戰 6:8 敗'},
   {n:'海大',r:toSim(86),real:''},{n:'逢甲',r:toSim(90),real:''},{n:'北市大',r:toSim(91),real:''},{n:'北科',r:toSim(93),real:''},{n:'全國冠軍',r:toSim(95),champ:1,real:'最終頭目'},
   {n:'?? 築波大學',r:toSim(99),real:'隱藏頭目',ace:'余書農',aceR:toSim(80)}];   /* 第 11 戰：隊名就叫「?? 築波大學」。投手一定是余書農完投，體力幾乎無限 */   /* r 是比賽模擬用的刻度；畫面上顯示 toDisp(r)：海大 86、逢甲 90、北市大 91、北科 93、冠軍 95 */
+LADDER.forEach(function(o){ o.r=toSim(toDisp(o.r)+5); if(o.aceR) o.aceR=toSim(toDisp(o.aceR)+5); });   /* 冠軍之路所有對手能力值 +5（畫面上的刻度） */
 /* 冠軍之路：依序打，輸一場就從頭來；投手體力會帶到下一場，每打完一場恢復「目前體力的 50%」（40% → 60%，最少回 10%） */
 function roadSt(p){ var r=ST.road&&ST.road.st; return (r&&r[p]!=null)?r[p]:1; }
 function roadReset(){ ST.ladder=0; ST.road={st:{},ser:{g:[],bat:{},pit:{}}}; }
@@ -804,7 +828,7 @@ function legendResolve(){ var L=G.leg; G.leg=null; var c=L.c, ok=rnd()<L.p;
   if(ok){ if(c.res==='SV'){ G.saveHalf=true; } else if(c.res==='K'){ G.force='k'; G.slow=2.5; G.glow=1; } else { G.force='leg'; G.forceRes=c.res; G.slow=2.5; G.glow=1; } }
   render(); TT=setTimeout(tick,delay(900)); }
 
-if(DEV) window.__dev={g:function(){ return G; }, snap:function(){ return snapTeam(); }, chal:function(t){ ON.teams=ON.teams||{}; ON.teams.__t=t; challenge('__t'); }, end:function(){ if(G&&!G.over){ clearTimeout(TT); finish(); render(); } }, legend:function(){ if(G&&G.legs.length){ clearTimeout(TT); legendStart(G.legs[0]); } }};   /* 只有本機測試用 */
+if(DEV) window.__dev={g:function(){ return G; }, round:function(f){ return drawRound(f).map(function(c){ return c.id; }); }, eff:function(ids){ return effectsOf(ids.map(cardById)).map(function(e){ return e.d; }); }, snap:function(){ return snapTeam(); }, chal:function(t){ ON.teams=ON.teams||{}; ON.teams.__t=t; challenge('__t'); }, end:function(){ if(G&&!G.over){ clearTimeout(TT); finish(); render(); } }, legend:function(){ if(G&&G.legs.length){ clearTimeout(TT); legendStart(G.legs[0]); } }};   /* 只有本機測試用 */
 var TT=null;
 function delay(ms){ return Math.round(ms*(G.slow||1)/(G.speed||1)); }
 function tick(){ clearTimeout(TT); if(!G||G.over){ render(); return; } if(G.leg||G.paused) return;
@@ -1042,12 +1066,22 @@ function onlineView(){ var tabs=playTabs(ON.tab==='share'?'share':'vs');
   var me=myCid(), mine=ON.teams[me], rec=recordOf(me);
   h+='<div class="ld" style="max-width:560px;margin-bottom:14px;border-color:#ffffff40"><span class="nmx"><b>'+esc(ST.tn||'（還沒取隊名）')+'</b> <a href="#" data-a="rename" style="color:#ffffff90;font-size:12px">改隊名</a><small>'+esc(myNick()?'總教練 '+myNick()+'・':'')+(mine?'已上傳・雲端總評 '+mine.ovr+'・線上戰績 '+rec.w+' 勝 '+rec.l+' 敗':'還沒上傳打線')+'</small></span><span class="rt">'+teamOvr()+'</span><button class="btn pri" data-a="upload">'+(mine?'更新打線':'上傳打線')+'</button></div>';
   var L=Object.keys(ON.teams).filter(function(k){ return k!==me&&ON.teams[k]; }).map(function(k){ var t=ON.teams[k]; return {cid:k,n:t.n,tn:t.tn,ovr:t.ovr,t:t.t}; }).sort(function(a,b){ return b.t-a.t; });
-  h+='<h2 style="margin-top:18px">可以挑戰的對手</h2>'+(L.length?'<div class="ladder">'+L.slice(0,30).map(function(t){ var r=recordOf(t.cid); return '<div class="ld"><span class="nmx"><b>'+esc(t.tn||t.n)+'</b><small>'+(t.tn?'總教練 '+esc(t.n)+'・':'')+r.w+' 勝 '+r.l+' 敗</small></span><span class="rt">'+t.ovr+'</span><button class="btn pri" data-a="challenge" data-c="'+esc(t.cid)+'">挑戰</button></div>'; }).join('')+'</div>':'<div class="sub">還沒有其他人上傳打線，先把你的傳上去，等別人來挑戰！</div>');
+  h+='<h2 style="margin-top:18px">可以挑戰的對手</h2>'+(L.length?'<div class="ladder">'+L.slice(0,30).map(function(t){ var r=recordOf(t.cid); return '<div class="ld"><span class="nmx"><b>'+esc(t.tn||t.n)+'</b><small>'+(t.tn?'總教練 '+esc(t.n)+'・':'')+r.w+' 勝 '+r.l+' 敗</small></span><span class="rt">'+t.ovr+'</span><button class="btn" data-a="peek" data-c="'+esc(t.cid)+'">看陣容</button><button class="btn pri" data-a="challenge" data-c="'+esc(t.cid)+'">挑戰</button></div>'; }).join('')+'</div>':'<div class="sub">還沒有其他人上傳打線，先把你的傳上去，等別人來挑戰！</div>');
   var tally={}; Object.keys(ON.res).forEach(function(k){ var r=ON.res[k]; if(!r) return; var win=r.w==='a'?r.a:(r.w==='b'?r.b:null); if(!win) return; var nm=r.w==='a'?r.an:r.bn; tally[win]=tally[win]||{n:nm||'匿名',w:0}; tally[win].w++; if(nm) tally[win].n=nm; });
   var top=Object.keys(tally).map(function(k){ return tally[k]; }).sort(function(a,b){ return b.w-a.w; }).slice(0,10);
   h+='<h2 style="margin-top:18px">勝場排行榜</h2>'+(top.length?'<div class="lu">'+top.map(function(t,i){ return '<div class="lr" style="cursor:default"><span class="o">'+(i+1)+'</span><span class="n"><b>'+esc(t.n)+'</b></span><span class="v">'+t.w+'</span></div>'; }).join('')+'</div>':'<div class="sub">還沒有比賽紀錄。</div>');
   return h; }
-function challenge(cid){ var t=ON.teams[cid]; if(!t) return; var sn; try{ sn=JSON.parse(t.lu); }catch(e){ toast('這支隊伍的資料壞了'); return; }
+/* 挑戰前先看對手的先發陣容：每一棒和先發投手的卡（能力值照對方上傳的） */
+function peekTeam(cid){ var t=ON.teams&&ON.teams[cid]; if(!t) return; var sn; try{ sn=JSON.parse(t.lu); }catch(e){ toast('這支隊伍的資料壞了'); return; }
+  if(!sn||!sn.lu||!sn.p){ toast('這支隊伍的資料不完整'); return; }
+  function card(x,kind,label){ var P=D.players[x.n]; if(!P) return '';
+    var ab=(x.ab||[]).slice(0,8).map(function(v){ return Math.max(40,Math.min(150,+v||60)); }), v=view({p:x.n,kind:kind,t:'base',big:'',line:label},{ab:ab}); v.pill=label;
+    return '<div class="minibox"><div class="mini">'+flipHTML(v)+'</div></div>'; }
+  var h='<button class="x" data-a="close">×</button><h2>'+esc(t.tn||t.n)+' 的先發陣容</h2><div class="sub">'+(t.tn?'總教練 '+esc(t.n)+'・':'')+'雲端總評 '+esc(t.ovr)+'。點卡片可以翻面看 8 項能力。'+(sn.cb&&sn.cb.length?'<br>陣容組合：'+sn.cb.map(esc).join('、'):'')+'</div>';
+  h+='<div class="cards-row">'+sn.lu.map(function(x,i){ return card(x,'bat','第 '+(i+1)+' 棒'); }).join('')+card(sn.p,'pit','先發投手')+'</div>';
+  h+='<div style="margin-top:12px"><button class="btn pri" data-a="challenge" data-c="'+esc(cid)+'">挑戰這隊</button></div>';
+  openSheet(h); }
+function challenge(cid){ closeSheet(); var t=ON.teams[cid]; if(!t) return; var sn; try{ sn=JSON.parse(t.lu); }catch(e){ toast('這支隊伍的資料壞了'); return; }
   if(!sn||!sn.lu||sn.lu.length!==9||!sn.p) { toast('這支隊伍的資料不完整'); return; }
   var opp={name:String(t.tn||t.n||'對手').slice(0,12), bat:sn.lu.map(function(x){ return {n:'對手・'+String(x.n).slice(0,8), ab:(x.ab||[]).slice(0,8).map(function(v){ return toSim(Math.max(40,Math.min(150,+v||60))); })}; }), pit:{n:'對手・'+String(sn.p.n).slice(0,8), ab:(sn.p.ab||[]).slice(0,8).map(function(v){ return toSim(Math.max(40,Math.min(150,+v||60))); })}};
   var cl=function(v){ return toSim(Math.max(40,Math.min(150,+v||60))); };
@@ -1210,6 +1244,8 @@ document.addEventListener('click',function(ev){ if(window.__dgJust&&Date.now()-w
   else if(a==='roadtap'){ var nw=Date.now(); if(!window.__rt||nw-window.__rt.t>2500) window.__rt={n:0}; window.__rt.n++; window.__rt.t=nw;
     if(window.__rt.n>=5){ window.__rt=null; var v=prompt(''); if(v!=null&&hash('ncku|'+String(v).trim())===3944066307){ ST.allTeams=true; save(); render(); } } }
   else if(a==='series'){ openSeries(t.dataset.v); }
+  else if(a==='drawtap'){ var dn=Date.now(); if(!window.__dt||dn-window.__dt.t>3000) window.__dt={n:0}; window.__dt.n++; window.__dt.t=dn;
+    if(window.__dt.n>=10){ window.__dt=null; var dv=prompt(''); if(dv!=null&&hash('ncku|'+String(dv).trim())===3944066307) doDraw(true); } }
   else if(a==='roadnew'){ roadReset(); save(); render(); }
   else if(a==='sub'){ subSheet(); }
   else if(a==='pause'){ if(!G||G.over) return; G.paused=!G.paused; clearTimeout(TT); if(!G.paused) TT=setTimeout(tick,400); render(); }
@@ -1225,6 +1261,7 @@ document.addEventListener('click',function(ev){ if(window.__dgJust&&Date.now()-w
   else if(a==='rename'){ ev.preventDefault(); if(teamName(true)){ render(); if(ON.teams&&ON.teams[myCid()]) upload(); } }
   else if(a==='onreload'){ onLoad(); }
   else if(a==='challenge'){ challenge(t.dataset.c); }
+  else if(a==='peek'){ peekTeam(t.dataset.c); }
   else if(a==='backon'){ G=null; VIEW='online'; ON.state='idle'; render(); }
   else if(a==='ch'){ choose(t.dataset.v); }
   else if(a==='tac'){ if(batSide()==='us') G.off=t.dataset.v; else G.def=t.dataset.v; render(); }

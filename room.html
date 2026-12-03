@@ -161,6 +161,40 @@ body.lounge .lgstage{padding:0;touch-action:pan-x pan-y;overflow-x:auto;overflow
 .tk{margin:0 -22px;background:#000a;height:44px;overflow:hidden;white-space:nowrap;font-size:22px;line-height:44px;}
 .tki{display:inline-block;padding-left:22px;animation:lgTk 40s linear infinite;} .tki span{color:#dfe8f0;} .tki span.us{color:#ff9ea2;font-weight:800;} .tki span.big{color:#ffd36b;font-weight:900;} .tki em{font-style:normal;color:#ffffff55;margin:0 16px;font-size:14px;}
 @keyframes lgTk{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+/* 球員卡遊戲轉播（電視轉播風格） */
+.scw.rp{padding:12px 20px 0;gap:8px;position:relative;background:radial-gradient(90% 130% at 0% 0%,#1f5585 0%,#0e2640 50%,#060d18 100%);}
+.rp:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff07 0 2px,transparent 2px 5px);pointer-events:none;}
+.rp:after{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#e5484d,#ffd36b 50%,#5aa9e6);}
+.rph{display:flex;align-items:center;gap:10px;height:40px;margin-top:4px;}
+.rph .tg{background:#e5484d;color:#fff;font-weight:900;font-size:19px;padding:3px 12px;border-radius:6px;letter-spacing:1px;box-shadow:0 0 14px #e5484d88;}
+.rph .tg i{font-style:normal;display:inline-block;width:9px;height:9px;border-radius:50%;background:#fff;margin-right:7px;vertical-align:2px;animation:lgBlink 1.2s infinite;}
+.rph .md{font-size:19px;color:#9fc0de;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;} .rph .md b{color:#ffd36b;}
+.rph .inn{margin-left:auto;flex:none;display:flex;align-items:center;gap:8px;background:#000c;border:2px solid #ffd36b;border-radius:8px;padding:1px 14px;font-size:24px;font-weight:900;color:#fff;}
+.rph .inn i{font-style:normal;color:#ffd36b;font-size:18px;} .rph .inn.fin{border-color:#e5484d;}
+.rpm{flex:1;min-height:0;display:grid;grid-template-columns:1fr 268px;grid-template-rows:minmax(0,1fr);gap:14px;padding-bottom:8px;}
+.rpl{display:flex;flex-direction:column;gap:9px;min-width:0;min-height:0;}
+.rls{width:100%;border-collapse:separate;border-spacing:0 5px;table-layout:fixed;text-align:center;font-variant-numeric:tabular-nums;margin-top:-5px;}
+.rls th{color:#7f9cb8;font-size:15px;font-weight:800;padding:0;} .rls col.t{width:188px;} .rls col.r{width:62px;} .rls col.h{width:46px;}
+.rls tr.tm td{background:#ffffff0d;font-size:22px;color:#dfe8f0;height:56px;padding:0;} .rls tr.tm td.e{color:#ffffff30;}
+.rls tr.tm td.t{text-align:left;padding-left:12px;font-size:25px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:7px solid #5aa9e6;border-radius:6px 0 0 6px;}
+.rls tr.hm td.t{border-left-color:#e5484d;} .rls tr.tm td.t small{display:block;font-size:13px;color:#8fb0cc;font-weight:700;line-height:1;margin-bottom:2px;}
+.rls tr.tm td.now{background:#ffd36b2e;color:#ffd36b;font-weight:900;box-shadow:inset 0 -3px 0 #ffd36b;}
+.rls tr.tm td.r{background:#000a;font-size:40px;font-weight:900;color:#ffffffb0;} .rls tr.tm.ld td.r{color:#ffd36b;text-shadow:0 0 16px #ffd36b77;}
+.rls tr.tm td.h{background:#0006;color:#cfe0ef;border-radius:0 6px 6px 0;}
+.rpg{display:flex;align-items:center;gap:10px;font-size:15px;color:#8fb0cc;font-weight:700;} .rpg .bar{flex:1;display:flex;gap:3px;} .rpg .bar i{flex:1;height:8px;border-radius:2px;background:#ffffff1c;} .rpg .bar i.on{background:#5aa9e6;} .rpg .bar i.on.b{background:#e5484d;} .rpg .bar i.cur{box-shadow:0 0 0 2px #ffd36b;}
+.rpw{display:flex;gap:8px;min-width:0;} .rpw div{flex:1;min-width:0;background:#ffffff0d;border-radius:8px;padding:5px 10px;font-size:21px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rpw small{font-size:14px;color:#8fb0cc;font-weight:700;margin-right:8px;} .rpw .chg{color:#ffd36b;}
+.rpc{background:linear-gradient(180deg,#ffffff16,#ffffff06);border:1px solid #ffffff24;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:5px;min-height:0;overflow:hidden;}
+.rpc .k{font-size:15px;color:#8fb0cc;font-weight:800;letter-spacing:2px;}
+.rpc .hd{font-size:29px;font-weight:900;line-height:1.2;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;} .rpc .hd.sc{color:#ffd36b;} .rpc .hd.bg{color:#ffd36b;text-shadow:0 0 18px #ffd36b88;}
+.rpc .sb{font-size:18px;color:#cfe0ef;font-weight:700;}
+.rpc .rw{font-size:17px;color:#e8eef4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid #ffffff14;padding-top:5px;} .rpc .rw small{color:#8fb0cc;font-weight:800;margin-right:8px;font-size:14px;} .rpc .rw b{font-weight:900;}
+.rpc .cb{display:flex;flex-wrap:wrap;gap:4px;} .rpc .cb span{font-size:13px;font-weight:800;background:#ffd36b22;color:#ffe9a8;border:1px solid #ffd36b55;border-radius:999px;padding:1px 8px;}
+.rplog{flex:1;min-height:0;background:#0007;border:1px solid #ffffff14;border-radius:10px;padding:7px 12px;overflow:hidden;}
+.rplog .cur{font-size:24px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px;} .rplog .cur.bg{color:#ffd36b;text-shadow:0 0 14px #ffd36b66;} .rplog .cur.ann{color:#9fd0ff;}
+.rplog p{margin:2px 0 0;font-size:16px;color:#9fb6cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .rplog p.sc{color:#ffb3b6;font-weight:700;}
+.rpf{display:flex;align-items:center;gap:12px;margin:2px 0;} .rpd{flex:none;height:auto;} .rpc .np{color:#8fb0cc;font-size:14px;font-weight:700;} .rls .atb{color:#ffd36b;}
+.rp .tk{margin:0 -20px;background:#000c;border-top:2px solid #e5484d;}
 .lbw{width:100%;height:100%;background:linear-gradient(#2a1a0c,#1a1108);color:#f5ecd6;padding:14px 18px;display:flex;flex-direction:column;gap:8px;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;}
 .lbt{display:flex;align-items:center;font-size:26px;font-weight:900;color:#ffd36b;} .lbt span{margin-left:auto;display:flex;gap:6px;} .lbt span i{width:9px;height:9px;border-radius:50%;background:#ffffff33;} .lbt span i.on{background:#ffd36b;}
 .lbe{margin:auto;color:#bfae8a;font-size:22px;}
@@ -1210,6 +1244,7 @@ function lgScore(G0,live){ var t=G0.teams||{}, us=/成功|成大|我方|NCKU/.te
 function lgDots(n,on,c){ var h=''; for(var i=0;i<n;i++) h+='<i style="background:'+(i<on?c:'#ffffff22')+'"></i>'; return h; }
 function lgScreen(){ var el=document.getElementById('lgscr'); if(!el) return; var g=LG.game;
   if(!g){ el.innerHTML='<div class="scw"><div class="sc0">PUBLIC LOUNGE<small>讀取比賽中…</small></div></div>'; return; }
+  if(g.replay) return lgScreenRp(el,g);
   var inn=''; for(var i=1;i<=g.nInn;i++) inn+='<th>'+i+'</th>';
   var row=function(sd){ var a=g.line[sd]||[], c=''; for(var i=0;i<g.nInn;i++) c+='<td>'+(a[i]!=null?a[i]:'')+'</td>'; return '<tr'+(sd===g.us?' class="us"':'')+'><th>'+esc(g.nm[sd])+'</th>'+c+'<td class="r">'+g.R[sd]+'</td><td>'+(g.H[sd]!=null?g.H[sd]:'')+'</td><td>'+(g.E[sd]!=null?g.E[sd]:'')+'</td></tr>'; };
   var b=g.bases||{}, on=function(k){ return !!(b[k]||b[String(k)]); };
@@ -1245,18 +1280,146 @@ function lgDeck(){ return fx(FB+'/deck/share.json?orderBy=%22t%22&limitToLast=30
     var x=L.filter(function(y){ return y.m==='online'; })[0]||L[0]; if(!x) return false;
     if(LG.dk&&LG.dk.t===x.t) return true;
     var d={}; try{ d=JSON.parse(x.d)||{}; }catch(e){} LG.dk={t:x.t, x:x, d:d, step:0}; lgDeckFrame(); return true; }).catch(function(){ return false; }); }
-function lgDeckFrame(){ var k=LG.dk; if(!k) return; var x=k.x, d=k.d, n=Math.max(1,Math.min(12,+d.n||5)), ln=d.ln||[[],[]], st=Math.min(k.step,2*n);
-  var away=(ln[1]||[]).slice(0,Math.ceil(st/2)), home=(ln[0]||[]).slice(0,Math.floor(st/2)), sm=function(a){ return a.reduce(function(p,v){ return p+(+v||0); },0); };
-  var A=String(x.o||'對手').slice(0,8), Hn=String(x.tn||x.n||'成大').slice(0,8), done=st>=2*n;
-  var plays=[]; (d.bat||[]).forEach(function(slot){ slot.forEach(function(e){ if(e[5]&&e[5].length) plays.push({us:true, txt:Hn+' '+e[0]+' '+e[5].join('・'), big:+e[4]>0}); }); });
-  var now=done?'終場':(Math.floor(st/2)+1)+' 局'+(st%2?'下':'上');
-  LG.game={replay:1, live:false, us:'home', date:'', nm:{away:A, home:Hn}, line:{away:away, home:home}, R:{away:sm(away), home:sm(home)}, H:{}, E:{}, nInn:Math.max(5,n),
-    plays:done?plays.slice(0,10):[], mode:x.m==='online'?'球員卡遊戲・線上對戰':(x.m==='road'?'球員卡遊戲・冠軍之路':'球員卡遊戲・快速對戰'), now:now, done:done,
+/* 局數文字（"2 2/3"）換成出局數 */
+function lgIpO(s){ var m=/^\s*(\d+)?\s*(?:(\d)\/3)?\s*$/.exec(String(s||'')); return m?((+m[1]||0)*3+(+m[2]||0)):0; }
+/* 第 h 個半局（0 起算）在投的是第幾位投手：照分享資料裡每位投手投的局數一路累加 */
+function lgPitAt(P,h){ var before=Math.floor(h/2)*3, c=0; if(!P||!P.length) return -1; for(var i=0;i<P.length;i++){ c+=lgIpO(P[i][1]); if(c>before) return i; } return P.length-1; }
+function lgDeckTotal(d){ var n=Math.max(1,Math.min(12,+d.n||5)), ln=d.ln||[[],[]]; return Math.min(2*n,Math.max(1,(ln[1]||[]).length+(ln[0]||[]).length)); }
+function lgRng(seed){ var s=(seed>>>0)||7; return function(){ s^=s<<13; s>>>=0; s^=s>>>17; s^=s<<5; s>>>=0; return s/4294967296; }; }
+var LG_TICK=1600, LG_HOLD=24;   /* 一格 1.6 秒；終場畫面停 24 格再重播 */
+/* 把一場分享的賽後總結「重建」成一球一球的文字轉播。
+   比分（每局得分）一定對得上；我方的安打用每個人自己的安打內容、雙方投手用分享裡的三振和被安打數。
+   對手打者沒有名字，只寫「第幾棒」。沒有球種、進壘位置，只有好球／壞球／界外／擊出。 */
+function lgBuild(x,d){ var Rn=lgRng(lgHash(String(x.t)+'|'+(x.c||''))), n=Math.max(1,Math.min(12,+d.n||5)), ln=d.ln||[[],[]], T=lgDeckTotal(d);
+  var A=String(x.o||'對手').slice(0,12), Hn=String(x.tn||x.n||'成大').slice(0,12), pit=d.pit||[], op=d.op||[];
+  var slots=(d.bat||[]).filter(function(s){ return s&&s.length; }).map(function(s){ return {c:0, e:s.map(function(e){ var hs=(e[5]||[]).slice(); while(hs.length<(+e[3]||0)) hs.push('安打'); return {nm:String(e[0]), hits:hs, outs:Math.max(0,(+e[2]||0)-(+e[3]||0))}; })}; });
+  if(!slots.length) for(var q=0;q<9;q++) slots.push({c:0,e:[{nm:Hn+' 第 '+(q+1)+' 棒',hits:[],outs:0}]});
+  var kUs=op.reduce(function(p,o){ return p+(+o[2]||0); },0), oUs=slots.reduce(function(p,s){ return p+s.e.reduce(function(a,e){ return a+e.outs; },0); },0);
+  var pb=pit.map(function(p){ return {nm:String(p[0]), H:+p[4]||0, BB:+p[5]||0, K:+p[6]||0, O:lgIpO(p[1])}; });
+  var GEN=['中安','左安','右安','左中安','右中安','內安','左二安','右二安','右中二安','左中二安'];
+  var line={away:[],home:[]}, hits={away:0,home:0}, log=[], F=[], ai=0, hi=0, np={}, bases=[0,0,0], outs=0, balls=0, strikes=0, h=0, bat='', pnm='', lastP={};
+  var sum=function(a){ return a.reduce(function(p,v){ return p+(+v||0); },0); };
+  function push(msg,o){ o=o||{}; F.push({ls:{away:line.away.slice(),home:line.home.slice()}, H:{away:hits.away,home:hits.home}, h:h, outs:outs, b:balls, s:strikes, bs:bases.slice(), bat:bat, pit:pnm, np:np[pnm]||0, msg:msg, big:!!o.big, sc:!!o.sc, log:log.slice(-4), dur:o.dur||1, done:!!o.done, ev:o.ev||''}); }
+  function nb(t){ return /全打|全壘打/.test(t)?4:(/三安/.test(t)?3:(/二安/.test(t)?2:1)); }
+  function onB(){ return bases[0]+bases[1]+bases[2]; }
+  function runRange(b){ var mn=0, mx=0; for(var i=0;i<3;i++) if(bases[i]){ if(i+1+b>=4) mn++; if(b>=3||i+2+b>=4) mx++; } return [mn,mx]; }
+  function doHit(b,s){ var rs=[]; for(var i=2;i>=0;i--) if(bases[i]) rs.push(i+1); var nbs=[0,0,0]; rs.forEach(function(p,k){ if(k>=s) nbs[Math.min(3,p+b)-1]=1; }); if(b<4) nbs[b-1]=1; bases=nbs; return b===4?rs.length+1:s; }
+  function doWalk(){ var r=0; if(bases[0]){ if(bases[1]){ if(bases[2]) r=1; bases[2]=1; } bases[1]=1; } bases[0]=1; return r; }
+  function pitches(kind){ var nbl=Math.floor(Rn()*Rn()*4), ns=Math.floor(Rn()*3), a=[], L=[], bl=0, sk=0, i;
+    if(kind==='BB') nbl=3; if(kind==='K') ns=2; if(kind==='X') nbl=Math.min(nbl,3);
+    for(i=0;i<nbl;i++) a.push('B'); for(i=0;i<ns;i++) a.push('S');
+    for(i=a.length-1;i>0;i--){ var j=Math.floor(Rn()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; }
+    if(kind==='K') a.push('S'); if(kind==='BB') a.push('B');
+    a.forEach(function(p,k){ if(p==='B'){ bl++; L.push(['壞球',bl,sk]); return; }
+      if(sk===2&&k<a.length&&Rn()<.3) L.push(['界外',bl,sk]);
+      sk++; L.push([sk===3?(Rn()<.55?'揮棒落空':'好球'):['好球','揮棒落空','界外'][Math.floor(Rn()*3)],bl,sk]); });
+    if(kind==='X'&&sk===2&&Rn()<.35) L.push(['界外',bl,sk]);
+    return L; }
+  for(h=0;h<T;h++){ var top=h%2===0, inn=Math.floor(h/2), side=top?'away':'home', r=+((top?ln[1]:ln[0])||[])[inn]||0, P=top?pit:op, pi=lgPitAt(P,h), last=h===T-1;
+    line[side][inn]=0; bases=[0,0,0]; outs=0; balls=0; strikes=0; bat='';
+    pnm=pi>=0?String(P[pi][0]):((top?Hn:A)+' 投手'); var ftm=top?Hn:A, btm=top?A:Hn;
+    if(lastP[side]!=null&&lastP[side]!==pnm){ push('換投！'+ftm+' 換上 '+pnm,{dur:2,big:1,ev:'chg'}); log.push((inn+1)+(top?'上':'下')+' '+ftm+' 換投 '+pnm); }
+    lastP[side]=pnm;
+    push((inn+1)+' 局'+(top?'上':'下')+'・'+btm+' 進攻，投手 '+pnm,{dur:2,ev:'half'});
+    var runs=0, pa=0, B=top?pb[pi]:null;
+    while(outs<3){ if(last&&!top&&runs>=r&&sum(line.home)>sum(line.away)) break;
+      pa++; var need=r-runs, ent=null, sl=null;
+      if(top){ bat=A+' 第 '+(ai%9+1)+' 棒'; ai++; }
+      else { sl=slots[hi%slots.length]; hi++; while(sl.c<sl.e.length-1&&!sl.e[sl.c].hits.length&&!sl.e[sl.c].outs) sl.c++; ent=sl.e[sl.c]; bat=ent.nm; }
+      var hitT=null, kind='OUT', s=0;
+      var hitOk=function(t,allowRun){ var b=nb(t), rg=runRange(b), forced=b===4?onB()+1:rg[0]; if(allowRun) return forced<=need; return forced===0&&b<4; };
+      var cands=top?((B?B.H:1)>0?[(need>=onB()+1&&Rn()<.3)?'全壘打':GEN[Math.floor(Rn()*GEN.length)]]:[]):ent.hits;
+      var pick=function(allowRun){ for(var i=0;i<cands.length;i++) if(hitOk(cands[i],allowRun)) return i; return -1; };
+      if(pa>24){ kind='OUT'; }
+      else if(need>0){ var ix=pick(true);
+        if(ix>=0&&(Rn()<.8||outs===2)){ kind='H'; hitT=cands[ix]; }
+        else if(outs<2&&bases[2]&&Rn()<.5) kind='SF';
+        else if(outs===2||Rn()<.3||(top&&B&&B.BB>0&&Rn()<.5)) kind='BB';
+        else kind='OUT'; }
+      else { var left=top?(B?B.H:0):ent.hits.length, pr=top?.22:Math.max(.2,left/Math.max(1,left+ent.outs)), jx=pick(false);
+        if(jx>=0&&Rn()<pr){ kind='H'; hitT=cands[jx]; }
+        else if(onB()<3&&Rn()<(top&&B&&B.BB>0?.15:.06)) kind='BB';
+        else kind='OUT'; }
+      if(kind==='OUT'){ var kp=top?(B&&B.O>0?B.K/B.O:.2):kUs/Math.max(1,oUs); if(Rn()<Math.min(.85,kp)) kind='K'; }
+      var seq=pitches(kind==='H'||kind==='OUT'||kind==='SF'?'X':kind);
+      if(!seq.length) push(bat+' 上場打擊');
+      for(var j=0;j<seq.length;j++){ balls=seq[j][1]; strikes=seq[j][2]; np[pnm]=(np[pnm]||0)+1; push((j===0?bat+' 上場打擊・':'')+'第 '+(j+1)+' 球：'+seq[j][0]); }
+      np[pnm]=(np[pnm]||0)+(kind==='BB'||kind==='K'?0:1);
+      var txt='', sc=0, big=false, tag=(inn+1)+(top?'上 ':'下 ');
+      if(kind==='H'){ var b=nb(hitT), rg=runRange(b); s=b===4?0:Math.max(rg[0],Math.min(rg[1],need>0?need:0)); sc=doHit(b,s); hits[side]++;
+        if(top){ if(B){ B.H--; } } else ent.hits.splice(ent.hits.indexOf(hitT),1);
+        txt=b===4?bat+' '+hitT+'！'+(sc>1?sc+' 分砲！':'陽春砲！'):bat+' '+hitT+(sc?'，'+sc+' 分打回來！':''); big=sc>0||b>=3; }
+      else if(kind==='BB'){ sc=doWalk(); if(top&&B&&B.BB>0) B.BB--; txt=bat+' 四壞球保送'+(sc?'，擠回 1 分':''); }
+      else if(kind==='SF'){ outs++; bases[2]=0; sc=1; if(ent&&ent.outs) ent.outs--; if(B&&B.O) B.O--; txt=bat+' 高飛犧牲打，三壘跑者回來得分'; }
+      else if(kind==='K'){ outs++; if(ent&&ent.outs){ ent.outs--; } oUs=Math.max(0,oUs-1); if(top){ if(B){ B.K--; B.O--; } } else kUs=Math.max(0,kUs-1); txt=bat+(strikes===3&&Rn()<.5?' 揮棒落空，三振！':' 站著不動，三振出局'); }
+      else { outs++; if(ent&&ent.outs) ent.outs--; oUs=Math.max(0,oUs-1); if(B&&B.O) B.O--; txt=bat+' '+['滾地球出局','飛球被接殺','平飛球被接住','內野高飛出局','滾地球，一壘封殺'][Math.floor(Rn()*5)]; }
+      runs+=sc; line[side][inn]=runs; balls=0; strikes=0;
+      if(kind==='K'||kind==='OUT'||kind==='SF') txt+='（'+outs+' 出局）';
+      log.push(tag+txt); push(txt,{dur:2,big:big||sc>0,sc:sc>0,ev:kind});
+      }
+    line[side][inn]=r; balls=0; strikes=0;
+    var ra=sum(line.away), rh=sum(line.home), endTxt=(inn+1)+' 局'+(top?'上':'下')+'結束・'+A+' '+ra+' : '+rh+' '+Hn;
+    if(last&&!top&&rh>ra&&outs<3) endTxt='再見！'+Hn+' '+(inn+1)+' 局下再見得分！';
+    push(endTxt,{dur:2,ev:'end',big:!!(last&&!top&&rh>ra&&outs<3)}); }
+  h=T; bases=[0,0,0]; outs=0; bat=''; push('比賽結束',{done:1,dur:LG_HOLD,ev:'done'});
+  var acc=0; F.forEach(function(f){ f.at=acc; acc+=f.dur; }); return {F:F, len:acc, A:A, Hn:Hn}; }
+function lgDeckFrame(){ var k=LG.dk; if(!k) return; var x=k.x, d=k.d, n=Math.max(1,Math.min(12,+d.n||5)), ln=d.ln||[[],[]];
+  if(!k.sc){ try{ k.sc=lgBuild(x,d); }catch(e){ k.sc={F:[],len:1,A:'',Hn:''}; } }
+  var S=k.sc, pos=Math.floor((Date.now()-(+x.t||0))/LG_TICK)%Math.max(1,S.len), f=S.F[0]; if(pos<0) pos=0;
+  for(var i=0;i<S.F.length;i++){ if(S.F[i].at<=pos) f=S.F[i]; else break; }
+  if(!f) return; var bat=[].concat.apply([],d.bat||[]), pit=d.pit||[], op=d.op||[], sm=function(a){ return a.reduce(function(p,v){ return p+(+v||0); },0); }, done=f.done;
+  var plays=[]; bat.forEach(function(e){ if(e[5]&&e[5].length) plays.push({us:true, txt:e[0]+' '+e[5].join('・'), big:+e[4]>0}); });
+  var mvp=null; bat.forEach(function(e){ var s=(+e[3]||0)*2+(+e[4]||0)*3; if(+e[3]>0&&(!mvp||s>mvp.s)) mvp={s:s, e:e}; });
+  var wp=null; if(x.w==='w') pit.forEach(function(p){ if(!wp||lgIpO(p[1])>lgIpO(wp[1])) wp=p; });
+  var mode=x.m==='online'?'線上對戰':(x.m==='road'?'冠軍之路':'快速對戰'), A=S.A, Hn=S.Hn;
+  var line=done?{away:(ln[1]||[]).slice(),home:(ln[0]||[]).slice()}:f.ls, top=f.h%2===0;
+  LG.game={replay:1, live:false, us:'home', date:'', nm:{away:A, home:Hn}, line:line, R:{away:sm(line.away), home:sm(line.home)}, H:f.H, E:{}, nInn:Math.max(5,n),
+    plays:done?plays.slice(0,10):[], mode:'球員卡遊戲・'+mode, md:mode, stage:d.st||'', now:done?'終場':(Math.floor(f.h/2)+1)+' 局'+(top?'上':'下'), done:done, f:f, top:top,
+    walkX:done&&(ln[0]||[]).length<(ln[1]||[]).length, cb:d.cb||[], mvp:mvp&&mvp.e, wp:wp, sp:[pit[0]&&pit[0][0], op[0]&&op[0][0]], pit:pit, op:op, w:x.w, total:lgDeckTotal(d),
     res:done?(x.w==='d'?'和局':((x.w==='w'?Hn:A)+' 贏了！')):'轉播中…', coach:x.n};
+  var key=done?'done':f.at; if(LG.dk.last===key) return; LG.dk.last=key;
   LG.live=false; lgScreen(); lgTv(); }
-function lgDeckTick(){ if(document.hidden||!LG.dk||!LG.game||!LG.game.replay) return; var n=Math.max(1,Math.min(12,+LG.dk.d.n||5)); LG.dk.step++;
-  if(LG.dk.step>2*n+3){ LG.dk.step=0; lgDeck(); } lgDeckFrame(); }
-
+function lgDeckTick(){ if(document.hidden||!LG.dk||!LG.game||!LG.game.replay) return; var k=LG.dk;
+  if(k.sc&&Math.floor((Date.now()-(+k.x.t||0))/LG_TICK)%Math.max(1,k.sc.len)<(k.lp||0)){ k.lp=0; lgDeck(); }
+  k.lp=k.sc?Math.floor((Date.now()-(+k.x.t||0))/LG_TICK)%Math.max(1,k.sc.len):0; lgDeckFrame(); }
+function lgDia(b,sz){ var c=function(on){ return on?'#ffd36b':'#ffffff12'; };
+  return '<svg viewBox="0 0 120 96" class="rpd" style="width:'+sz+'px"><path d="M60 92 L20 52 L60 12 L100 52 Z" fill="none" stroke="#ffffff22" stroke-width="2"/>'+
+    '<rect x="49" y="1" width="22" height="22" transform="rotate(45 60 12)" fill="'+c(b[1])+'" stroke="#ffd36b" stroke-width="3"/>'+
+    '<rect x="89" y="41" width="22" height="22" transform="rotate(45 100 52)" fill="'+c(b[0])+'" stroke="#ffd36b" stroke-width="3"/>'+
+    '<rect x="9" y="41" width="22" height="22" transform="rotate(45 20 52)" fill="'+c(b[2])+'" stroke="#ffd36b" stroke-width="3"/>'+
+    '<path d="M52 84 h16 v6 l-8 6 l-8 -6 z" fill="#f4efe2"/></svg>'; }
+/* 轉播畫面：上面逐局比分、左下文字轉播、右邊球場（壘包、好壞球、出局、打者投手）；終場換成戰報 */
+function lgScreenRp(el,g){ var n=g.nInn, f=g.f, cur=g.done?'':(g.top?'away':'home'), ci=g.done?-1:Math.floor(f.h/2);
+  var ldr=g.R.away===g.R.home?'':(g.R.away>g.R.home?'away':'home');
+  var row=function(sd){ var a=g.line[sd]||[], c='';
+    for(var i=0;i<n;i++){ var v=a[i]!=null?a[i]:(g.done&&sd==='home'&&g.walkX&&i===n-1?'X':''); c+='<td class="'+(v===''?'e':'')+(sd===cur&&i===ci?' now':'')+'">'+(v===''?'·':v)+'</td>'; }
+    return '<tr class="tm'+(sd==='home'?' hm':'')+(ldr===sd?' ld':'')+'"><td class="t"><small>'+(sd==='home'?'主隊・'+esc(g.coach||''):'客隊')+(sd===cur?' ・<b class="atb">進攻中</b>':'')+'</small>'+esc(g.nm[sd])+'</td>'+c+'<td class="r">'+g.R[sd]+'</td><td class="h">'+(g.H[sd]!=null?g.H[sd]:'–')+'</td></tr>'; };
+  var hd='<tr><th style="text-align:left;padding-left:12px">'+(g.stage?'第 '+esc(g.stage)+' 戰':esc(g.md))+'</th>'; for(var i=1;i<=n;i++) hd+='<th>'+i+'</th>'; hd+='<th>R</th><th>H</th></tr>';
+  var lg=f.log.slice().reverse(); if(lg.length&&f.msg&&lg[0].slice(-f.msg.length)===f.msg) lg.shift(); var main=g.done?'<div class="cur bg">'+esc(g.res)+'</div>':'<div class="cur'+(f.big?' bg':'')+(f.ev==='half'||f.ev==='end'?' ann':'')+'">'+esc(f.msg)+'</div>';
+  var pbp='<div class="rplog">'+main+lg.slice(0,3).map(function(t){ return '<p class="'+(/得分|打回|保送，擠|分砲|陽春砲|犧牲打/.test(t)?'sc':'')+'">'+esc(t)+'</p>'; }).join('')+'</div>';
+  var card;
+  if(g.done){ var m=g.mvp, w=g.wp;
+    card='<div class="k">終場・'+esc(g.md)+'</div><div class="hd bg">'+(g.w==='d'?'雙方握手言和':esc(g.res))+'</div><div class="sb">'+esc(g.nm.away)+' '+g.R.away+' : '+g.R.home+' '+esc(g.nm.home)+'</div>'+
+      (m?'<div class="rw"><small>打擊王</small><b>'+esc(m[0])+'</b> '+m[2]+' 打數 '+m[3]+' 安'+(+m[4]>0?'・'+m[4]+' 轟':'')+'</div>':'')+
+      (w?'<div class="rw"><small>勝投</small><b>'+esc(w[0])+'</b> '+esc(w[1])+' 局 '+w[6]+' K '+w[7]+' 失分</div>':(g.pit[0]?'<div class="rw"><small>先發</small><b>'+esc(g.pit[0][0])+'</b> '+esc(g.pit[0][1])+' 局 '+g.pit[0][6]+' K</div>':''))+
+      (g.cb.length?'<div class="cb">'+g.cb.map(function(c){ return '<span>'+esc(c)+'</span>'; }).join('')+'</div>':''); }
+  else card='<div class="k">'+esc(g.now)+'・'+f.outs+' 出局</div><div class="rpf">'+lgDia(f.bs,104)+'<div class="bso"><div><b>B</b>'+lgDots(3,f.b,'#5cd65c')+'</div><div><b>S</b>'+lgDots(2,f.s,'#ffd36b')+'</div><div><b>O</b>'+lgDots(2,f.outs,'#ff4d55')+'</div></div></div>'+
+    '<div class="rw"><small>打者</small><b>'+esc(f.bat||'—')+'</b></div><div class="rw"><small>投手</small><b>'+esc(f.pit||'—')+'</b>'+(f.np?' <span class="np">'+f.np+' 球</span>':'')+'</div>';
+  var T=[];
+  if(g.done){ g.plays.forEach(function(p){ T.push('<span class="us'+(p.big?' big':'')+'">'+esc(g.nm.home+' '+p.txt)+'</span>'); });
+    g.pit.forEach(function(p){ T.push('<span>'+esc(g.nm.home+' 投手 '+p[0]+'：'+p[1]+' 局、'+p[3]+' 球、'+p[6]+' 三振、'+p[7]+' 失分')+'</span>'); });
+    g.op.forEach(function(p){ T.push('<span>'+esc(g.nm.away+' 投手 '+p[0]+'：'+p[1]+' 局、'+p[2]+' 三振、'+p[3]+' 失分')+'</span>'); }); }
+  else { if(g.sp[0]||g.sp[1]) T.push('<span>先發投手：'+esc(g.nm.away+' '+(g.sp[1]||'—')+' vs '+g.nm.home+' '+(g.sp[0]||'—'))+'</span>');
+    if(g.cb.length) T.push('<span class="us">'+esc(g.nm.home)+' 陣容組合：'+esc(g.cb.join('、'))+'</span>');
+    T.push('<span>'+esc(g.md+(g.stage?' 第 '+g.stage+' 戰':'')+'・'+n+' 局制・大家看到的是同一球')+'</span>'); }
+  var tk=T.join('<em>◆</em>'), tkOld=el.querySelector('.tki');
+  el.innerHTML='<div class="scw rp"><div class="rph"><span class="tg"><i></i>轉播</span><span class="md">球員卡遊戲・<b>'+esc(g.md)+'</b>　'+esc(g.nm.away)+' vs '+esc(g.nm.home)+'</span>'+
+    '<span class="inn'+(g.done?' fin':'')+'">'+(g.done?'終場':(Math.floor(f.h/2)+1)+' 局<i>'+(g.top?'▲':'▼')+'</i>')+'</span></div>'+
+    '<div class="rpm"><div class="rpl"><table class="rls"><colgroup><col class="t">'+new Array(n+1).join('<col>')+'<col class="r"><col class="h"></colgroup>'+hd+row('away')+row('home')+'</table>'+pbp+'</div>'+
+    '<div class="rpc">'+card+'</div></div>'+
+    (tk?'<div class="tk"><div class="tki">'+tk+'<em>◆</em>'+tk+'</div></div>':'')+'</div>';
+  /* 跑馬燈內容沒變就接著跑，不要每一球都從頭開始 */
+  var tkNew=el.querySelector('.tki'); if(tkOld&&tkNew&&tkOld.innerHTML===tkNew.innerHTML){ tkNew.parentNode.replaceChild(tkOld,tkNew); } }
 /* ---------- 會輪播的排行榜 ---------- */
 function lgRockets(gid){ if(!gid) return; LG.rkFor=gid; var key=String(gid).replace(/[.#$\[\]\/]/g,'_');
   fx(FB+'/live/'+encodeURIComponent(key)+'/log.json',{},25000).then(function(r){ return r.ok?r.json():null; }).then(function(L){ var c={}; Object.keys(L||{}).forEach(function(k){ var m=L[k]; if(m&&m.kind==='rocket'&&m.to) c[pk(m.to)]=(c[pk(m.to)]||0)+1; }); LG.rk=c; }).catch(function(){}); }
@@ -1355,7 +1518,7 @@ function lounge(){ S0.p=LOUNGE; S0.lounge=true; S0.notes={}; S0.cards=[]; S0.car
   if(mob){ var st=document.getElementById('stage'); st.scrollLeft=Math.max(0,(st.scrollWidth-st.clientWidth)*0.15); }
   lgNickBtn(); lgTv(); lgGame(); lgChat(); lgPres();
   fx('cards.json?x='+Date.now(),{cache:'no-store'},10000).then(function(r){ return r.ok?r.json():null; }).then(function(o){ if(o&&o.cards){ LG.cards=o.cards; lgLb(); } }).catch(function(){});
-  setInterval(lgAvTick,110); setInterval(lgLbNext,7000); setInterval(lgDeckTick,5000);
+  setInterval(lgAvTick,110); setInterval(lgLbNext,7000); setInterval(lgDeckTick,800);
   setInterval(function(){ if(document.hidden) return; LG.tick++; if(LG.live||LG.tick%3===0) lgGame(); },15000); }
 
 Promise.all([

@@ -380,6 +380,29 @@ body.dragging{touch-action:none;overflow:hidden}
 .shcb{display:flex;flex-wrap:wrap;gap:5px}
 .shcb span{font-size:11px;border:1px solid #ff3d1f80;padding:1px 7px}
 
+/* ===== 補給品商店 ===== */
+.shoph{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.shoph .ttl small{display:block;font:700 11px "JetBrains Mono";letter-spacing:4px;color:var(--mut)}
+.shoph .ttl b{font:900 26px "Noto Sans TC";letter-spacing:3px}
+.wallet{margin-left:auto;display:flex;align-items:baseline;gap:8px;border:1px solid #ffc21a66;background:linear-gradient(135deg,#ffc21a1f,#ffc21a05);padding:8px 16px}
+.wallet span{font:700 11px "JetBrains Mono";letter-spacing:2px;color:#ffc21acc}.wallet b{font:700 30px "JetBrains Mono";color:#ffc21a}.wallet small{color:var(--mut);font-size:12px}
+.tierh{display:flex;align-items:center;gap:10px;margin:20px 0 10px;font:700 13px "JetBrains Mono";letter-spacing:3px;color:var(--tc)}.tierh i{flex:1;height:1px;background:linear-gradient(90deg,var(--tc),transparent)}.tierh small{font:500 11px "Noto Sans TC";letter-spacing:1px;color:var(--mut)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.prod{position:relative;background:#141417;border:1px solid var(--line);display:flex;flex-direction:column}
+.prod .pv{height:118px;display:flex;align-items:center;justify-content:center;font-size:56px;background:radial-gradient(60% 75% at 50% 45%,var(--tc2),transparent 72%),#0f0f12;position:relative;margin-bottom:8px}
+.prod .pv:after{content:'';position:absolute;left:-1px;right:-1px;bottom:-8px;height:8px;background:linear-gradient(#7a5434,#4a3220);box-shadow:0 3px 6px #0009}
+.prod .pv em{font-style:normal;filter:drop-shadow(0 6px 8px #000a);transition:transform .2s}.prod:hover .pv em{transform:translateY(-4px) rotate(-4deg)}
+.prod .tg{position:absolute;top:8px;left:8px;font:700 11px "JetBrains Mono";letter-spacing:2px;padding:2px 8px;background:var(--tc);color:#111;z-index:1}
+.prod .pr{position:absolute;top:10px;right:-5px;z-index:1;background:#ffc21a;color:#111;font:700 14px "JetBrains Mono";padding:3px 12px;transform:rotate(5deg);box-shadow:0 2px 6px #0009}.prod .pr small{font-size:10px;margin-left:2px}
+.prod .pb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.prod .pn{font-weight:900;font-size:16px;letter-spacing:1px}.prod .pd{font-size:12.5px;color:#ffffffc8;line-height:1.6;flex:1}.prod .pl{font-size:11px;color:var(--mut)}
+.prod .pf{display:flex;align-items:center;gap:8px}.prod .own{font:700 12px "JetBrains Mono";color:#7ee08a}.prod .own.z{color:var(--mut)}.prod .pf .btn{margin-left:auto;height:34px;padding:0 14px}
+.prod.N,.tierh.N{--tc:#cfc7b8;--tc2:#ffffff18}.prod.R,.tierh.R{--tc:#4fa3e0;--tc2:#4fa3e040}.prod.SR,.tierh.SR{--tc:#a77bff;--tc2:#8a5cff4d}.prod.SSR,.tierh.SSR{--tc:#ffc21a;--tc2:#ffc21a4d}
+.prod.SSR{border:2px solid transparent;background:linear-gradient(#141417,#141417) padding-box,linear-gradient(120deg,#ff3d1f,#ffc21a,#7ee08a,#4fa3e0,#8a5cff,#ff3d1f) border-box;background-size:100% 100%,300% 100%;animation:ssrB 5s linear infinite}
+@keyframes ssrB{to{background-position:0 0,300% 0}}
+.prod.soon .pv em{filter:brightness(0) drop-shadow(0 0 1px #ffffff55);opacity:.5}.prod.soon .pd{color:var(--mut)}
+.bpr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.bpr .ic{font-size:30px;width:44px;text-align:center}.bpr .bt2{flex:1;min-width:0}.bpr .bt2 b{font-size:15px}.bpr .bt2 small{display:block;color:#ffffffb0;font-size:12px;line-height:1.5}.bpr .bt2 i{font-style:normal;font:700 10px "JetBrains Mono";padding:1px 6px;margin-left:6px;color:#111}.bpr .why{font-size:11px;color:#ff8a8a}
+.ptsnote{color:#ffc21a;font-size:13px;font-weight:700}
 /* 收藏：沒抽到的卡 */
 .minibox.unown{position:relative}
 .minibox.unown .mini{opacity:.4}
@@ -395,6 +418,7 @@ body.dragging{touch-action:none;overflow:hidden}
   <button data-v="coll">收藏<i>COLLECTION</i></button>
   <button data-v="lineup">打線<i>LINEUP</i></button>
   <button data-v="play">對戰<i>PLAY</i></button>
+  <button data-v="shop">商店<i>SHOP</i></button>
 </nav>
 <script>
 (function(){
@@ -409,6 +433,39 @@ var INC={y:1,r:2,p:3,s:3,b:-1}, CAP={y:4,r:8,p:12,s:15};
 var W={base:30,y:40,r:17,p:7,b:4.5,s:1.5};   /* 抽到的機率：基本卡（不加不減）30%；其餘 黃 > 紅 > 紫 > 藍 > 特殊 */
 var DAILY=3;                              /* 每次抽幾張 */
 var DRAW_GAP=2*3600*1000;                 /* 每 2 小時可以抽一次 */
+/* 補給品：每次抽卡送 PTS_DRAW 點，在商店買，線上對戰的時候用（每場最多 ITEM_MAX 個、SSR 每場 1 個）。
+   when：off＝我方進攻時才能用、def＝我方守備時、any＝隨時。once：每場只能用一次。soon：準備中（還不能買） */
+var PTS_DRAW=10, ITEM_MAX=3;
+var RAR={N:'一般',R:'稀有',SR:'超稀有',SSR:'傳說'};
+var ITEMS=[
+  {id:'drink', r:'N', n:'運動飲料', p:10, ic:'🥤', d:'我方現在的投手體力 +25%', when:'def'},
+  {id:'glove', r:'N', n:'打擊手套', p:10, ic:'🧤', d:'下一個打席，打者 打擊 +10', when:'off'},
+  {id:'wrist', r:'N', n:'護腕', p:10, ic:'🎽', d:'下一個打席，打者 抗三振 +10', when:'off'},
+  {id:'sun', r:'N', n:'防曬乳', p:10, ic:'🧴', d:'這個半局，投手 穩定 +6', when:'def'},
+  {id:'tylenol', r:'N', n:'普拿疼', p:20, ic:'💊', d:'現在的投手 三振、壓制 +2，剩下的比賽都有效', when:'def'},
+  {id:'cheer', r:'R', n:'加油棒', p:50, ic:'📣', d:'這個半局，全體打者 打擊、力量 +6', when:'off'},
+  {id:'jelly', r:'R', n:'能量果凍', p:40, ic:'🫙', d:'這個半局，全體打者 上壘、跑壘 +6', when:'off'},
+  {id:'sign', r:'R', n:'暗號本', p:50, ic:'📒', d:'下一個打席，投手 三振、壓制 +12', when:'def'},
+  {id:'scout', r:'R', n:'球探筆記', p:60, ic:'🗒️', d:'這個半局，投手 控球、好球 +8', when:'def'},
+  {id:'heat', r:'R', n:'熱敷貼', p:60, ic:'🩹', d:'我方現在的投手體力 +40%', when:'def'},
+  {id:'amulet', r:'R', n:'護身符', p:80, ic:'🧿', d:'下一次傳說卡發動，成功率 +15%', when:'any', once:1},
+  {id:'ice', r:'SR', n:'冰敷袋', p:150, ic:'🧊', d:'我方現在的投手體力直接回滿', when:'def'},
+  {id:'lbat', r:'SR', n:'幸運球棒', p:150, ic:'🪄', d:'下一個打席，打者 力量 +25、打擊 +15', when:'off'},
+  {id:'rx', r:'SR', n:'處方籤止痛藥', p:150, ic:'💉', d:'現在的投手 三振、壓制 +5，剩下的比賽都有效', when:'def'},
+  {id:'redbull', r:'SR', n:'教練的紅牛', p:180, ic:'🥫', d:'這個半局，全體打者 8 項能力 +5', when:'off'},
+  {id:'band', r:'SR', n:'應援團', p:200, ic:'🥁', d:'剩下的比賽，全隊能力 +4', when:'any', once:1},
+  {id:'labrum', r:'SSR', n:'關節唇', p:500, ic:'💥', d:'只能用在張晉緁：他立刻上來投球，能力值 95，但體力只有大約 30 球', when:'def', only:'張晉緁'},
+  {id:'magic', r:'SSR', n:'不知道哪裡變出來的神奇止痛藥', p:500, ic:'🔮', d:'現在的投手 8 項能力 +10，剩下的比賽都有效，但體力消耗變成 2 倍', when:'def'},
+  {id:'ssr2', r:'SSR', n:'？？？', p:500, ic:'🎁', d:'新的傳說補給品準備中', soon:1}];
+/* 球員角落的禮物：大家在球員角落送給某位球員的小禮物（/rooms/<球員>/notes 裡有 g 的紙條，一個月內的），
+   在比賽中可以拿出來用一次：那位球員這場能力加一點。每份禮物在這台裝置只能用一次、每位球員每場最多用 1 份。
+   [名稱, 打者加減(8 項), 投手加減(8 項)]；能力順序 打者：打擊 力量 選球 上壘 關鍵 抗三振 跑壘 穩定　投手：控球 三振 壓制 防禦 耐力 好球 關鍵 穩定 */
+var GIFT_FX={'🍙':['飯糰',[0,0,0,0,0,0,0,2],[0,0,0,0,0,0,0,2]], '🧋':['珍奶',[0,0,0,0,2,0,0,0],[0,0,0,0,0,0,2,0]], '🍪':['餅乾',[0,0,2,0,0,0,0,0],[2,0,0,0,0,0,0,0]],
+  '🍩':['甜甜圈',[0,0,0,2,0,0,0,0],[0,0,0,0,0,2,0,0]], '🍉':['西瓜',[0,0,0,0,0,2,0,0],[0,0,0,2,0,0,0,0]], '🧃':['運動飲料',[0,0,0,0,0,0,2,0],[0,0,0,0,2,0,0,0]],
+  '🍗':['雞腿',[0,2,0,0,0,0,0,0],[0,2,0,0,0,0,0,0]], '🍰':['蛋糕',[1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1]], '🌻':['向日葵',[0,0,0,0,0,0,0,3],[0,0,0,0,0,0,0,3]],
+  '🎈':['氣球',[0,0,0,0,0,0,3,0],[0,0,2,0,0,0,0,0]], '🧸':['小熊',[0,0,0,0,3,0,0,0],[0,0,0,0,0,0,3,0]], '⚾':['簽名球',[2,2,0,0,0,0,0,0],[0,2,2,0,0,0,0,0]]};
+var GIFT_DAYS=30;
+var ITEM_BY={}; ITEMS.forEach(function(x){ ITEM_BY[x.id]=x; });
 /* 卡片本身的數值：球員基本能力＋這個顏色的加減（紅卡一定比同一人的黃卡高） */
 var CARDV={b:-3, base:0, y:2, r:5, p:8, s:11};
 var LADDER=[{n:'屏大',r:66},{n:'中正',r:70},{n:'高醫',r:74},{n:'崑科',r:77},{n:'義守',r:80},{n:'全國冠軍',r:87,champ:1}];   /* 下面對戰段落會用實戰強度覆蓋 */
@@ -514,7 +571,7 @@ function drawRound(forced){ var cs;
   return cs; }
 function doDraw(forced){ if(!forced&&!canDraw()) return; var got=[], cs=drawRound(forced);
   cs.forEach(function(c){ var ef=effectOf(c); got.push({id:c.id,d:ef.d,why:ef.why,open:!!forced}); if(ST.owned.indexOf(c.id)<0) ST.owned.push(c.id); });
-  if(!forced){ ST.day=today(); ST.lastDraw=Date.now(); } ST.today=got; save(); render(); }
+  if(!forced){ ST.day=today(); ST.lastDraw=Date.now(); ST.pts=(ST.pts||0)+PTS_DRAW; ST.ptsGot=1; } ST.today=got; save(); render(); }
 function drawView(){ var h='<h2 data-a="drawtap" style="-webkit-user-select:none;user-select:none">抽卡</h2><div class="sub">每 2 小時可以抽 '+DAILY+' 張。抽到的是某位球員「某一場」的卡，那場打得越好顏色越高：灰色基本卡（整季數據，不加不減）和黃卡最常見，再來是紅、紫，偶爾會抽到那場很差的藍卡（扣能力），特殊卡最稀有。每種顏色的卡只能把能力推到那個顏色的上限。</div>';
   var T=ST.today||[], opened=T.every(function(x){ return x.open; });
   if(!T.length||(canDraw()&&opened)){
@@ -526,6 +583,7 @@ function drawView(){ var h='<h2 data-a="drawtap" style="-webkit-user-select:none
     var v=view(c,{bonus:x.d}); var res=x.d>0?'<span class="up">'+esc(c.p)+' 能力 +'+x.d+'</span>':(x.d<0?'<span class="dn">'+esc(c.p)+' 能力 −'+(-x.d)+'</span>':'<span class="mx">'+esc(x.why||'不加分')+'</span>');
     return '<div class="slot reveal">'+flipHTML(v)+'<div class="res"><b>'+TIER[c.t]+'</b>・'+res+'</div></div>'; }).join('')+'</div>';
   var all=T.every(function(x){ return x.open; });
+  if(ST.ptsGot) h+='<div class="sub ptsnote" style="text-align:center;margin:10px 0 0">這次抽卡送你 '+PTS_DRAW+' 點，現在共 '+(ST.pts||0)+' 點・<a href="#" data-a="mode" data-v="shop" style="color:#ffc21a">去商店看看 ›</a></div>';
   h+='<div class="big-cta">'+(all?(canDraw()?'<button class="btn pri" data-a="draw">再抽 '+DAILY+' 張</button>':'<div class="cd">下次抽卡 · 還有 '+nextDrawTxt()+'</div>'):'<button class="btn" data-a="openall">全部翻開</button>')+(DEV?'<button class="btn" data-a="devdraw">（測試）再抽一次</button>':'')+'</div>';
   return h; }
 function cdText(){ var now=Date.now()+8*3600000, nx=Math.ceil(now/86400000)*86400000, m=Math.floor((nx-now)/60000); return Math.floor(m/60)+' 小時 '+(m%60)+' 分'; }
@@ -741,7 +799,8 @@ function realStart(i,quick,onl){ var o=onl?{n:onl.opp.name,r:onl.r}:quick?LADDER
     idx:{us:0,them:0}, pbf:{us:0,them:0}, log:[], over:false, ask:null, used:{}, saveHalf:false, speed:1, auto:false,
     lu:ST.lineup.slice(), pit:ST.pitcher, gone:{}, legs:myLegends(), leg:null,
     off:'normal', def:'normal', pa:null, last:null, force:null, steal:false, slow:0};
-  G.gone[G.pit]=0; G.cb=comboCalc(G.lu,G.pit); G.champ=!onl&&!!o.champ; G.cx=null; G.lgn=0; G.lgh=''; G.coachB=(ST.coach&&rnd()<0.8)?(Math.floor(rnd()*7)-3):0;   /* 教練：有派的話，這場 80% 會來，全隊能力 −3～+3 隨機；不顯示、不寫進紀錄 */
+  G.gone[G.pit]=0; G.cb=comboCalc(G.lu,G.pit); G.champ=!onl&&!!o.champ; G.cx=null; G.lgn=0; G.lgh=''; G.coachB=(ST.coach&&rnd()<0.8)?(Math.floor(rnd()*7)-3):0; G.it={n:0,ssr:0,used:[]}; G.bf={pa:null,half:null,all:0}; G.stb={}; G.lbr=''; G.drain={}; G.pbuf={bat:{},pit:{}}; G.gu={}; G.amulet=0; G.gifts=null;
+  if(onl||DEV){ var g0=G; loadGifts(G.lu.concat(pitchers())).then(function(L){ if(G===g0) G.gifts=L; }); }   /* 教練：有派的話，這場 80% 會來，全隊能力 −3～+3 隨機；不顯示、不寫進紀錄 */
   G.road=!onl&&!quick&&i===ST.ladder;   /* 解鎖後打不是「下一個對手」的隊，不算冠軍之路進度、也不會中斷 */ G.s0=null; G.sEnd={}; if(G.road){ G.s0={}; pitchers().forEach(function(p){ G.s0[p]=roadSt(p); }); }
   G.box={us:G.lu.map(function(p){ return [bxNew(p,(D.players[p]||{}).pos||'DH',0)]; }), them:G.opp.bat.map(function(o){ return [bxNew(o.n,'',0)]; })};
   G.pbx={us:[pxNew(G.pit)], them:[pxNew(G.opp.pit.n)]};
@@ -752,8 +811,9 @@ function realStart(i,quick,onl){ var o=onl?{n:onl.opp.name,r:onl.r}:quick?LADDER
 function addLog(t,cls){ G.log.unshift({h:G.inn+(G.half==='top'?'上':'下'),t:t,c:cls||''}); }
 function sum(a){ return a.reduce(function(x,y){ return x+(y||0); },0); }
 function curBatter(){ return G.lu[G.idx.us%9]; }
-function bAbil(side){ if(side==='us'){ var p=curBatter(); var ab=comboAdd(G.cb,'bat',p,abil(p,'bat').map(function(v){ return Math.max(flo(p),v+form(p,'bat')+(G.coachB||0)); })).map(toSim), ca=(G.cb&&G.cb.add.bat[p])||[0], cav=Math.round(ca.reduce(function(a,b){ return a+b; },0)/8); return {n:p,me:1,ov:ovrP(p,'bat')+form(p,'bat')+cav,ab:ab,tr:traitOf(p,'bat')}; } var o=G.opp.bat[G.idx.them%9]; return {n:o.n,ab:o.ab}; }
-function pAbil(side){ if(side==='us'){ var p=G.pit; return {n:p,me:1,ab:comboAdd(G.cb,'pit',p,abil(p,'pit').map(function(v){ return Math.max(flo(p),v+form(p,'pit')+(G.coachB||0)); })).map(toSim),tr:traitOf(p,'pit')}; } return {n:G.opp.pit.n,ab:G.opp.pit.ab,inf:G.opp.pit.inf}; }
+function bAbil(side){ if(side==='us'){ var p=curBatter(); var ab=itemAdd('bat',comboAdd(G.cb,'bat',p,abil(p,'bat').map(function(v){ return Math.max(flo(p),v+form(p,'bat')+(G.coachB||0)); })),p).map(toSim), ca=(G.cb&&G.cb.add.bat[p])||[0], cav=Math.round(ca.reduce(function(a,b){ return a+b; },0)/8); return {n:p,me:1,ov:ovrP(p,'bat')+form(p,'bat')+cav,ab:ab,tr:traitOf(p,'bat')}; } var o=G.opp.bat[G.idx.them%9]; return {n:o.n,ab:o.ab}; }
+function pAbil(side){ if(side==='us'){ var p=G.pit; if(G.lbr&&p===G.lbr) return {n:p,me:1,lbr:1,ab:itemAdd('pit',[95,95,95,95,95,95,95,95],p).map(toSim),tr:traitOf(p,'pit')};   /* 關節唇：能力值 95、體力大約 30 球 */
+    return {n:p,me:1,ab:itemAdd('pit',comboAdd(G.cb,'pit',p,abil(p,'pit').map(function(v){ return Math.max(flo(p),v+form(p,'pit')+(G.coachB||0)); })),p).map(toSim),tr:traitOf(p,'pit')}; } return {n:G.opp.pit.n,ab:G.opp.pit.ab,inf:G.opp.pit.inf}; }
 function batSide(){ return G.half==='top'?'them':'us'; }
 function cl(x,a,b){ return Math.max(a,Math.min(b,x)); }
 var OUTTXT={BB:'保送',HBP:'觸身球',K:'三振',HR:'全壘打！','1B':'一壘安打','2B':'二壘安打','3B':'三壘安打',GO:'滾地出局',FO:'飛球接殺',LO:'平飛球被接殺',DP:'雙殺打',SF:'高飛犧牲打',SH:'犧牲觸擊',IBB:'故意四壞'};
@@ -806,6 +866,7 @@ function legendCheck(){ if(!G.legs.length||G.lgn>=3||G.lgh===G.inn+G.half) retur
   return null; }
 var RESN={'1B':'一壘安打','2B':'二壘安打','3B':'三壘安打','HR':'全壘打','K':'三振','SV':'守住這半局'};
 function legendStart(c){ var own=ST.owned.indexOf(c.id)>=0, sh=own?0:0.40; G.used[c.id]=1; G.lgn=(G.lgn||0)+1; G.lgh=G.inn+G.half; var fl=document.createElement('div'); fl.className='lgflash'; document.body.appendChild(fl); setTimeout(function(){ fl.remove(); },700); G.leg={c:c, own:own, cap:0.90-sh, phase:'intro', p:0.60-sh+rnd()*0.15, t0:Date.now(), taps:0};
+  if(G.amulet){ G.leg.p+=G.amulet; G.leg.cap=Math.min(0.97,G.leg.cap+G.amulet); addLog('🧿 護身符發光了！成功率 +'+Math.round(G.amulet*100)+'%','lsk'); G.amulet=0; }
   addLog('✦ 傳說卡觸發：'+esc(c.p)+'「'+esc(c.line)+'」','lsk'); clearTimeout(TT); render(); legendPhase(); }
 function legendPhase(){ var L=G.leg; if(!L) return; var ov=document.getElementById('legov');
   if(!ov){ ov=document.createElement('div'); ov.id='legov'; ov.className='legov'; document.body.appendChild(ov); }
@@ -828,14 +889,14 @@ function legendResolve(){ var L=G.leg; G.leg=null; var c=L.c, ok=rnd()<L.p;
   if(ok){ if(c.res==='SV'){ G.saveHalf=true; } else if(c.res==='K'){ G.force='k'; G.slow=2.5; G.glow=1; } else { G.force='leg'; G.forceRes=c.res; G.slow=2.5; G.glow=1; } }
   render(); TT=setTimeout(tick,delay(900)); }
 
-if(DEV) window.__dev={g:function(){ return G; }, round:function(f){ return drawRound(f).map(function(c){ return c.id; }); }, eff:function(ids){ return effectsOf(ids.map(cardById)).map(function(e){ return e.d; }); }, snap:function(){ return snapTeam(); }, chal:function(t){ ON.teams=ON.teams||{}; ON.teams.__t=t; challenge('__t'); }, end:function(){ if(G&&!G.over){ clearTimeout(TT); finish(); render(); } }, legend:function(){ if(G&&G.legs.length){ clearTimeout(TT); legendStart(G.legs[0]); } }};   /* 只有本機測試用 */
+if(DEV) window.__dev={pts:function(n){ ST.pts=(ST.pts||0)+(n||500); save(); render(); }, g:function(){ return G; }, round:function(f){ return drawRound(f).map(function(c){ return c.id; }); }, eff:function(ids){ return effectsOf(ids.map(cardById)).map(function(e){ return e.d; }); }, snap:function(){ return snapTeam(); }, chal:function(t){ ON.teams=ON.teams||{}; ON.teams.__t=t; challenge('__t'); }, end:function(){ if(G&&!G.over){ clearTimeout(TT); finish(); render(); } }, legend:function(){ if(G&&G.legs.length){ clearTimeout(TT); legendStart(G.legs[0]); } }};   /* 只有本機測試用 */
 var TT=null;
 function delay(ms){ return Math.round(ms*(G.slow||1)/(G.speed||1)); }
 function tick(){ clearTimeout(TT); if(!G||G.over){ render(); return; } if(G.leg||G.paused) return;
   if(G.outs>=3){ endHalf(); render(); if(!G.over) TT=setTimeout(tick,delay(1400)); return; }
   if(walkoff()){ finish(); render(); return; }
   if(!G.pa&&batSide()==='us'&&oppPitchCheck()){ render(); TT=setTimeout(tick,delay(1800)); return; }
-  if(!G.pa){ var side=batSide(); G.pa={b:0,s:0,pitches:[],B:bAbil(side),P:pAbil(side==='us'?'them':'us'),res:null};
+  if(!G.pa){ var side=batSide(); G.pa={b:0,s:0,pitches:[],B:bAbil(side),P:pAbil(side==='us'?'them':'us'),res:null}; if(G.bf&&G.bf.pa&&G.bf.pa.k===(side==='us'?'bat':'pit')) G.pa.useBf=1;
     if(side==='them'&&G.champ){ var hk=G.inn+G.half; if(!G.cx||G.cx.k!==hk) G.cx={k:hk,n:0,at:1+Math.floor(rnd()*3)}; G.cx.n++; if(G.cx.n===G.cx.at){ G.pa.xbh=1; G.pa.xat=Math.floor(rnd()*3); } }
     var lg=legendCheck(); if(lg){ legendStart(lg); return; }
     var a=needAsk(); if(a){ G.ask=a; render(); return; } }
@@ -863,7 +924,9 @@ function oppPitchCheck(){ var pens=G.opp.pens; if(!pens||!pens.length||G.over) r
   var i=((last&&closer.cl)||pens.length===1)?pens.length-1:0, nx=pens.splice(i,1)[0];   /* 平常派中繼；最後一局小幅領先派終結者 */
   G.opp.pit=nx; G.pbf.us=0; L.push(pxNew(nx.n));
   addLog('<b>'+esc(G.opp.name)+' 換投</b>：'+esc(nx.n)+' 接替 '+esc(cur.n)+'（'+why+'）','lsk'); return true; }
-function staminaOf(P,side){ if(P.inf) return 1; var p=P.ab, cap=(12+(p[4]-60)/4)*1.3*(P.me&&G&&G.cb?G.cb.stam:1), s0=(P.me&&G&&G.s0&&G.s0[P.n]!=null)?G.s0[P.n]:1; return Math.max(0,Math.min(1,s0-(G?G.pbf[side]:0)/Math.max(6,cap))); }
+function staminaOf(P,side){ if(P.inf) return 1;
+  if(P.lbr&&G&&G.pbx){ var LL=G.pbx.us, xx=LL[LL.length-1]; return Math.max(0,Math.min(1,1-((xx?xx.np:0)+(G.pa&&batSide()==='them'?G.pa.pitches.length:0))/30)); }
+  var p=P.ab, cap=(12+(p[4]-60)/4)*1.3*(P.me&&G&&G.cb?G.cb.stam:1), s0=(P.me&&G&&G.s0&&G.s0[P.n]!=null)?G.s0[P.n]:1, bo=(P.me&&G&&G.stb&&G.stb[P.n])||0, dr=P.me&&G&&G.drain&&G.drain[P.n], ex=dr?Math.max(0,G.pbf[side]-dr.p0)*(dr.f-1):0; return Math.max(0,Math.min(1,s0+bo-((G?G.pbf[side]:0)+ex)/Math.max(6,cap))); }
 /* 直球：體力 50% 以上時約 1/10 投到最快（MAX）；50% 以下投不到最快；30% 以下最快只剩「最快 −10」。變化球跟著當下的最快往下算 */
 function pitchSpeed(P,type,side){ var m=vmaxOf(P), st=staminaOf(P,side), top=st<=0.3?m-10:(st<=0.5?m-1:m), v;
   if(type==='直球'){ if(top===m&&rnd()<0.1) v=m; else v=(top===m?m-1:top)-Math.floor(rnd()*8); }
@@ -922,7 +985,7 @@ function battedBall(B,P,o){ var b=B.ab, p=P.ab, side=batSide(), fat=(1-staminaOf
   if(rnd()<cl(hp,0.08,0.7)){ var hr=cl(0.03+(b[1]-60)*0.0015+(o.off==='power'?0.03:0)+(o.off==='contact'?-0.02:0)+(o.def==='corner'?-0.015:0)+(o.def==='kball'?0.015:0),0.005,0.12), d2=0.18+(b[1]-60)*0.002, x=rnd();
     return x<hr?'HR':(x<hr+d2?'2B':(x<hr+d2+0.025?'3B':'1B')); }
   var y=rnd(); return y<0.5?'GO':(y<0.85?'FO':'LO'); }
-function endPA(o,B,side,inplay){ var pa=G.pa, dir=DIRS[o]?DIRS[o][Math.floor(rnd()*DIRS[o].length)]:'', desc=inplay?(dir+(TRAJ[o]?'・'+TRAJ[o]:'')):'';
+function endPA(o,B,side,inplay){ if(G.pa&&G.pa.useBf) G.bf.pa=null; var pa=G.pa, dir=DIRS[o]?DIRS[o][Math.floor(rnd()*DIRS[o].length)]:'', desc=inplay?(dir+(TRAJ[o]?'・'+TRAJ[o]:'')):'';
   var slot=G.idx[side]%9, outs0=G.outs; var r=applyPA(o,B,side); boxRecord(side,slot,r.o,dir,r.runs,Math.min(3,G.outs)-outs0,pa.pitches); G.idx[side]++; G.pbf[side]++; G.force=null; G.forceRes=null; G.glow=0;
   pa.res={o:r.o,desc:desc,dir:dir,runs:r.runs}; G.last={pitches:pa.pitches,res:pa.res,n:B.n,slow:G.slow>1};
   addLog(esc(B.n)+'：'+(desc?desc+'，':'')+OUTTXT[r.o]+(r.runs?'，得 '+r.runs+' 分':'')+'<small class="pc">'+pa.pitches.length+' 球</small>', r.runs?(side==='us'?'sc':'op'):'');
@@ -983,11 +1046,11 @@ function askHTML(){ var h='<div class="ask">';
       Object.keys(OFF).map(function(k){ return '<button class="opt'+(G.off===k?' on':'')+'" data-a="ch" data-v="'+k+'"><b>'+OFF[k][0]+'</b><small>'+OFF[k][1]+'</small></button>'; }).join('')+
       ((G.bases[0]||G.bases[1])&&G.outs<2?'<button class="opt" data-a="ch" data-v="bunt"><b>犧牲觸擊</b><small>打者出局換跑者推進</small></button>':'')+
       (G.bases[0]&&!G.bases[1]?'<button class="opt" data-a="ch" data-v="steal"><b>盜壘</b><small>一壘跑者下一球跑</small></button>':'')+
-      '<button class="opt" data-a="sub"><b>派代打</b><small>換掉這一棒</small></button></div>'; }
+      '<button class="opt" data-a="sub"><b>派代打</b><small>換掉這一棒</small></button>'+(G.online||DEV?'<button class="opt" data-a="bag"><b>🎒 補給品</b><small>背包 '+bagCount()+' 個</small></button>':'')+'</div>'; }
   else { h+='<div class="q">'+(G.bases[1]||G.bases[2]?'對手得點圈有人，':'')+esc(G.pit)+' 怎麼投？</div><div class="opts">'+
       Object.keys(DEF).map(function(k){ return '<button class="opt'+(G.def===k?' on':'')+'" data-a="ch" data-v="'+k+'"><b>'+DEF[k][0]+'</b><small>'+DEF[k][1]+'</small></button>'; }).join('')+
       (!G.bases[0]?'<button class="opt" data-a="ch" data-v="ibb"><b>故意四壞</b><small>直接保送這個打者</small></button>':'')+
-      '<button class="opt" data-a="sub"><b>換投手</b><small>派牛棚上來</small></button></div>'; }
+      '<button class="opt" data-a="sub"><b>換投手</b><small>派牛棚上來</small></button>'+(G.online||DEV?'<button class="opt" data-a="bag"><b>🎒 補給品</b><small>背包 '+bagCount()+' 個</small></button>':'')+'</div>'; }
   return h+'</div>'; }
 function zoneHTML(pitches){ var c=''; for(var k=0;k<25;k++){ var rr=Math.floor(k/5), cc=k%5, inz=rr>=1&&rr<=3&&cc>=1&&cc<=3; var ps=(pitches||[]).filter(function(x){ return x.z===k; });
     c+='<i class="'+(inz?'in':'')+'">'+ps.map(function(x){ return '<em class="'+(x.r==='壞球'||x.r==='敬遠'?'rb':(x.r==='打進場內'?'ri':'rs'))+(x.trig?' trig':'')+(x.glow?' glw':'')+'">'+x.n+'</em>'; }).join('')+'</i>'; }
@@ -1019,7 +1082,7 @@ function gameView(){ var n=Math.max(INN,G.inn), u=sum(G.score.us), t=sum(G.score
     else { var us=side==='us', M=us?OFF:DEF, cur=us?G.off:G.def;
       h+='<div class="tac"><small>'+(us?'進攻戰術':'投球策略')+'（一直套用，隨時可換）</small><div class="opts">'+Object.keys(M).map(function(k){ return '<button class="opt'+(cur===k?' on':'')+'" data-a="tac" data-v="'+k+'"><b>'+M[k][0]+'</b><small>'+M[k][1]+'</small></button>'; }).join('')+
         '<button class="opt" data-a="sub"><b>'+(us?'派代打':'換投手')+'</b><small>'+(us?'換掉現在這一棒':'派牛棚上來')+'</small></button></div></div>'+
-        '<div class="ctrl"><button class="btn" data-a="speed">'+(G.speed>1?'正常速度':'加快 ×2')+'</button><button class="btn" data-a="auto">'+(G.auto?'關閉自動（關鍵時刻會問你）':'全自動（不問戰術）')+'</button></div>'; }
+        '<div class="ctrl">'+(G.online||DEV?'<button class="btn" data-a="bag">🎒 補給品（'+bagCount()+'）</button>':'')+'<button class="btn" data-a="speed">'+(G.speed>1?'正常速度':'加快 ×2')+'</button><button class="btn" data-a="auto">'+(G.auto?'關閉自動（關鍵時刻會問你）':'全自動（不問戰術）')+'</button></div>'; }
   }
   if(G.over) h+=boxHTML();
   h+='<div class="log">'+G.log.map(function(x){ return '<div class="'+x.c+'"><small>'+x.h+'</small>'+x.t+'</div>'; }).join('')+'</div>';
@@ -1105,7 +1168,7 @@ function shareData(){ var u=sum(G.score.us), t=sum(G.score.them), n=Math.max(INN
     bat:G.box.us.map(function(slot){ return slot.map(function(e){ return [String(e.n).slice(0,8), e.ph?'PH':String(e.pos||''), e.ab, e.h, e.hr, hits(e)]; }); }),
     pit:G.pbx.us.map(function(P){ return [String(P.n).slice(0,8), ipTxt(P.outs), P.bf, P.np, P.h, P.bb+P.hbp, P.k, P.r]; }),
     op:G.pbx.them.map(function(P){ return [String(P.n).replace(/^對手・/,'').slice(0,10), ipTxt(P.outs), P.k, P.r]; }),
-    st:G.road?(G.i+1)+'/'+LADDER.length:'', cb:(G.cb&&G.cb.act||[]).map(function(x){ return x.c.n; }).slice(0,6)};
+    st:G.road?(G.i+1)+'/'+LADDER.length:'', it:(G.it&&G.it.used||[]).slice(0,6), cb:(G.cb&&G.cb.act||[]).map(function(x){ return x.c.n; }).slice(0,6)};
   return {m:G.online?'online':(G.road?'road':'quick'), o:String(G.opp.name).slice(0,16), s:u+':'+t, w:u>t?'w':(u<t?'l':'d'), d:JSON.stringify(d)}; }
 function doShare(){ if(!G||!G.over||G.shared) return; if(!FB){ toast('雲端還沒開，暫時不能分享'); return; }
   var n=myNick(); if(!n){ n=(prompt('你的暱稱（12 字內，大家會看到）','')||'').trim().slice(0,12); if(!n) return; setNick(n); }
@@ -1145,6 +1208,100 @@ function shareCard(x){ var d={}; try{ d=JSON.parse(x.d)||{}; }catch(e){}
   if(d.cb&&d.cb.length) h+='<div class="shsub">陣容組合</div><div class="shcb">'+d.cb.map(function(c){ return '<span>'+esc(c)+'</span>'; }).join('')+'</div>';
   return h+'</div>'; }
 
+/* ---------- 補給品商店 ---------- */
+function invN(id){ return (ST.inv&&ST.inv[id])||0; }
+function fxTxt(a,kind){ var L=D.ab[kind]; if(a[0]&&a.every(function(v){ return v===a[0]; })) return '8 項能力 '+(a[0]>0?'+':'')+a[0]; return a.map(function(v,i){ return v?L[i]+' '+(v>0?'+':'')+v:''; }).filter(Boolean).join('、'); }
+function giftFxTxt(g,p){ var F=GIFT_FX[g], r=(D.players[p]||{}).roles||[], s=[]; if(!F) return ''; if(r.indexOf('bat')>=0) s.push((r.length>1?'打擊時 ':'')+fxTxt(F[1],'bat')); if(r.indexOf('pit')>=0) s.push((r.length>1?'投球時 ':'')+fxTxt(F[2],'pit')); return s.join('；'); }
+/* 讀這些球員在球員角落收到的禮物（還沒在這台裝置用過、一個月內的） */
+function loadGifts(names){ if(!FB) return Promise.resolve([]); var since=Date.now()-GIFT_DAYS*864e5, used=ST.gused||{};
+  return Promise.all(names.filter(function(x,i,a){ return x&&a.indexOf(x)===i; }).map(function(p){ return fetch(FB+'/rooms/'+encodeURIComponent(p)+'/notes.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }).then(function(o){
+      return Object.keys(o||{}).map(function(k){ var n=o[k]; return (n&&GIFT_FX[n.g]&&(+n.t||0)>since&&!used[k])?{k:k, p:p, g:n.g, from:String(n.n||'匿名').slice(0,12), t:+n.t}:null; }).filter(Boolean); }); }))
+    .then(function(A){ return [].concat.apply([],A).sort(function(x,y){ return y.t-x.t; }); }); }
+var SHG={state:'idle', list:[], key:''};
+function shopGifts(){ ensureLineup(); var names=ST.lineup.concat([ST.pitcher]), key=names.join('|');
+  if(SHG.state==='idle'||SHG.key!==key){ SHG.state='loading'; SHG.key=key; loadGifts(names).then(function(L){ SHG.list=L; SHG.state='ok'; if(VIEW==='shop') render(); }); }
+  var h='<div class="tierh G" style="--tc:#ff8fb1">GIFT <small>球員角落的禮物・免費</small><i></i></div><div class="sub">大家在<a href="room.html" style="color:#fff">球員角落</a>送給球員的小禮物，在線上對戰時可以拿出來用一次：收到禮物的那位球員這場能力加一點。每位球員每場最多用 1 份，用過就沒了。下面是你現在打線（含先發投手）收到的禮物。</div>';
+  if(SHG.state!=='ok') return h+'<div class="sub">讀取中…</div>';
+  if(!SHG.list.length) return h+'<div class="sub">你的打線還沒有人收到禮物（或是都用過了）。去<a href="room.html" style="color:#fff">球員角落</a>送他們一份吧！</div>';
+  var byP={}; SHG.list.forEach(function(x){ (byP[x.p]=byP[x.p]||[]).push(x); });
+  return h+'<div class="shelf">'+Object.keys(byP).map(function(p){ var L=byP[p];
+    return '<div class="prod G" style="--tc:#ff8fb1;--tc2:#ff8fb133"><span class="tg">GIFT</span><span class="pr">×'+L.length+'</span><div class="pv"><em>'+L.slice(0,3).map(function(x){ return x.g; }).join('')+'</em></div>'+
+      '<div class="pb"><div class="pn">'+esc(p)+'</div><div class="pd">'+L.slice(0,4).map(function(x){ return x.g+' '+esc(GIFT_FX[x.g][0])+'（'+esc(x.from)+' 送的）：'+esc(giftFxTxt(x.g,p)); }).join('<br>')+(L.length>4?'<br>……還有 '+(L.length-4)+' 份':'')+'</div><div class="pl">線上對戰時從「🎒 補給品」拿出來用</div></div></div>'; }).join('')+'</div>'; }
+function bagCount(){ return ITEMS.reduce(function(s,x){ return s+invN(x.id); },0); }
+function shopView(){ var pts=ST.pts||0;
+  var h='<div class="shoph"><div class="ttl"><small>NCKU SUPPLY SHOP</small><b>補給品商店</b></div><div class="wallet"><span>POINTS</span><b>'+pts+'</b><small>點</small></div></div>'+
+    '<div class="sub">每次抽卡送 '+PTS_DRAW+' 點。買到的補給品放進背包，<b>線上對戰</b>的時候按「🎒 補給品」拿出來用，用掉才會消失。每場最多用 '+ITEM_MAX+' 個，SSR 每場 1 個。點數和背包都存在這台裝置。 <a href="#" data-a="help" data-v="shop" style="color:#fff">說明 ›</a></div>';
+  ['N','R','SR','SSR'].forEach(function(r){ var L=ITEMS.filter(function(x){ return x.r===r; }); if(!L.length) return;
+    h+='<div class="tierh '+r+'">'+r+' <small>'+RAR[r]+'</small><i></i></div><div class="shelf">'+L.map(function(x){ var n=invN(x.id), can=!x.soon&&pts>=x.p;
+      return '<div class="prod '+r+(x.soon?' soon':'')+'"><span class="tg">'+r+'</span><span class="pr">'+(x.soon?'??':x.p)+'<small>點</small></span><div class="pv"><em>'+x.ic+'</em></div>'+
+        '<div class="pb"><div class="pn">'+esc(x.n)+'</div><div class="pd">'+esc(x.d)+'</div>'+(x.soon?'':'<div class="pl">'+({off:'我方進攻時使用',def:'我方守備時使用',any:'隨時可以用'}[x.when]||'')+(x.once?'・每場限 1 次':'')+(x.r==='SSR'?'・每場限 1 個 SSR':'')+'</div>')+
+        '<div class="pf"><span class="own'+(n?'':' z')+'">背包 ×'+n+'</span>'+(x.soon?'<button class="btn" disabled>準備中</button>':'<button class="btn'+(can?' pri':'')+'" data-a="buy" data-v="'+x.id+'" '+(can?'':'disabled')+'>'+(can?'買':'點數不夠')+'</button>')+'</div></div></div>'; }).join('')+'</div>'; });
+  return h+shopGifts(); }
+function buyItem(id){ var x=ITEM_BY[id]; if(!x||x.soon) return; var pts=ST.pts||0; if(pts<x.p){ toast('點數不夠'); return; }
+  if(x.p>=150&&!confirm('用 '+x.p+' 點買「'+x.n+'」？')) return;
+  ST.pts=pts-x.p; ST.inv=ST.inv||{}; ST.inv[id]=(ST.inv[id]||0)+1; save(); render(); toast('買到「'+x.n+'」！背包裡有 '+ST.inv[id]+' 個'); }
+/* 比賽中：能不能用這個補給品（回傳原因，空字串＝可以用） */
+function itemWhy(x){ if(!G||G.over) return '比賽已經結束'; if(!(G.online||DEV)) return '只能在線上對戰使用'; if(!invN(x.id)) return '背包裡沒有';
+  if(G.it.n>=ITEM_MAX) return '這場已經用了 '+ITEM_MAX+' 個'; if(x.r==='SSR'&&G.it.ssr>=1) return '這場已經用過 SSR'; if(x.once&&G.it.used.indexOf(x.n)>=0) return '每場只能用一次';
+  var us=batSide()==='us'; if(x.when==='off'&&!us) return '我方進攻時才能用'; if(x.when==='def'&&us) return '我方守備時才能用';
+  if((x.id==='drink'||x.id==='ice'||x.id==='heat')&&G.lbr&&G.pit===G.lbr) return '關節唇沒辦法靠這個恢復';
+  if(x.only){ if(!D.players[x.only]||!abil(x.only,'pit')) return '找不到'+x.only; if(G.gone[x.only]===1) return x.only+'這場已經被換下'; if(G.pit===x.only) return x.only+'已經在投了'; }
+  return ''; }
+function bagSheet(){ var L=ITEMS.filter(function(x){ return invN(x.id)>0; });
+  var h='<button class="x" data-a="close">×</button><h2>🎒 補給品</h2><div class="sub">這場已用 '+G.it.n+' / '+ITEM_MAX+' 個（SSR 每場 1 個）。'+(G.it.used.length?'已用：'+G.it.used.map(esc).join('、'):'')+'</div>';
+  if(!L.length) h+='<div class="sub">背包是空的。抽卡送的點數可以到「商店」買補給品。</div>';
+  h+=L.map(function(x){ var why=itemWhy(x); return '<div class="bpr"><span class="ic">'+x.ic+'</span><span class="bt2"><b>'+esc(x.n)+'</b><i style="background:'+({N:'#cfc7b8',R:'#4fa3e0',SR:'#a77bff',SSR:'#ffc21a'}[x.r])+'">'+x.r+'</i><small>'+esc(x.d)+'</small>'+(why?'<span class="why">'+esc(why)+'</span>':'')+'</span><span class="mono" style="font-size:12px">×'+invN(x.id)+'</span><button class="btn'+(why?'':' pri')+'" data-a="useit" data-v="'+x.id+'" '+(why?'disabled':'')+'>使用</button></div>'; }).join('');
+  h+=giftRows();
+  openSheet(h); }
+function giftWhy(x){ if(!G||G.over) return '比賽已經結束'; if(!(G.online||DEV)) return '只能在線上對戰使用'; if(G.gu[x.p]) return x.p+'這場已經用過禮物';
+  if(G.lu.indexOf(x.p)<0&&G.pit!==x.p) return x.p+'現在沒有上場'; return ''; }
+function giftRows(){ if(G.gifts==null) return '<div class="sub">讀取球員角落的禮物中…</div>';
+  var A=G.gifts.filter(function(x){ return !(ST.gused||{})[x.k]; }), by={}, pw=function(x){ var F=GIFT_FX[x.g]; return F[1].concat(F[2]).reduce(function(s,v){ return s+v; },0); };
+  A.forEach(function(x){ (by[x.p]=by[x.p]||[]).push(x); });   /* 每位球員每場只能用 1 份：每人只列效果最好的那份 */
+  var L=Object.keys(by).map(function(p){ var g=by[p].slice().sort(function(a,b){ return pw(b)-pw(a); }); g[0].more=g.length-1; return g[0]; }).sort(function(a,b){ return (giftWhy(a)?1:0)-(giftWhy(b)?1:0); });
+  if(!L.length) return '<div class="sub" style="margin-top:6px">🎁 這場上場的球員沒有球員角落的禮物可以用。</div>';
+  return '<div class="sub" style="margin:8px 0 0;color:#ff8fb1">🎁 球員角落的禮物（大家送的，每份只能用一次，每位球員每場 1 份，不佔補給品的 '+ITEM_MAX+' 個）</div>'+L.map(function(x){ var why=giftWhy(x);
+    return '<div class="bpr"><span class="ic">'+x.g+'</span><span class="bt2"><b>'+esc(x.p)+'</b><i style="background:#ff8fb1">GIFT</i><small>'+esc(GIFT_FX[x.g][0])+'（'+esc(x.from)+' 送的）：'+esc(giftFxTxt(x.g,x.p))+'，這場有效'+(x.more?'（另有 '+x.more+' 份，下一場再用）':'')+'</small>'+(why?'<span class="why">'+esc(why)+'</span>':'')+'</span><button class="btn'+(why?'':' pri')+'" data-a="usegift" data-v="'+esc(x.k)+'" '+(why?'disabled':'')+'>使用</button></div>'; }).join(''); }
+function useGift(k){ var x=(G.gifts||[]).filter(function(y){ return y.k===k; })[0]; if(!x) return; var why=giftWhy(x); if(why){ toast(why); return; } var F=GIFT_FX[x.g];
+  ['bat','pit'].forEach(function(kind,i){ var cur=G.pbuf[kind][x.p]||[0,0,0,0,0,0,0,0]; G.pbuf[kind][x.p]=cur.map(function(v,j){ return v+F[i+1][j]; }); });
+  G.gu[x.p]=1; ST.gused=ST.gused||{}; ST.gused[k]=1; save(); G.it.used.push(F[0]+'→'+x.p);
+  addLog('🎁 '+esc(x.p)+' 拿出 '+esc(x.from)+' 送的'+esc(F[0])+'：'+esc(giftFxTxt(x.g,x.p))+'（這場）','lsk');
+  if(G.pa&&!G.pa.pitches.length){ G.pa.B=bAbil(batSide()); G.pa.P=pAbil(batSide()==='us'?'them':'us'); }
+  closeSheet(); toast(x.p+' 吃了'+F[0]+'，這場變強了'); render(); }
+function itemAdd(kind,arr,p){ if(!G||!G.bf) return arr; var a=[0,0,0,0,0,0,0,0], B=G.bf, k, pb=p&&G.pbuf&&G.pbuf[kind][p];
+  if(pb) for(k=0;k<8;k++) a[k]+=pb[k];
+  if(B.all) for(k=0;k<8;k++) a[k]+=B.all;
+  if(B.half&&B.half.key===G.inn+G.half&&B.half.k===kind) for(k=0;k<8;k++) a[k]+=B.half.a[k];
+  if(B.pa&&B.pa.k===kind) for(k=0;k<8;k++) a[k]+=B.pa.a[k];
+  return arr.map(function(v,i){ return v+a[i]; }); }
+function useItem(id){ var x=ITEM_BY[id]; if(!x) return; var why=itemWhy(x); if(why){ toast(why); return; }
+  var addPa=function(k,a){ if(G.bf.pa&&G.bf.pa.k===k) a=a.map(function(v,i){ return v+G.bf.pa.a[i]; }); G.bf.pa={k:k,a:a}; };
+  var halfAdd=function(k,a0){ var hk=G.inn+G.half, prev=G.bf.half&&G.bf.half.key===hk&&G.bf.half.k===k?G.bf.half.a:[0,0,0,0,0,0,0,0]; G.bf.half={key:hk,k:k,a:a0.map(function(v,i){ return v+prev[i]; })}; };
+  var pitAdd=function(a0){ var cur=G.pbuf.pit[G.pit]||[0,0,0,0,0,0,0,0]; G.pbuf.pit[G.pit]=cur.map(function(v,i){ return v+a0[i]; }); };
+  if(id==='drink'){ G.stb[G.pit]=(G.stb[G.pit]||0)+0.25; }
+  else if(id==='heat'){ G.stb[G.pit]=(G.stb[G.pit]||0)+0.4; }
+  else if(id==='wrist') addPa('bat',[0,0,0,0,0,10,0,0]);
+  else if(id==='sun') halfAdd('pit',[0,0,0,0,0,0,0,6]);
+  else if(id==='tylenol') pitAdd([0,2,2,0,0,0,0,0]);
+  else if(id==='jelly') halfAdd('bat',[0,0,0,6,0,0,6,0]);
+  else if(id==='scout') halfAdd('pit',[8,0,0,0,0,8,0,0]);
+  else if(id==='redbull') halfAdd('bat',[5,5,5,5,5,5,5,5]);
+  else if(id==='amulet'){ G.amulet=(G.amulet||0)+0.15; }
+  else if(id==='rx') pitAdd([0,5,5,0,0,0,0,0]);
+  else if(id==='magic'){ pitAdd([10,10,10,10,10,10,10,10]); if(!G.drain[G.pit]) G.drain[G.pit]={f:2,p0:G.pbf.them}; }
+  else if(id==='ice'){ G.stb[G.pit]=(G.stb[G.pit]||0)+(1-staminaOf(pAbil('us'),'them')); }
+  else if(id==='glove') addPa('bat',[10,0,0,0,0,0,0,0]);
+  else if(id==='lbat') addPa('bat',[15,25,0,0,0,0,0,0]);
+  else if(id==='sign') addPa('pit',[0,12,12,0,0,0,0,0]);
+  else if(id==='cheer') halfAdd('bat',[6,6,0,0,0,0,0,0]);
+  else if(id==='band'){ G.bf.all+=4; }
+  else if(id==='labrum'){ var old=G.pit, np=x.only; G.gone[old]=1; G.pit=np; G.gone[np]=0; G.lbr=np; G.pbf.them=0; if(G.pbx) G.pbx.us.push(pxNew(np)); G.cb=comboCalc(G.lu,G.pit);
+    var fl=document.createElement('div'); fl.className='lgflash'; document.body.appendChild(fl); setTimeout(function(){ fl.remove(); },700); }
+  ST.inv[id]--; G.it.n++; if(x.r==='SSR') G.it.ssr++; G.it.used.push(x.n); save();
+  addLog(id==='labrum'?'💥 <b>關節唇！</b>張晉緁 上來接替投球：能力值 95，但只能投大約 30 球':'🎒 補給品「'+esc(x.n)+'」：'+esc(x.d),'lsk');
+  if(G.pa&&!G.pa.pitches.length){ G.pa.B=bAbil(batSide()); G.pa.P=pAbil(batSide()==='us'?'them':'us'); if(G.bf.pa&&G.bf.pa.k===(batSide()==='us'?'bat':'pit')) G.pa.useBf=1; }
+  closeSheet(); toast('使用了「'+x.n+'」'); render(); }
+
 /* ---------- 主頁面：選模式＋說明 ---------- */
 var MODES=[
   {v:'draw', t:'抽卡', e:'DRAW', d:'每 2 小時抽 3 張「某一場」的球員卡，收集越多，球員越強。', help:'draw'},
@@ -1152,10 +1309,11 @@ var MODES=[
   {v:'lineup', t:'排打線', e:'LINEUP', d:'選 9 位打者和 1 位先發投手。點一下換人，長按拖曳調整棒次，湊齊組合還有加成。', help:'lineup'},
   {v:'play', t:'冠軍之路', e:'ROAD TO CHAMPION', d:'從中正一路打到全國冠軍，輸一場就從頭來；投手體力會延續到下一場。打贏冠軍之後，還有一個「??」。', help:'battle'},
   {v:'quick', t:'快速對戰', e:'EXHIBITION', d:'隨機一隊跟你差不多強的對手，打一場就好。', help:'battle'},
-  {v:'online', t:'線上模式', e:'ONLINE', d:'線上對戰：挑戰別人上傳的打線、爭排行榜。賽後分享：看大家分享的賽後總結。', help:'online'}];
+  {v:'online', t:'線上模式', e:'ONLINE', d:'線上對戰：挑戰別人上傳的打線、爭排行榜。賽後分享：看大家分享的賽後總結。', help:'online'},
+  {v:'shop', t:'補給品商店', e:'SUPPLY SHOP', d:'用抽卡送的點數買補給品，線上對戰的時候拿出來用。越厲害的越貴，SSR 要 500 點。', help:'shop'}];
 function homeView(){ var c=D.cards.length, own=ST.owned.length;
   var h='<div class="hero"><div class="hl mono">NCKU BASEBALL · 2026</div><div class="ht">成大<br>球員卡遊戲</div><div class="hs">收集隊上每一位球員「每一場」的表現，<br>組成你的打線，一球一球打贏各校。</div>'+
-    '<div class="hst mono"><span>收集 <b>'+own+'</b>/'+c+'</span><span>戰績 <b>'+ST.rec.w+'</b> 勝 '+ST.rec.l+' 敗</span><span>總評 <b>'+teamOvr()+'</b></span>'+(canDraw()?'<span class="hot">可以抽卡了</span>':'')+'</div></div>';
+    '<div class="hst mono"><span>收集 <b>'+own+'</b>/'+c+'</span><span>戰績 <b>'+ST.rec.w+'</b> 勝 '+ST.rec.l+' 敗</span><span>總評 <b>'+teamOvr()+'</b></span><span>點數 <b>'+(ST.pts||0)+'</b></span>'+(canDraw()?'<span class="hot">可以抽卡了</span>':'')+'</div></div>';
   h+='<div class="modes">'+MODES.map(function(m,i){ return '<div class="mode'+(m.off?' off':'')+'"><span class="mn mono">0'+(i+1)+'</span><span class="me mono">'+m.e+'</span><b>'+m.t+'</b><p>'+m.d+'</p><div class="row"><button class="btn'+(m.off?'':' pri')+'" data-a="mode" data-v="'+m.v+'" '+(m.off?'disabled':'')+'>'+(m.off?'準備中':'進入')+'</button><button class="btn" data-a="help" data-v="'+m.help+'">說明</button></div></div>'; }).join('')+'</div>';
   return h; }
 function helpSheet(k){ var h='<button class="x" data-a="close">×</button>';
@@ -1197,13 +1355,15 @@ function helpSheet(k){ var h='<button class="x" data-a="close">×</button>';
       '<rect x="480" y="40" width="150" height="60" fill="none" stroke="#ffffff60"/><text x="555" y="76" text-anchor="middle" class="dt">別人來挑戰</text>'+
       '<path d="M162 70 L240 70" stroke="#fff" marker-end="url(#ar2)"/><path d="M398 70 L476 70" stroke="#fff" marker-end="url(#ar2)"/><defs><marker id="ar2" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#fff"/></marker></defs></svg>'+
     '<div class="hb"><b>怎麼玩</b>按「上傳打線」把你現在的 9 棒和先發投手（含能力值）存到雲端；之後換了打線或抽到新卡，再按一次「更新打線」。<br><b>挑戰別人</b>在對手列表按「挑戰」，就像一般比賽一樣一球一球打，對方的打線由電腦操作。<br><b>排行榜</b>挑戰贏了算挑戰者的勝場；被挑戰時如果對方輸了，算你的勝場。<br><b>賽後分享</b>任何一場比完（冠軍之路、快速對戰、線上對戰），在結算畫面按「分享這場」，就會把比分、每一局得分、打擊和投球成績縮成一張卡上傳。分享頁可以篩選單機或線上。<br><b>暱稱</b>跟直播聊天室用同一個名字。</div>';
+  else if(k==='shop') h+='<h2>補給品商店</h2><div class="sub">每次抽卡送 '+PTS_DRAW+' 點，存起來買補給品。補給品只能在線上對戰使用。</div>'+
+    '<div class="hb"><b>怎麼用</b>線上對戰比賽中，按「🎒 補給品」打開背包，選一個用。有些只能在我方進攻時用（例如打擊手套），有些只能在守備時用（例如運動飲料）。<br><b>限制</b>每場最多用 '+ITEM_MAX+' 個，SSR 每場 1 個；應援團每場只能用一次。<br><b>等級</b>N 10 點、R 50 點、SR 150～200 點、SSR 500 點。越厲害越貴。<br><b>關節唇（SSR）</b>只能用在張晉緁：守備時使用，他立刻上來投球，8 項能力都是 95，但大約 30 球就沒力了，要算好時機。<br><b>止痛藥</b>普拿疼（N）→ 處方籤止痛藥（SR）→ 不知道哪裡變出來的神奇止痛藥（SSR）：投手 三振、壓制 +2／+5，神奇止痛藥 8 項能力 +10（但體力消耗變 2 倍），都是整場有效。<br><b>球員角落的禮物</b>大家在球員角落送給球員的小禮物（一個月內的），比賽中也能拿出來用一次，那位球員這場能力加一點，例如雞腿：力量 +2。每份只能用一次，每位球員每場 1 份，不佔補給品的名額。<br><b>存在哪</b>點數和背包跟卡片一樣存在這台裝置。</div>';
   openSheet(h); }
 
 /* ---------- 共用 ---------- */
 function openSheet(h){ closeSheet(); var b=document.createElement('div'); b.className='sheetBack'; b.id='sb'; b.innerHTML='<div class="sheet">'+h+'</div>'; b.addEventListener('click',function(e){ if(e.target===b) closeSheet(); }); document.body.appendChild(b); }
 function closeSheet(){ var o=document.getElementById('sb'); if(o) o.remove(); }
 function render(){ var app=document.getElementById('app');
-  app.innerHTML=VIEW==='online'?(G?gameView():onlineView()):VIEW==='home'?homeView():(VIEW==='draw'?drawView():(VIEW==='coll'?collView():(VIEW==='lineup'?lineupView():playView())));
+  app.innerHTML=VIEW==='online'?(G?gameView():onlineView()):VIEW==='home'?homeView():(VIEW==='draw'?drawView():(VIEW==='coll'?collView():(VIEW==='lineup'?lineupView():(VIEW==='shop'?shopView():playView()))));
   document.querySelectorAll('#nav button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===VIEW||(b.dataset.v==='play'&&VIEW==='online')); b.innerHTML=b.innerHTML.replace(/<span class="dot"><\/span>/,''); if(b.dataset.v==='draw'&&canDraw()&&VIEW!=='draw') b.insertAdjacentHTML('afterbegin','<span class="dot"></span>'); }); }
 
 /* 打線：長按拖曳調整棒次（滑鼠、手指都可以）。長按約半秒才會開始拖，短按還是「換人」 */
@@ -1265,18 +1425,22 @@ document.addEventListener('click',function(ev){ if(window.__dgJust&&Date.now()-w
   else if(a==='backon'){ G=null; VIEW='online'; ON.state='idle'; render(); }
   else if(a==='ch'){ choose(t.dataset.v); }
   else if(a==='tac'){ if(batSide()==='us') G.off=t.dataset.v; else G.def=t.dataset.v; render(); }
-  else if(a==='mode'){ if(t.dataset.v==='quick'){ startGame(0,true); } else { VIEW=t.dataset.v; render(); window.scrollTo(0,0); } }
+  else if(a==='mode'){ ev.preventDefault(); if(t.dataset.v==='quick'){ startGame(0,true); } else { VIEW=t.dataset.v; render(); window.scrollTo(0,0); } }
   else if(a==='help'){ ev.preventDefault(); helpSheet(t.dataset.v); }
   else if(a==='speed'){ G.speed=G.speed>1?1:2; render(); }
   else if(a==='auto'){ G.auto=!G.auto; render(); }
   else if(a==='quit'){ clearTimeout(TT); G=null; render(); }
+  else if(a==='buy'){ buyItem(t.dataset.v); }
+  else if(a==='bag'){ if(G&&!G.over) bagSheet(); }
+  else if(a==='useit'){ useItem(t.dataset.v); }
+  else if(a==='usegift'){ useGift(t.dataset.v); }
   else if(a==='back'){ G=null; render(); }
 });
 fetch('config.json?x='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(c){ if(c&&c.fb) FB=String(c.fb).replace(/\/+$/,''); }).catch(function(){});
 fetch('deck.json?x='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){ D=d; D.byId={}; D.pool={base:[],y:[],r:[],p:[],b:[],s:[]};
   d.cards.forEach(function(c){ D.byId[c.id]=c; if(D.pool[c.t]) D.pool[c.t].push(c); });
-  ST=load(); ST.owned=(ST.owned||[]).filter(function(id){ return D.byId[id]; }); ST.rec=ST.rec||{w:0,l:0}; ST.ladder=ST.ladder||0;
-  if(/[?&]v=(draw|coll|lineup|play)/.test(location.search)) VIEW=RegExp.$1;
+  ST=load(); ST.owned=(ST.owned||[]).filter(function(id){ return D.byId[id]; }); ST.rec=ST.rec||{w:0,l:0}; ST.ladder=ST.ladder||0; ST.pts=+ST.pts||0; ST.inv=ST.inv||{}; ST.gused=ST.gused||{};
+  if(/[?&]v=(draw|coll|lineup|play|shop)/.test(location.search)) VIEW=RegExp.$1;
   render(); }).catch(function(e){ if(window.console) console.error(e); document.getElementById('app').innerHTML='<div class="sub">讀不到卡片資料，請稍後再試</div>'; });
 })();
 </script>

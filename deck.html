@@ -544,31 +544,43 @@ function canDraw(){ return DEV||!ST.lastDraw||Date.now()-ST.lastDraw>=DRAW_GAP; 
 function nextDrawTxt(){ var ms=Math.max(0,(ST.lastDraw||0)+DRAW_GAP-Date.now()), m=Math.ceil(ms/60000); return m>=60?Math.floor(m/60)+' 小時 '+(m%60)+' 分':m+' 分鐘'; }
 /* 抽卡分兩層：
    1. 先決定這一輪有沒有「特殊卡」的機會（約 5%）。有的話其中一張是特殊卡。
-   2. 特殊卡以外的卡（3 張或 2 張），對球隊能力的影響合計必須是 0：例如有人 +2，就要有別人 −2。
-      只有少數時候（約 6%）允許合計 +1。用重抽的方式找出符合的組合。 */
-var SPECIAL_ROUND=0.05, PLUS_ONE=0.06;
-function pickTier(no){ var tiers=Object.keys(W).filter(function(t){ return t!==no&&D.pool[t].length; }), tot=0; tiers.forEach(function(t){ tot+=W[t]; });
-  var r=rnd()*tot; for(var i=0;i<tiers.length;i++){ r-=W[tiers[i]]; if(r<=0) return tiers[i]; } return tiers[tiers.length-1]; }
-function pickFrom(t){ var pool=D.pool[t], fresh=pool.filter(function(c){ return ST.owned.indexOf(c.id)<0; });
-  var src=(fresh.length&&rnd()<0.8)?fresh:pool; return src[Math.floor(rnd()*src.length)]; }
+   2. 特殊卡以外的卡（3 張或 2 張）：70% 的時候，對球隊能力的影響合計必須是 0（例如有人 +2，就要有別人 −2）；
+      另外 30% 不限制合計。不管哪一種，加分和扣分都要是不同人。用重抽的方式找出符合的組合。
+   重複卡：盡量抽還沒有的卡。還有新卡的顏色比較容易被抽到，同一輪也不會出現同一張。只有某個顏色全部收集完，或是新卡湊不出「合計 0」時，才會用重複卡（不加分）補。 */
+var SPECIAL_ROUND=0.05, ZERO_SUM=0.70;
+var FRESH=null;   /* 抽卡時暫存：每個顏色還沒收集到的卡（抽一輪重算一次，避免每張都重新篩） */
+function freshOf(t,ex){ var L=FRESH?FRESH[t]:D.pool[t].filter(function(c){ return ST.owned.indexOf(c.id)<0; }); return ex&&ex.length?L.filter(function(c){ return ex.indexOf(c.id)<0; }):L; }
+function pickTier(no,ex){ var tiers=Object.keys(W).filter(function(t){ return t!==no&&D.pool[t].length; }), w={}, tot=0;
+  tiers.forEach(function(t){ w[t]=W[t]*(freshOf(t,ex).length?1:0.1); tot+=w[t]; });   /* 這個顏色已經全部收集完：被抽到的機會降到 1/10 */
+  var r=rnd()*tot; for(var i=0;i<tiers.length;i++){ r-=w[tiers[i]]; if(r<=0) return tiers[i]; } return tiers[tiers.length-1]; }
+function pickFrom(t,ex){ var pool=D.pool[t], fresh=freshOf(t,ex), notEx=ex&&ex.length?pool.filter(function(c){ return ex.indexOf(c.id)<0; }):pool;
+  var src=fresh.length?fresh:(notEx.length?notEx:pool); return src[Math.floor(rnd()*src.length)]; }
 function pickCard(){ return pickFrom(pickTier()); }
 /* 依序算每張卡的效果（前一張抽到後會影響下一張，例如同一人第二張就是重複） */
 function effectsOf(cards){ var keep=ST.owned.slice(), out=[]; cards.forEach(function(c){ var ef=effectOf(c); out.push(ef); if(ST.owned.indexOf(c.id)<0) ST.owned.push(c.id); }); ST.owned=keep; return out; }
-function balancedSet(n,pre){ var allowOne=rnd()<PLUS_ONE, best=null, bestScore=1e9;
-  for(var k=0;k<600;k++){ var cs=[]; for(var i=0;i<n;i++) cs.push(pickFrom(pickTier('s')));
-    var ef=effectsOf(pre.concat(cs)).slice(pre.length), sum=0, up={}, dn={};
+function balancedSet(n,pre){ var zero=rnd()<ZERO_SUM, best=null, bestScore=1e9, preIds=pre.map(function(c){ return c.id; });
+  function score(cs){ var ef=effectsOf(pre.concat(cs)).slice(pre.length), sum=0, up={}, dn={}, dup=0, seen={};
     ef.forEach(function(e,i){ sum+=e.d; if(e.d>0) up[cs[i].p]=1; if(e.d<0) dn[cs[i].p]=1; });
+    pre.concat(cs).forEach(function(c){ if(seen[c.id]||ST.owned.indexOf(c.id)>=0) dup++; seen[c.id]=1; });
     var clash=Object.keys(up).some(function(p){ return dn[p]; });   /* 加分和扣分要是不同人 */
-    var ok=!clash&&(sum===0||(allowOne&&sum===1));
-    if(ok) return cs;
-    var sc=Math.abs(sum)+(clash?5:0); if(sc<bestScore){ bestScore=sc; best=cs; } }
+    return (zero?Math.abs(sum)*100:0)+(clash?500:0)+dup; }      /* 先求合計（70% 的時候）和不同人，再求重複最少 */
+  function keep(cs){ var sc=score(cs); if(sc<bestScore){ bestScore=sc; best=cs; } return sc; }
+  var anyNot=function(ex){ var L=[]; Object.keys(W).forEach(function(t){ if(t!=='s') D.pool[t].forEach(function(c){ if(ex.indexOf(c.id)<0) L.push(c); }); }); return L; };
+  for(var k=0;k<(zero?60:400);k++){ var cs=[], ex=preIds.slice(), loose=zero&&k>=30;   /* 前 30 次只用新卡湊；湊不出來，後 30 次才允許用重複卡（不加分）補成 0 */
+    for(var i=0;i<n-(zero?1:0);i++){ var c; if(loose&&rnd()<0.5){ var A0=anyNot(ex); c=A0[Math.floor(rnd()*A0.length)]; } else c=pickFrom(pickTier('s',ex),ex); cs.push(c); ex.push(c.id); }
+    if(!zero){ if(keep(cs)===0) break; continue; }
+    /* 合計要是 0：前面幾張隨機抽，最後一張從還沒有的卡裡找「剛好讓合計變 0」的 */
+    var ok=[], okS=1e9, cand=[]; if(loose) cand=anyNot(ex); else Object.keys(W).forEach(function(t){ if(t!=='s') cand=cand.concat(freshOf(t,ex)); });
+    cand.forEach(function(c){ var s=score(cs.concat([c])); if(s<okS){ okS=s; ok=[c]; } else if(s===okS) ok.push(c); });
+    if(ok.length&&okS<bestScore){ bestScore=okS; best=cs.concat([ok[Math.floor(rnd()*ok.length)]]); }
+    if(bestScore===0) break; }
   return best; }
-function drawRound(forced){ var cs;
-  if(forced){ cs=[pickFrom('s'), pickFrom(rnd()<0.5?'p':'r'), pickFrom(rnd()<0.5?'p':'r')]; }
+function drawRound(forced){ var cs; FRESH={}; Object.keys(D.pool).forEach(function(k){ FRESH[k]=D.pool[k].filter(function(c){ return ST.owned.indexOf(c.id)<0; }); });
+  if(forced){ cs=[pickFrom('s')]; for(var f2=0;f2<2;f2++) cs.push(pickFrom(rnd()<0.5?'p':'r',cs.map(function(c){ return c.id; }))); }
   else if(rnd()<SPECIAL_ROUND&&D.pool.s.length){ var sp=pickFrom('s'); cs=[sp].concat(balancedSet(DAILY-1,[sp])); }
   else cs=balancedSet(DAILY,[]);
   for(var i=cs.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)), x=cs[i]; cs[i]=cs[j]; cs[j]=x; }   /* 順序打亂，特殊卡不一定在第一張 */
-  return cs; }
+  FRESH=null; return cs; }
 function doDraw(forced){ if(!forced&&!canDraw()) return; var got=[], cs=drawRound(forced);
   cs.forEach(function(c){ var ef=effectOf(c); got.push({id:c.id,d:ef.d,why:ef.why,open:!!forced}); if(ST.owned.indexOf(c.id)<0) ST.owned.push(c.id); });
   if(!forced){ ST.day=today(); ST.lastDraw=Date.now(); ST.pts=(ST.pts||0)+PTS_DRAW; ST.ptsGot=1; } ST.today=got; save(); render(); }
@@ -889,7 +901,9 @@ function legendResolve(){ var L=G.leg; G.leg=null; var c=L.c, ok=rnd()<L.p;
   if(ok){ if(c.res==='SV'){ G.saveHalf=true; } else if(c.res==='K'){ G.force='k'; G.slow=2.5; G.glow=1; } else { G.force='leg'; G.forceRes=c.res; G.slow=2.5; G.glow=1; } }
   render(); TT=setTimeout(tick,delay(900)); }
 
-if(DEV) window.__dev={pts:function(n){ ST.pts=(ST.pts||0)+(n||500); save(); render(); }, g:function(){ return G; }, round:function(f){ return drawRound(f).map(function(c){ return c.id; }); }, eff:function(ids){ return effectsOf(ids.map(cardById)).map(function(e){ return e.d; }); }, snap:function(){ return snapTeam(); }, chal:function(t){ ON.teams=ON.teams||{}; ON.teams.__t=t; challenge('__t'); }, end:function(){ if(G&&!G.over){ clearTimeout(TT); finish(); render(); } }, legend:function(){ if(G&&G.legs.length){ clearTimeout(TT); legendStart(G.legs[0]); } }};   /* 只有本機測試用 */
+if(DEV) window.__dev={sim:function(n){ var keep=ST.owned.slice(), o={rounds:0,dup:0,cards:0,zero:0,sums:{},byRound:[]}; ST.owned=[];   /* 測試：從零開始連抽 n 輪，算重複卡和合計 0 的比例（不會存檔） */
+    for(var i=0;i<n;i++){ var cs=drawRound(false), ef=effectsOf(cs), s=0, d=0; cs.forEach(function(c){ if(ST.owned.indexOf(c.id)>=0) d++; }); ef.forEach(function(e){ s+=e.d; }); o.rounds++; o.cards+=cs.length; o.dup+=d; if(s===0) o.zero++; o.sums[s]=(o.sums[s]||0)+1; o.byRound.push(d); cs.forEach(function(c){ if(ST.owned.indexOf(c.id)<0) ST.owned.push(c.id); }); }
+    o.total=D.cards.length; o.owned=ST.owned.length; ST.owned=keep; return o; }, pts:function(n){ ST.pts=(ST.pts||0)+(n||500); save(); render(); }, g:function(){ return G; }, round:function(f){ return drawRound(f).map(function(c){ return c.id; }); }, eff:function(ids){ return effectsOf(ids.map(cardById)).map(function(e){ return e.d; }); }, snap:function(){ return snapTeam(); }, chal:function(t){ ON.teams=ON.teams||{}; ON.teams.__t=t; challenge('__t'); }, end:function(){ if(G&&!G.over){ clearTimeout(TT); finish(); render(); } }, legend:function(){ if(G&&G.legs.length){ clearTimeout(TT); legendStart(G.legs[0]); } }};   /* 只有本機測試用 */
 var TT=null;
 function delay(ms){ return Math.round(ms*(G.slow||1)/(G.speed||1)); }
 function tick(){ clearTimeout(TT); if(!G||G.over){ render(); return; } if(G.leg||G.paused) return;

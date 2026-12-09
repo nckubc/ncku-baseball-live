@@ -707,7 +707,7 @@ function colSec(){ var C=ST.col||[], left=COL_MAX-C.length, h='<div class="colse
   return h+'</div></div>'; }
 function colRedeemSheet(){ if((ST.col||[]).length>=COL_MAX){ toast('每台裝置最多 '+COL_MAX+' 張收藏卡'); return; }
   openSheet('<button class="x" data-a="close">×</button><h2>兌換收藏卡</h2><div class="sub">輸入球員本人的生日和學號。學號只用來確認格式，不會上傳也不會存起來。</div><div class="colf">'+
-    '<label for="cbd">出生年月日</label><input id="cbd" autocomplete="off" inputmode="numeric" placeholder="例：1990 1/1"><div class="hint">西元年＋月/日，例如 1990 年 1 月 1 日就填「1990 1/1」</div>'+
+    '<label for="cbd">出生年月日</label><input id="cbd" autocomplete="off" inputmode="numeric" placeholder="例：19900101"><div class="hint">西元年月日連在一起填 8 個數字，例如 1990/1/1 就填「19900101」</div>'+
     '<label for="csid">學號</label><input id="csid" autocomplete="off" autocapitalize="characters" placeholder="學號"><div class="err" id="cerr"></div>'+
     '<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="close">取消</button><button class="btn pri" data-a="colgo">兌換</button></div></div>'); }
 function okId(s){ s=String(s||'').trim().toUpperCase(); var m=/^([A-Z]{1,2})(\d{6,9})$/.exec(s); if(!m) return false; var d=m[2]; if(/^(\d)\1+$/.test(d)) return false;   /* 跟球員角落（room.html）同一套學號格式檢查 */
@@ -717,7 +717,7 @@ function colParse(s){ var m=String(s||'').match(/\d+/g)||[]; if(m.length===1&&m[
   if(m.length<3) return null; var y=+m[0], mo=+m[1], d=+m[2]; if(y<1950||y>2020||mo<1||mo>12||d<1||d>31) return null; return [y,mo,d]; }
 function colGo(){ var e=document.getElementById('cerr'), now=Date.now(), F=ST.colF||{n:0,t:0};
   if(F.n>=5&&now-F.t<600000){ e.textContent='錯太多次了，'+Math.ceil((600000-(now-F.t))/60000)+' 分鐘後再試'; return; }
-  var b=colParse(document.getElementById('cbd').value); if(!b){ e.textContent='生日格式不對，請照「1990 1/1」這樣填'; return; }
+  var b=colParse(document.getElementById('cbd').value); if(!b){ e.textContent='生日格式不對，1990/1/1 請填「19900101」'; return; }
   if(!okId(document.getElementById('csid').value)){ e.textContent='學號格式不正確，請再確認一次'; return; }
   var n=COL_H[colHash('ncku115|'+b.join('-'))]||COL_H[colHash('ncku115|Y'+b[0])];
   if(!n){ if(now-F.t>600000) F.n=0; F.n++; F.t=now; ST.colF=F; save(); e.textContent='找不到這個生日的球員，請再確認一次'; return; }

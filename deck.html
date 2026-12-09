@@ -725,7 +725,11 @@ function colGo(){ var e=document.getElementById('cerr'), now=Date.now(), F=ST.co
   if(ST.col.indexOf(n)>=0){ save(); e.textContent='這張收藏卡你已經有了'; return; }
   ST.col.push(n); save(); render(); colShow(n,true); }
 function colShow(n,isNew){ openSheet('<button class="x" data-a="close">×</button><div class="colbig">'+(isNew?'<div class="colnew mono">✦ NEW COLLECTOR’S EDITION ✦</div>':'')+'<div class="flip" data-flip="1"><div class="fi">'+ccHTML(n,{play:1,cls:'tilt'})+back(colView(n))+'</div></div>'+
-  '<div class="sub" style="text-align:center;margin:0">點卡片翻面看能力・'+esc(colWho(n))+' 的收藏卡'+(COL_VID[n]?'・影片卡':'')+'・No.'+String(n).padStart(2,'0')+'</div></div>'); }
+  '<div class="sub" data-a="colsub" data-n="'+n+'" style="text-align:center;margin:0;-webkit-user-select:none;user-select:none">點卡片翻面看能力・'+esc(colWho(n))+' 的收藏卡'+(COL_VID[n]?'・影片卡':'')+'・No.'+String(n).padStart(2,'0')+'</div></div>'); }
+/* 隱藏功能（不寫在任何說明裡）：大張收藏卡下面那行字連點 10 次（每次間隔 1.5 秒內），就把這張收藏卡刪掉，空出名額換一張 */
+var COL_TAP={n:0,k:0,t:0};
+function colSecret(n){ var now=Date.now(); if(COL_TAP.k!==n||now-COL_TAP.t>1500) COL_TAP={n:0,k:n,t:now}; COL_TAP.n++; COL_TAP.t=now;
+  if(COL_TAP.n<10) return; COL_TAP={n:0,k:0,t:0}; ST.col=(ST.col||[]).filter(function(x){ return x!==n; }); save(); closeSheet(); render(); toast('已移除 '+colWho(n)+' 的收藏卡，可以換一張'); }
 /* 大張收藏卡：手指／滑鼠移動時跟著微微傾斜 */
 document.addEventListener('pointermove',function(ev){ var c=ev.target.closest&&ev.target.closest('.cc.tilt'); if(!c) return; var r=c.getBoundingClientRect(), x=(ev.clientX-r.left)/r.width, y=(ev.clientY-r.top)/r.height;
   c.style.setProperty('--ry',((x-.5)*16).toFixed(1)+'deg'); c.style.setProperty('--rx',((.5-y)*16).toFixed(1)+'deg'); });
@@ -1523,6 +1527,7 @@ document.addEventListener('click',function(ev){ if(window.__dgJust&&Date.now()-w
   else if(a==='colredeem') colRedeemSheet();
   else if(a==='colgo') colGo();
   else if(a==='colcard') colShow(+t.dataset.n);
+  else if(a==='colsub') colSecret(+t.dataset.n);
   else if(a==='close') closeSheet();
   else if(a==='slot') slotSheet(t.dataset.i);
   else if(a==='setslot'){ var i=t.dataset.i, p=t.dataset.p; if(i==='P') ST.pitcher=p; else { var j=ST.lineup.indexOf(p), old=ST.lineup[+i]; if(j>=0) ST.lineup[j]=old; ST.lineup[+i]=p; } save(); closeSheet(); render(); }

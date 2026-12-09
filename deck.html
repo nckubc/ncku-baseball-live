@@ -407,6 +407,57 @@ body.dragging{touch-action:none;overflow:hidden}
 .minibox.unown{position:relative}
 .minibox.unown .mini{opacity:.4}
 .minibox.unown .nolbl{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:3;font-size:10px;letter-spacing:2px;background:#0f0f11e6;border:1px solid #ffffff40;padding:1px 8px;white-space:nowrap;pointer-events:none}
+/* 收藏卡 COLLECTOR SERIES：跟一般球員卡同一套語彙（黑底、大紅背號、錯位照片框），多了照片主視覺、裁切記號、直排字、序號、條碼 */
+.cc{position:relative;width:280px;height:350px;overflow:hidden;background:#0f0f11;color:#fff;box-shadow:0 20px 44px #000b;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s ease-out}
+.cc::before{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;border:1px solid #ffffff1c}
+.cc .cno{position:absolute;right:-16px;top:-34px;z-index:0;font:700 196px/.8 "Space Grotesk";letter-spacing:-12px;color:var(--red);user-select:none}
+.cc .cfr{position:absolute;left:34px;top:50px;width:206px;height:206px;z-index:1;border:1px solid #ffffff2e}
+.cc .cpw{position:absolute;left:24px;top:40px;width:206px;height:206px;z-index:2;overflow:hidden;background:#1d1d21;box-shadow:0 14px 30px #000c}
+.cc .cph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 18%;background-size:cover;background-position:center 18%}
+.cc .cpw::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 50%,#000b)}
+.cc .csn{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(105deg,#0000 42%,#ffffff2e 50%,#0000 58%);background-size:300% 100%;animation:ccShine 6s ease-in-out infinite}
+.cc .cn2{position:absolute;right:34px;top:46px;z-index:3;font:700 40px/1 "Space Grotesk";letter-spacing:-1px;color:transparent;-webkit-text-stroke:1.4px #ffffffe6;pointer-events:none}
+.cc .ctp{position:absolute;left:24px;top:14px;z-index:3;display:flex;align-items:center;gap:7px;font-size:8.5px;letter-spacing:1.5px;background:#0f0f11;padding:3px 8px 3px 0;white-space:nowrap}
+.cc .ctp em{font-style:normal;font-weight:900;background:var(--red);color:#fff;padding:1px 6px;letter-spacing:2px}
+.cc .cvt{position:absolute;right:11px;top:150px;z-index:3;writing-mode:vertical-rl;font-size:7px;letter-spacing:3px;color:#ffffff70;white-space:nowrap}
+.cc .cmv{position:absolute;left:24px;top:200px;z-index:4;font-size:7.5px;letter-spacing:2px;font-weight:700;background:var(--red);color:#fff;padding:2px 6px}
+.cc .cnm{position:absolute;left:20px;top:214px;z-index:5;line-height:1}
+.cc.mv .cnm{top:222px}
+.cc .cnm b{display:block;font-size:34px;font-weight:900;letter-spacing:4px;text-shadow:0 4px 14px #000c;white-space:nowrap}
+.cc .cnm span{display:block;font-size:8.5px;letter-spacing:1.5px;color:#ffffffb0;margin-top:7px}
+.cc .cnm i{display:inline-block;width:22px;height:4px;background:#e8c66a;margin-right:8px;vertical-align:middle}
+.cc .cbt{position:absolute;left:20px;right:20px;bottom:16px;z-index:3;display:flex;align-items:flex-end;gap:12px}
+.cc .cov b{display:block;font:500 34px/.85 "Space Grotesk";color:var(--red);letter-spacing:-1px}
+.cc .cov small{display:block;font:700 7px "JetBrains Mono";letter-spacing:2px;color:#ffffff90;margin-top:4px}
+.cc .cov i{display:block;width:22px;height:4px;background:#e8c66a;margin-top:5px}
+.cc .ced{flex:1;min-width:0;border-left:1px solid #ffffff30;padding-left:11px}
+.cc .ced b{display:block;font:700 15px/1.05 "Space Grotesk";letter-spacing:1px;color:#e8c66a;white-space:nowrap}
+.cc .ced span{display:block;font-size:8px;font-weight:700;letter-spacing:.5px;margin-top:5px;color:#ffffffc0;white-space:nowrap}
+.cc .coc{width:58px;height:58px;flex:0 0 auto;margin:0 -6px -4px 0}
+.cc .coc svg{display:block;width:100%;height:100%;overflow:visible}
+.card.c{--tc:#e8c66a}
+.fi>.cc{position:absolute;inset:0}
+.flip.on .fi>.cc{display:none}
+.cc .ccm{position:absolute;width:9px;height:9px;z-index:6;border-color:#ffffff66;border-style:solid;border-width:0}
+.cc .ccm.a{left:7px;top:7px;border-left-width:1px;border-top-width:1px}.cc .ccm.b{right:7px;top:7px;border-right-width:1px;border-top-width:1px}
+.cc .ccm.c{left:7px;bottom:7px;border-left-width:1px;border-bottom-width:1px}.cc .ccm.d{right:7px;bottom:7px;border-right-width:1px;border-bottom-width:1px}
+.cc.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:repeating-linear-gradient(135deg,#1c1c20 0 10px,#19191c 10px 20px);color:#ffffff40}
+.cc.empty b{font:700 110px/1 "Space Grotesk"}.cc.empty span{font-size:11px;letter-spacing:3px}
+@keyframes ccShine{0%,60%{background-position:160% 0}100%{background-position:-60% 0}}
+.colsec{margin:0 0 24px;padding:16px;border:1px solid var(--line);background:#141417}
+.colsec .colt{font-size:10px;letter-spacing:3px;color:var(--red)}
+.colsec h3{margin:2px 0 0;font-size:20px;font-weight:900;letter-spacing:3px}
+.colrow{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}
+.colrow .minibox{cursor:pointer}
+.colbig{display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 0 4px}
+.colbig .flip{zoom:1.2}
+.colnew{font-size:11px;letter-spacing:4px;color:var(--red);font-weight:700;animation:ccPop .6s ease-out}
+@keyframes ccPop{0%{opacity:0;transform:scale(.7)}100%{opacity:1;transform:none}}
+.colf label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+.colf input{width:100%;box-sizing:border-box;padding:11px 12px;font-size:16px;background:#0b0b0d;color:#fff;border:1px solid #ffffff40;border-radius:0}
+.colf input:focus{outline:none;border-color:var(--red)}
+.colf .hint{font-size:11.5px;color:#ffffff90;margin-top:4px}
+.colf .err{color:#ff7a7a;font-size:13px;min-height:18px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -428,7 +479,7 @@ body.dragging{touch-action:none;overflow:hidden}
    進度只存在這台裝置（localStorage）
    ========================================================= */
 var D=null, ST=null, VIEW='home', KEY='ncku_deck_v1';
-var TIER={base:'基本卡',y:'黃卡',r:'紅卡',p:'紫卡',b:'藍卡',s:'特殊卡'};
+var TIER={base:'基本卡',y:'黃卡',r:'紅卡',p:'紫卡',b:'藍卡',s:'特殊卡',c:'收藏卡'};
 var INC={y:1,r:2,p:3,s:3,b:-1}, CAP={y:4,r:8,p:12,s:15};
 var W={base:30,y:40,r:17,p:7,b:4.5,s:1.5};   /* 抽到的機率：基本卡（不加不減）30%；其餘 黃 > 紅 > 紫 > 藍 > 特殊 */
 var DAILY=3;                              /* 每次抽幾張 */
@@ -485,6 +536,7 @@ function cardById(id){ return D.byId[id]; }
 function levelOf(p,kind){ var L=0, seen={};
   ST.owned.forEach(function(id){ var c=cardById(id); if(!c||c.p!==p||c.kind!==kind||seen[id]) return; seen[id]=1;
     if(c.t==='b') L=Math.max(-3,L-1); else { var cap=CAP[c.t]; if(L<cap) L=Math.min(cap,L+INC[c.t]); } });
+  if(colHas(p,kind)) L=Math.max(L,COL_PLUS);   /* 有這位球員的收藏卡：能力至少是基本卡 +25（比賽也算） */
   return L; }
 function flo(p){ return ((D.players[p]||{}).floor)||60; }
 function abil(p,kind){ var P=D.players[p], b=(P.base||{})[kind]; if(!b) return null; var L=levelOf(p,kind); return b.map(function(v){ return Math.max(flo(p),v+L); }); }   /* 能力值最差 60，上不封頂（可以破百） */
@@ -605,7 +657,7 @@ var CF='all';
 function entries(){ var L=[]; Object.keys(D.players).forEach(function(p){ (D.players[p].roles||[]).forEach(function(k){ L.push({p:p,kind:k}); }); });
   return L.sort(function(a,b){ return ovrP(b.p,b.kind)-ovrP(a.p,a.kind); }); }
 function collView(){ var own=ST.owned.length, tot=D.cards.length;
-  var h='<h2>收藏</h2><div class="sub">已收集 '+own+' / '+tot+' 張。每位球員顯示目前的能力（基本值＋收集到的卡），點一下看他所有的卡。</div>';
+  var h='<h2>收藏</h2>'+colSec()+'<div class="sub">已收集 '+own+' / '+tot+' 張。每位球員顯示目前的能力（基本值＋收集到的卡），點一下看他所有的卡。</div>';
   h+='<div class="filt">'+[['all','全部'],['bat','打者'],['pit','投手']].map(function(f){ return '<button data-a="cf" data-v="'+f[0]+'" class="'+(CF===f[0]?'on':'')+'">'+f[1]+'</button>'; }).join('')+'</div>';
   h+='<div class="coll">'+entries().filter(function(e){ return CF==='all'||e.kind===CF; }).map(function(e){ var bt=bestTier(e.p,e.kind), v=view(baseCard(e.p,e.kind)); v.t=bt==='base'?'base':bt; v.pill=TIER[bt==='base'?'base':bt].replace('卡','')+' 最高';
     var mine=D.cards.filter(function(c){ return c.p===e.p&&c.kind===e.kind; }), got=mine.filter(function(c){ return ST.owned.indexOf(c.id)>=0; }).length;
@@ -614,11 +666,70 @@ function collView(){ var own=ST.owned.length, tot=D.cards.length;
 function playerSheet(p,kind){ var P=D.players[p], ab=abil(p,kind), L=levelOf(p,kind), mine=D.cards.filter(function(c){ return c.p===p&&c.kind===kind&&c.t!=='base'; });
   var order={s:0,p:1,r:2,y:3,b:4}; mine.sort(function(a,b){ return order[a.t]-order[b.t]||String(b.date).localeCompare(a.date); });
   var h='<button class="x" data-a="close">×</button><h2>'+esc(p)+'・'+(kind==='pit'?'投手':'打者')+'</h2>'+
-    '<div class="lvl"><span>目前 OVR <b>'+ovrP(p,kind)+'</b></span><span>基本 '+(kind==='bat'&&P.ovr&&P.ovr.bat!=null?P.ovr.bat:ovrOf(P.base[kind]))+'</span><span>卡片加成 '+(L>=0?'+':'')+L+'</span><span>上限：黃 +4・紅 +8・紫 +12・特殊 +15</span></div>';
+    '<div class="lvl"><span>目前 OVR <b>'+ovrP(p,kind)+'</b></span><span>基本 '+(kind==='bat'&&P.ovr&&P.ovr.bat!=null?P.ovr.bat:ovrOf(P.base[kind]))+'</span><span>卡片加成 '+(L>=0?'+':'')+L+'</span><span>上限：黃 +4・紅 +8・紫 +12・特殊 +15</span>'+(colHas(p,kind)?'<span style="color:#e8c66a">有收藏卡：+'+COL_PLUS+'</span>':'')+'</div>';
   h+='<div class="cards-row">'+flipHTML(view(baseCard(p,kind)))+'</div>';
   h+='<div class="cards-row">'+mine.map(function(c){ if(ST.owned.indexOf(c.id)<0) return '<div class="minibox unown"><div class="mini">'+flipHTML(view(c))+'</div><span class="nolbl mono">還沒抽到</span></div>';   /* 沒抽到的卡也看得到，但只有 40% 不透明度 */
     return '<div class="minibox"><div class="mini">'+flipHTML(view(c))+'</div></div>'; }).join('')+'</div>';
   openSheet(h); }
+
+/* ---------- 收藏卡（COLLECTOR SERIES）----------
+   球員限定：輸入球員生日＋學號兌換，每台裝置最多 3 張。照片在 img_col/<背號>.jpg（PIC 資料夾裁成 4:5）。
+   生日不放原文：只存「ncku115|年-月-日」的雜湊 → 背號；16 號只比對年份（2004 開頭、日期隨便）。
+   學號跟球員角落一樣只檢查格式（不比對本人、不上傳、不存），避免拿到球員學號的個資問題。
+   COL_VID：有影片的背號 → 影片檔，在收藏區點開會改播影片（例如 6:'img_col/6.mp4'）。 */
+var COL_H={"2d17eq0uav9":1,"cforsg0fw3":2,"1k3y2ajwfx6":3,"serg0iqkop":4,"gs8cx79bgg":5,"1wxw7y5l1me":6,"13fgn1em7tj":7,"e4s4fym6lk":8,"c5f4iz7453":9,"hmgjdp4716":10,"1zjiugnjq9s":11,"2dnwdsuz8ev":12,"1jfr50bselc":13,"pbgsy4nh0u":15,"16gnm4q02x":17,"gcrenyoeoe":18,"qkoaou045l":19,"9p7fn1ldv3":20,"1qi44n2qqs3":21,"1hhisy3diil":22,"pgienm6vv4":23,"1eon8db55t5":24,"2197qw1cgba":16};
+var COL_N=[1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,17,18,19,20,21,22,23,24], COL_MAX=3, COL_VID={}, COL_P={17:'王曦賢'};
+function colHash(str){ var seed=115,h1=0xdeadbeef^seed,h2=0x41c6ce57^seed; for(var i=0,ch;i<str.length;i++){ ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (4294967296*(2097151&h2)+(h1>>>0)).toString(36); }
+function colWho(n){ if(COL_P[n]) return COL_P[n]; var r=''; Object.keys(D.players).forEach(function(p){ var P=D.players[p]; if(!r&&String(P.num)===String(n)&&!P.girl) r=p; }); return r; }
+function colPos(p){ var P=D.players[p]||{}, R=P.roles||[]; if(R.indexOf('bat')>=0&&R.indexOf('pit')>=0) return P.pos&&P.pos!=='P'?P.pos+' / P':'TWO-WAY'; return R.indexOf('pit')>=0?'P':(P.pos||'DH'); }
+function colHas(p,kind){ return (ST.col||[]).some(function(n){ return colWho(n)===p&&colKind(p)===kind; }); }
+function colKind(p){ var P=D.players[p]||{}, R=P.roles||[]; if(R.length<2) return R[0]||'bat'; if(P.pos&&P.pos!=='P') return 'bat';
+  return ovrOf(P.base.pit)>((P.ovr&&P.ovr.bat!=null)?P.ovr.bat:ovrOf(P.base.bat))?'pit':'bat'; }
+var COL_PLUS=25;   /* 收藏卡數值＝基本卡 +25（跟其他卡一樣不設上限） */
+function colView(n){ var p=colWho(n), k=colKind(p), P=D.players[p], s=(P.season||{})[k]||{big:'—',txt:''}, ab=P.base[k].map(function(x){ return x+COL_PLUS; });
+  var ov=(k==='bat'&&P.ovr&&P.ovr.bat!=null)?P.ovr.bat+COL_PLUS:ovrOf(ab);
+  return {p:p, kind:k, t:'c', big:s.big, line:s.txt, pill:'COLLECTOR · No.'+String(n).padStart(2,'0'), ab:ab, ovr:ov, P:P}; }
+function ccHTML(n,opt){ opt=opt||{}; var cv=colView(n), p=cv.p, nn=String(n).padStart(2,'0'), mv=!!COL_VID[n], v=opt.play&&mv, tot=String(COL_N.length).padStart(2,'0');
+  return '<div class="cc'+(mv?' mv':'')+(opt.cls?' '+opt.cls:'')+'"><div class="cno">'+nn+'</div><div class="cfr"></div>'+
+    '<div class="cpw">'+(v?'<video class="cph" src="'+v+'" poster="img_col/'+n+'.jpg" autoplay muted loop playsinline></video>':'<div class="cph" style="background-image:url(img_col/'+n+'.jpg)"></div>')+'<div class="csn"></div></div>'+
+    '<div class="cn2">'+nn+'</div><div class="ctp mono"><em>COLLECTOR</em><span style="opacity:.6">2026 · No.'+nn+'/'+tot+'</span></div>'+
+    '<div class="cvt mono">COLLECTOR’S EDITION — NCKU BASEBALL</div>'+(mv?'<div class="cmv mono">▶ MOTION</div>':'')+
+    '<div class="cnm"><b>'+esc(p)+'</b><span class="mono"><i></i>#'+nn+'　'+esc(colPos(p))+'　'+(cv.kind==='pit'?'投手':'打者')+'</span></div>'+
+    '<div class="cbt"><div class="cov"><b>'+cv.ovr+'</b><small>OVR</small><i></i></div><div class="ced"><b>COLLECTOR<br>SERIES</b><span>基本卡 +'+COL_PLUS+'・本人限定</span></div><div class="coc">'+oct(cv.ab)+'</div></div>'+
+    '<i class="ccm a"></i><i class="ccm b"></i><i class="ccm c"></i><i class="ccm d"></i></div>'; }
+function colSec(){ var C=ST.col||[], left=COL_MAX-C.length, h='<div class="colsec"><div class="row" style="align-items:flex-end;margin-bottom:8px"><div><div class="colt mono">COLLECTOR SERIES · 2026</div><h3>收藏卡</h3></div>'+
+    (left?'<button class="btn pri" data-a="colredeem" style="margin-left:auto">兌換收藏卡</button>':'<span class="mono" style="margin-left:auto;font-size:11px;color:#ffffffa0">已兌換 '+COL_MAX+' / '+COL_MAX+'</span>')+'</div>';
+  h+='<div class="sub" style="margin:0 0 12px">球員本人限定的收藏卡：輸入球員的生日＋學號就能兌換，每台裝置最多 '+COL_MAX+' 張（還能換 '+left+' 張）。擁有收藏卡，那位球員的能力直接變成基本卡 +25，比賽也算（比一般卡的上限 +15 還高）。</div><div class="colrow">';
+  C.forEach(function(n){ h+='<div class="minibox" data-a="colcard" data-n="'+n+'"><div class="mini">'+ccHTML(n)+'</div></div>'; });
+  for(var i=0;i<left;i++) h+='<div class="minibox" data-a="colredeem"><div class="mini"><div class="cc empty"><b>?</b><span class="mono">COLLECTOR SLOT</span></div></div></div>';
+  return h+'</div></div>'; }
+function colRedeemSheet(){ if((ST.col||[]).length>=COL_MAX){ toast('每台裝置最多 '+COL_MAX+' 張收藏卡'); return; }
+  openSheet('<button class="x" data-a="close">×</button><h2>兌換收藏卡</h2><div class="sub">輸入球員本人的生日和學號。學號只用來確認格式，不會上傳也不會存起來。</div><div class="colf">'+
+    '<label for="cbd">出生年月日</label><input id="cbd" autocomplete="off" inputmode="numeric" placeholder="例：1990 1/1"><div class="hint">西元年＋月/日，例如 1990 年 1 月 1 日就填「1990 1/1」</div>'+
+    '<label for="csid">學號</label><input id="csid" autocomplete="off" autocapitalize="characters" placeholder="學號"><div class="err" id="cerr"></div>'+
+    '<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="close">取消</button><button class="btn pri" data-a="colgo">兌換</button></div></div>'); }
+function okId(s){ s=String(s||'').trim().toUpperCase(); var m=/^([A-Z]{1,2})(\d{6,9})$/.exec(s); if(!m) return false; var d=m[2]; if(/^(\d)\1+$/.test(d)) return false;   /* 跟球員角落（room.html）同一套學號格式檢查 */
+  var up='01234567890123456789', dn='98765432109876543210'; for(var i=0;i+5<=d.length;i++){ var w=d.substr(i,5); if(up.indexOf(w)>=0||dn.indexOf(w)>=0) return false; }
+  for(var p=1;p<=3;p++){ var rep=true; for(var j=p;j<d.length;j++){ if(d[j]!==d[j-p]){ rep=false; break; } } if(rep) return false; } if(/(\d)\1\1\1/.test(d)) return false; return true; }
+function colParse(s){ var m=String(s||'').match(/\d+/g)||[]; if(m.length===1&&m[0].length===8) m=[m[0].slice(0,4),m[0].slice(4,6),m[0].slice(6)];
+  if(m.length<3) return null; var y=+m[0], mo=+m[1], d=+m[2]; if(y<1950||y>2020||mo<1||mo>12||d<1||d>31) return null; return [y,mo,d]; }
+function colGo(){ var e=document.getElementById('cerr'), now=Date.now(), F=ST.colF||{n:0,t:0};
+  if(F.n>=5&&now-F.t<600000){ e.textContent='錯太多次了，'+Math.ceil((600000-(now-F.t))/60000)+' 分鐘後再試'; return; }
+  var b=colParse(document.getElementById('cbd').value); if(!b){ e.textContent='生日格式不對，請照「1990 1/1」這樣填'; return; }
+  if(!okId(document.getElementById('csid').value)){ e.textContent='學號格式不正確，請再確認一次'; return; }
+  var n=COL_H[colHash('ncku115|'+b.join('-'))]||COL_H[colHash('ncku115|Y'+b[0])];
+  if(!n){ if(now-F.t>600000) F.n=0; F.n++; F.t=now; ST.colF=F; save(); e.textContent='找不到這個生日的球員，請再確認一次'; return; }
+  ST.colF={n:0,t:0}; ST.col=ST.col||[];
+  if(ST.col.indexOf(n)>=0){ save(); e.textContent='這張收藏卡你已經有了'; return; }
+  ST.col.push(n); save(); render(); colShow(n,true); }
+function colShow(n,isNew){ openSheet('<button class="x" data-a="close">×</button><div class="colbig">'+(isNew?'<div class="colnew mono">✦ NEW COLLECTOR’S EDITION ✦</div>':'')+'<div class="flip" data-flip="1"><div class="fi">'+ccHTML(n,{play:1,cls:'tilt'})+back(colView(n))+'</div></div>'+
+  '<div class="sub" style="text-align:center;margin:0">點卡片翻面看能力・'+esc(colWho(n))+' 的收藏卡'+(COL_VID[n]?'・影片卡':'')+'・No.'+String(n).padStart(2,'0')+'</div></div>'); }
+/* 大張收藏卡：手指／滑鼠移動時跟著微微傾斜 */
+document.addEventListener('pointermove',function(ev){ var c=ev.target.closest&&ev.target.closest('.cc.tilt'); if(!c) return; var r=c.getBoundingClientRect(), x=(ev.clientX-r.left)/r.width, y=(ev.clientY-r.top)/r.height;
+  c.style.setProperty('--ry',((x-.5)*16).toFixed(1)+'deg'); c.style.setProperty('--rx',((.5-y)*16).toFixed(1)+'deg'); });
+document.addEventListener('pointerleave',function(ev){ var c=ev.target&&ev.target.classList&&ev.target.classList.contains('cc')&&ev.target; if(c){ c.style.setProperty('--rx','0deg'); c.style.setProperty('--ry','0deg'); } },true);
 
 /* ---------- 打線 ---------- */
 function batters(){ return entries().filter(function(e){ return e.kind==='bat'; }).map(function(e){ return e.p; }); }
@@ -1409,6 +1520,9 @@ document.addEventListener('click',function(ev){ if(window.__dgJust&&Date.now()-w
   else if(a==='openall'){ ST.today.forEach(function(x){ x.open=true; }); save(); render(); }
   else if(a==='cf'){ CF=t.dataset.v; render(); }
   else if(a==='player'){ playerSheet(t.dataset.p,t.dataset.k); }
+  else if(a==='colredeem') colRedeemSheet();
+  else if(a==='colgo') colGo();
+  else if(a==='colcard') colShow(+t.dataset.n);
   else if(a==='close') closeSheet();
   else if(a==='slot') slotSheet(t.dataset.i);
   else if(a==='setslot'){ var i=t.dataset.i, p=t.dataset.p; if(i==='P') ST.pitcher=p; else { var j=ST.lineup.indexOf(p), old=ST.lineup[+i]; if(j>=0) ST.lineup[j]=old; ST.lineup[+i]=p; } save(); closeSheet(); render(); }
@@ -1453,7 +1567,7 @@ document.addEventListener('click',function(ev){ if(window.__dgJust&&Date.now()-w
 fetch('config.json?x='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(c){ if(c&&c.fb) FB=String(c.fb).replace(/\/+$/,''); }).catch(function(){});
 fetch('deck.json?x='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){ D=d; D.byId={}; D.pool={base:[],y:[],r:[],p:[],b:[],s:[]};
   d.cards.forEach(function(c){ D.byId[c.id]=c; if(D.pool[c.t]) D.pool[c.t].push(c); });
-  ST=load(); ST.owned=(ST.owned||[]).filter(function(id){ return D.byId[id]; }); ST.rec=ST.rec||{w:0,l:0}; ST.ladder=ST.ladder||0; ST.pts=+ST.pts||0; ST.inv=ST.inv||{}; ST.gused=ST.gused||{};
+  ST=load(); ST.owned=(ST.owned||[]).filter(function(id){ return D.byId[id]; }); ST.rec=ST.rec||{w:0,l:0}; ST.ladder=ST.ladder||0; ST.pts=+ST.pts||0; ST.inv=ST.inv||{}; ST.gused=ST.gused||{}; ST.col=(ST.col||[]).filter(function(n){ return COL_N.indexOf(n)>=0; });
   if(/[?&]v=(draw|coll|lineup|play|shop)/.test(location.search)) VIEW=RegExp.$1;
   render(); }).catch(function(e){ if(window.console) console.error(e); document.getElementById('app').innerHTML='<div class="sub">讀不到卡片資料，請稍後再試</div>'; });
 })();

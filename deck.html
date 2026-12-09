@@ -592,7 +592,7 @@ function drawView(){ var h='<h2 data-a="drawtap" style="-webkit-user-select:none
     return h; }
   h+='<div class="draw">'+T.map(function(x,i){ var c=cardById(x.id); if(!c) return '';
     if(!x.open) return '<div class="slot"><div class="cback" data-a="open" data-i="'+i+'" style="cursor:pointer"><b>?</b><span>點一下翻開</span></div><div class="res"></div></div>';
-    var v=view(c,{bonus:x.d}); var res=x.d>0?'<span class="up">'+esc(c.p)+' 能力 +'+x.d+'</span>':(x.d<0?'<span class="dn">'+esc(c.p)+' 能力 −'+(-x.d)+'</span>':'<span class="mx">'+esc(x.why||'不加分')+'</span>');
+    var v=view(c,{bonus:x.d}); var res=x.d>0?'<span class="up">'+esc(c.p)+' 能力 +'+x.d+'</span>':(x.d<0?'<span class="dn">'+esc(c.p)+' 能力 −'+(-x.d)+'</span>':(/上限|下限/.test(x.why||'')?'<span class="up">新卡片蒐集！</span>':'<span class="mx">'+esc(x.why||'不加分')+'</span>'));   /* 新卡但能力已到上限／下限：當作收集到新卡 */
     return '<div class="slot reveal">'+flipHTML(v)+'<div class="res"><b>'+TIER[c.t]+'</b>・'+res+'</div></div>'; }).join('')+'</div>';
   var all=T.every(function(x){ return x.open; });
   if(ST.ptsGot) h+='<div class="sub ptsnote" style="text-align:center;margin:10px 0 0">這次抽卡送你 '+PTS_DRAW+' 點，現在共 '+(ST.pts||0)+' 點・<a href="#" data-a="mode" data-v="shop" style="color:#ffc21a">去商店看看 ›</a></div>';

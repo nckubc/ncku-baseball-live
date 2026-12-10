@@ -1275,7 +1275,7 @@ function peekTeam(cid){ var t=ON.teams&&ON.teams[cid]; if(!t) return; var sn; tr
   openSheet(h); }
 function challenge(cid){ closeSheet(); var t=ON.teams[cid]; if(!t) return; var sn; try{ sn=JSON.parse(t.lu); }catch(e){ toast('這支隊伍的資料壞了'); return; }
   if(!sn||!sn.lu||sn.lu.length!==9||!sn.p) { toast('這支隊伍的資料不完整'); return; }
-  var opp={name:String(t.tn||t.n||'對手').slice(0,12), bat:sn.lu.map(function(x){ return {n:'對手・'+String(x.n).slice(0,8), ab:(x.ab||[]).slice(0,8).map(function(v){ return toSim(Math.max(40,Math.min(150,+v||60))); })}; }), pit:{n:'對手・'+String(sn.p.n).slice(0,8), ab:(sn.p.ab||[]).slice(0,8).map(function(v){ return toSim(Math.max(40,Math.min(150,+v||60))); })}};
+  var opp={name:String(t.tn||t.n||'對手').slice(0,12), bat:sn.lu.map(function(x){ return {n:'對手・'+String(x.n).slice(0,8), ab:(x.ab||[]).slice(0,8).map(function(v){ return toSim(Math.max(40,Math.min(150,+v||60))+5); })}; }), pit:{n:'對手・'+String(sn.p.n).slice(0,8), ab:(sn.p.ab||[]).slice(0,8).map(function(v){ return toSim(Math.max(40,Math.min(150,+v||60))); })}};
   var cl=function(v){ return toSim(Math.max(40,Math.min(150,+v||60))); };
   var pen=(Array.isArray(sn.pen)?sn.pen:[]).slice(0,30).filter(function(x){ return x&&x.n&&Array.isArray(x.ab)&&x.n!==sn.p.n; }).map(function(x){ return {n:'對手・'+String(x.n).slice(0,8), ab:x.ab.slice(0,8).map(cl)}; });
   if(pen.length){ pen.sort(function(a,b){ return ovrOf(b.ab)-ovrOf(a.ab); }); var best=pen.shift(); best.cl=1; pen.push(best); opp.pens=pen; }

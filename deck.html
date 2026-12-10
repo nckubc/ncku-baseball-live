@@ -596,10 +596,10 @@ function canDraw(){ return DEV||!ST.lastDraw||Date.now()-ST.lastDraw>=DRAW_GAP; 
 function nextDrawTxt(){ var ms=Math.max(0,(ST.lastDraw||0)+DRAW_GAP-Date.now()), m=Math.ceil(ms/60000); return m>=60?Math.floor(m/60)+' 小時 '+(m%60)+' 分':m+' 分鐘'; }
 /* 抽卡分兩層：
    1. 先決定這一輪有沒有「特殊卡」的機會（約 5%）。有的話其中一張是特殊卡。
-   2. 特殊卡以外的卡（3 張或 2 張）：70% 的時候，對球隊能力的影響合計必須是 0（例如有人 +2，就要有別人 −2）；
-      另外 30% 不限制合計。不管哪一種，加分和扣分都要是不同人。用重抽的方式找出符合的組合。
+   2. 特殊卡以外的卡（3 張或 2 張）：30% 的時候，對球隊能力的影響合計必須是 0（例如有人 +2，就要有別人 −2）；
+      另外 70% 不限制合計。距離上次抽卡超過 30 小時：這一輪不會是合計 0，而且合計一定是加分（湊得出來的話）。不管哪一種，加分和扣分都要是不同人。用重抽的方式找出符合的組合。
    重複卡：盡量抽還沒有的卡。還有新卡的顏色比較容易被抽到，同一輪也不會出現同一張。只有某個顏色全部收集完，或是新卡湊不出「合計 0」時，才會用重複卡（不加分）補。 */
-var SPECIAL_ROUND=0.05, ZERO_SUM=0.70;
+var SPECIAL_ROUND=0.05, ZERO_SUM=0.30, LONG_GAP=30*3600000, DRAW_UP=false;   /* DRAW_UP：這一輪合計一定要加分（超過 30 小時沒抽） */
 var FRESH=null;   /* 抽卡時暫存：每個顏色還沒收集到的卡（抽一輪重算一次，避免每張都重新篩） */
 function freshOf(t,ex){ var L=FRESH?FRESH[t]:D.pool[t].filter(function(c){ return ST.owned.indexOf(c.id)<0; }); return ex&&ex.length?L.filter(function(c){ return ex.indexOf(c.id)<0; }):L; }
 function pickTier(no,ex){ var tiers=Object.keys(W).filter(function(t){ return t!==no&&D.pool[t].length; }), w={}, tot=0;
@@ -610,12 +610,12 @@ function pickFrom(t,ex){ var pool=D.pool[t], fresh=freshOf(t,ex), notEx=ex&&ex.l
 function pickCard(){ return pickFrom(pickTier()); }
 /* 依序算每張卡的效果（前一張抽到後會影響下一張，例如同一人第二張就是重複） */
 function effectsOf(cards){ var keep=ST.owned.slice(), out=[]; cards.forEach(function(c){ var ef=effectOf(c); out.push(ef); if(ST.owned.indexOf(c.id)<0) ST.owned.push(c.id); }); ST.owned=keep; return out; }
-function balancedSet(n,pre){ var zero=rnd()<ZERO_SUM, best=null, bestScore=1e9, preIds=pre.map(function(c){ return c.id; });
+function balancedSet(n,pre){ var zero=!DRAW_UP&&rnd()<ZERO_SUM, best=null, bestScore=1e9, preIds=pre.map(function(c){ return c.id; });
   function score(cs){ var ef=effectsOf(pre.concat(cs)).slice(pre.length), sum=0, up={}, dn={}, dup=0, seen={};
     ef.forEach(function(e,i){ sum+=e.d; if(e.d>0) up[cs[i].p]=1; if(e.d<0) dn[cs[i].p]=1; });
     pre.concat(cs).forEach(function(c){ if(seen[c.id]||ST.owned.indexOf(c.id)>=0) dup++; seen[c.id]=1; });
     var clash=Object.keys(up).some(function(p){ return dn[p]; });   /* 加分和扣分要是不同人 */
-    return (zero?Math.abs(sum)*100:0)+(clash?500:0)+dup; }      /* 先求合計（70% 的時候）和不同人，再求重複最少 */
+    return (zero?Math.abs(sum)*100:0)+(DRAW_UP&&sum<=0?1000:0)+(clash?500:0)+dup; }      /* 先求合計（30% 的時候要 0；超過 30 小時沒抽要大於 0）和不同人，再求重複最少 */
   function keep(cs){ var sc=score(cs); if(sc<bestScore){ bestScore=sc; best=cs; } return sc; }
   var anyNot=function(ex){ var L=[]; Object.keys(W).forEach(function(t){ if(t!=='s') D.pool[t].forEach(function(c){ if(ex.indexOf(c.id)<0) L.push(c); }); }); return L; };
   for(var k=0;k<(zero?60:400);k++){ var cs=[], ex=preIds.slice(), loose=zero&&k>=30;   /* 前 30 次只用新卡湊；湊不出來，後 30 次才允許用重複卡（不加分）補成 0 */
@@ -627,12 +627,12 @@ function balancedSet(n,pre){ var zero=rnd()<ZERO_SUM, best=null, bestScore=1e9, 
     if(ok.length&&okS<bestScore){ bestScore=okS; best=cs.concat([ok[Math.floor(rnd()*ok.length)]]); }
     if(bestScore===0) break; }
   return best; }
-function drawRound(forced){ var cs; FRESH={}; Object.keys(D.pool).forEach(function(k){ FRESH[k]=D.pool[k].filter(function(c){ return ST.owned.indexOf(c.id)<0; }); });
+function drawRound(forced){ var cs; DRAW_UP=!forced&&!!ST.lastDraw&&Date.now()-ST.lastDraw>LONG_GAP; FRESH={}; Object.keys(D.pool).forEach(function(k){ FRESH[k]=D.pool[k].filter(function(c){ return ST.owned.indexOf(c.id)<0; }); });
   if(forced){ cs=[pickFrom('s')]; for(var f2=0;f2<2;f2++) cs.push(pickFrom(rnd()<0.5?'p':'r',cs.map(function(c){ return c.id; }))); }
   else if(rnd()<SPECIAL_ROUND&&D.pool.s.length){ var sp=pickFrom('s'); cs=[sp].concat(balancedSet(DAILY-1,[sp])); }
   else cs=balancedSet(DAILY,[]);
   for(var i=cs.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)), x=cs[i]; cs[i]=cs[j]; cs[j]=x; }   /* 順序打亂，特殊卡不一定在第一張 */
-  FRESH=null; return cs; }
+  FRESH=null; DRAW_UP=false; return cs; }
 function doDraw(forced){ if(!forced&&!canDraw()) return; var got=[], cs=drawRound(forced);
   cs.forEach(function(c){ var ef=effectOf(c); got.push({id:c.id,d:ef.d,why:ef.why,open:!!forced}); if(ST.owned.indexOf(c.id)<0) ST.owned.push(c.id); });
   if(!forced){ ST.day=today(); ST.lastDraw=Date.now(); ST.pts=(ST.pts||0)+PTS_DRAW; ST.ptsGot=1; } ST.today=got; save(); render(); }

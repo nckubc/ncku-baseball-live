@@ -441,6 +441,11 @@ body.dragging{touch-action:none;overflow:hidden}
 .cc .ccm{position:absolute;width:9px;height:9px;z-index:6;border-color:#ffffff66;border-style:solid;border-width:0}
 .cc .ccm.a{left:7px;top:7px;border-left-width:1px;border-top-width:1px}.cc .ccm.b{right:7px;top:7px;border-right-width:1px;border-top-width:1px}
 .cc .ccm.c{left:7px;bottom:7px;border-left-width:1px;border-bottom-width:1px}.cc .ccm.d{right:7px;bottom:7px;border-right-width:1px;border-bottom-width:1px}
+.cc .cpw.noph{background:repeating-linear-gradient(135deg,#1c1c20 0 10px,#19191c 10px 20px)}
+.cc .cpw.noph b{position:absolute;left:0;right:0;top:34px;text-align:center;font:700 120px/1 "Space Grotesk";color:#ffffff12}
+.cc .cpw.noph span{position:absolute;left:0;right:0;top:150px;text-align:center;font-size:8px;letter-spacing:3px;color:#ffffff40}
+.cc .ced em{display:inline-block;font-style:normal;font-size:9px;font-weight:900;letter-spacing:2px;background:var(--red);color:#fff;padding:1px 5px;margin-bottom:4px}
+.cc.sp .ced b{font-size:13px}
 .cc.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:repeating-linear-gradient(135deg,#1c1c20 0 10px,#19191c 10px 20px);color:#ffffff40}
 .cc.empty b{font:700 110px/1 "Space Grotesk"}.cc.empty span{font-size:11px;letter-spacing:3px}
 @keyframes ccShine{0%,60%{background-position:160% 0}100%{background-position:-60% 0}}
@@ -699,9 +704,26 @@ function ccHTML(n,opt){ opt=opt||{}; var cv=colView(n), p=cv.p, nn=String(n).pad
     '<div class="cnm"><b>'+esc(p)+'</b><span class="mono"><i></i>#'+nn+'　'+esc(colPos(p))+'　'+(cv.kind==='pit'?'投手':'打者')+'</span></div>'+
     '<div class="cbt"><div class="cov"><b>'+cv.ovr+'</b><small>OVR</small><i></i></div><div class="ced"><b>COLLECTOR<br>SERIES</b><span>基本卡 +'+COL_PLUS+'・本人限定</span></div><div class="coc">'+oct(cv.ab)+'</div></div>'+
     '<i class="ccm a"></i><i class="ccm b"></i><i class="ccm c"></i><i class="ccm d"></i></div>'; }
+/* 帳號限定卡：只發給特定裝置（live_cid，跟線上對戰同一個編號）。不算在 3 張兌換名額裡，收藏區多一格；不能用隱藏功能刪除。
+   李有佳 #19：用高子淳的卡改，打者 8 項能力整組平移到 OVR 105，還沒有照片。 */
+var COL_ACC={'mx5xosrge0hzdo':['lyj']};   /* 張永宸小護士 */
+var COL_SP={lyj:{p:'李有佳', num:19, pos:'DH / P', kind:'bat', ovr:105, ab:[104,111,111,103,112,115,115,112], tag:'首通關獎勵'}};
+function colSpOwn(){ return COL_ACC[myCid()]||[]; }
+function colSpView(k){ var s=COL_SP[k]; return {p:s.p, kind:s.kind, t:'c', big:s.tag, line:'帳號限定', pill:'COLLECTOR · No.'+String(s.num).padStart(2,'0'), ab:s.ab, ovr:s.ovr, P:{num:s.num}}; }
+function ccSpHTML(k,opt){ opt=opt||{}; var s=COL_SP[k], nn=String(s.num).padStart(2,'0');
+  return '<div class="cc sp'+(opt.cls?' '+opt.cls:'')+'"><div class="cno">'+nn+'</div><div class="cfr"></div>'+
+    '<div class="cpw noph"><b>'+nn+'</b><span class="mono">PHOTO COMING SOON</span><div class="csn"></div></div>'+
+    '<div class="cn2">'+nn+'</div><div class="ctp mono"><em>COLLECTOR</em><span style="opacity:.6">2026 · ACCOUNT ONLY</span></div>'+
+    '<div class="cvt mono">COLLECTOR’S EDITION — NCKU BASEBALL</div>'+
+    '<div class="cnm"><b>'+esc(s.p)+'</b><span class="mono"><i></i>#'+nn+'　'+esc(s.pos)+'　'+(s.kind==='pit'?'投手':'打者')+'</span></div>'+
+    '<div class="cbt"><div class="cov"><b>'+s.ovr+'</b><small>OVR</small><i></i></div><div class="ced"><em>'+esc(s.tag)+'</em><b>COLLECTOR<br>SERIES</b><span>帳號限定</span></div><div class="coc">'+oct(s.ab)+'</div></div>'+
+    '<i class="ccm a"></i><i class="ccm b"></i><i class="ccm c"></i><i class="ccm d"></i></div>'; }
+function colSpShow(k){ var s=COL_SP[k]; openSheet('<button class="x" data-a="close">×</button><div class="colbig"><div class="colnew mono">✦ '+esc(s.tag)+' ✦</div><div class="flip" data-flip="1"><div class="fi">'+ccSpHTML(k,{cls:'tilt'})+back(colSpView(k))+'</div></div>'+
+  '<div class="sub" style="text-align:center;margin:0">點卡片翻面看能力・'+esc(s.p)+' 的帳號限定卡・No.'+String(s.num).padStart(2,'0')+'</div></div>'); }
 function colSec(){ var C=ST.col||[], left=COL_MAX-C.length, h='<div class="colsec"><div class="row" style="align-items:flex-end;margin-bottom:8px"><div><div class="colt mono">COLLECTOR SERIES · 2026</div><h3>收藏卡</h3></div>'+
     (left?'<button class="btn pri" data-a="colredeem" style="margin-left:auto">兌換收藏卡</button>':'<span class="mono" style="margin-left:auto;font-size:11px;color:#ffffffa0">已兌換 '+COL_MAX+' / '+COL_MAX+'</span>')+'</div>';
   h+='<div class="sub" style="margin:0 0 12px">球員本人限定的收藏卡：輸入球員的生日＋學號就能兌換，每台裝置最多 '+COL_MAX+' 張（還能換 '+left+' 張）。擁有收藏卡，那位球員的能力直接變成基本卡 +25，比賽也算（比一般卡的上限 +15 還高）。</div><div class="colrow">';
+  colSpOwn().forEach(function(k){ h+='<div class="minibox" data-a="colsp" data-k="'+k+'"><div class="mini">'+ccSpHTML(k)+'</div></div>'; });   /* 帳號限定卡：多出來的一格 */
   C.forEach(function(n){ h+='<div class="minibox" data-a="colcard" data-n="'+n+'"><div class="mini">'+ccHTML(n)+'</div></div>'; });
   for(var i=0;i<left;i++) h+='<div class="minibox" data-a="colredeem"><div class="mini"><div class="cc empty"><b>?</b><span class="mono">COLLECTOR SLOT</span></div></div></div>';
   return h+'</div></div>'; }
@@ -1528,6 +1550,7 @@ document.addEventListener('click',function(ev){ if(window.__dgJust&&Date.now()-w
   else if(a==='colgo') colGo();
   else if(a==='colcard') colShow(+t.dataset.n);
   else if(a==='colsub') colSecret(+t.dataset.n);
+  else if(a==='colsp') colSpShow(t.dataset.k);
   else if(a==='close') closeSheet();
   else if(a==='slot') slotSheet(t.dataset.i);
   else if(a==='setslot'){ var i=t.dataset.i, p=t.dataset.p; if(i==='P') ST.pitcher=p; else { var j=ST.lineup.indexOf(p), old=ST.lineup[+i]; if(j>=0) ST.lineup[j]=old; ST.lineup[+i]=p; } save(); closeSheet(); render(); }

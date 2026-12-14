@@ -709,6 +709,9 @@ function ccHTML(n,opt){ opt=opt||{}; var cv=colView(n), p=cv.p, nn=String(n).pad
 var COL_ACC={'mx5xosrge0hzdo':['lyj']};   /* 張永宸小護士 */
 var COL_SP={lyj:{p:'李有佳', num:19, pos:'DH / P', kind:'bat', ovr:105, ab:[104,111,111,103,112,115,115,112], tag:'首通關獎勵'}};
 function colSpOwn(){ return COL_ACC[myCid()]||[]; }
+/* 帳號限定卡的球員也加進這台裝置的球員名單，可以排進打線上場（其他裝置不會有） */
+function colSpInject(){ colSpOwn().forEach(function(k){ var s=COL_SP[k]; if(!s||D.players[s.p]) return;
+  D.players[s.p]={num:String(s.num), pos:'DH', roles:['bat'], dept:'', school:'', base:{bat:s.ab.slice()}, ovr:{bat:s.ovr}, trend:{bat:0}, season:{bat:{big:String(s.ovr), txt:'OVR・'+s.tag+'・帳號限定'}}, real:{bb:0.117,k:0.187,str:0.593}}; }); }
 function colSpView(k){ var s=COL_SP[k]; return {p:s.p, kind:s.kind, t:'c', big:s.tag, line:'帳號限定', pill:'COLLECTOR · No.'+String(s.num).padStart(2,'0'), ab:s.ab, ovr:s.ovr, P:{num:s.num}}; }
 function ccSpHTML(k,opt){ opt=opt||{}; var s=COL_SP[k], nn=String(s.num).padStart(2,'0');
   return '<div class="cc sp'+(opt.cls?' '+opt.cls:'')+'"><div class="cno">'+nn+'</div><div class="cfr"></div>'+
@@ -1595,6 +1598,7 @@ document.addEventListener('click',function(ev){ if(window.__dgJust&&Date.now()-w
 fetch('config.json?x='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(c){ if(c&&c.fb) FB=String(c.fb).replace(/\/+$/,''); }).catch(function(){});
 fetch('deck.json?x='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){ D=d; D.byId={}; D.pool={base:[],y:[],r:[],p:[],b:[],s:[]};
   d.cards.forEach(function(c){ D.byId[c.id]=c; if(D.pool[c.t]) D.pool[c.t].push(c); });
+  colSpInject();
   ST=load(); ST.owned=(ST.owned||[]).filter(function(id){ return D.byId[id]; }); ST.rec=ST.rec||{w:0,l:0}; ST.ladder=ST.ladder||0; ST.pts=+ST.pts||0; ST.inv=ST.inv||{}; ST.gused=ST.gused||{}; ST.col=(ST.col||[]).filter(function(n){ return COL_N.indexOf(n)>=0; });
   if(/[?&]v=(draw|coll|lineup|play|shop)/.test(location.search)) VIEW=RegExp.$1;
   render(); }).catch(function(e){ if(window.console) console.error(e); document.getElementById('app').innerHTML='<div class="sub">讀不到卡片資料，請稍後再試</div>'; });
